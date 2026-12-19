@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from util import read_json, write_json
 from sources import yahoo_bars, resample
 from indicators import ema
-from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS
+from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
 from state import simulate_signal, counted_signal, update_performance
 from main import build_signal
 
@@ -270,6 +270,71 @@ def run(cfg, watchlist, root, verbose=True):
     out["by_setup"] = _breakdown(all_sigs, "setup")
     out["signals_total"] = len(all_sigs)
     out["score_hist"] = score_hist
+    # --- hata teşhisi: kazanan/kaybeden sinyallerde faktör puanları, MFE/MAE, skor bantları ---
+    fkeys = list(FACTOR_META.keys())
+    wsum = {k: 0.0 for k in fkeys}
+    lsum = {k: 0.0 for k in fkeys}
+    wn = 0
+    ln = 0
+    status_counts = {}
+    mfe_w = []
+    mae_w = []
+    mfe_l = []
+    mae_l = []
+    bands = {}
+    losers = []
+    for s in all_sigs:
+        r = float(s.get("r") or 0.0)
+        st = s.get("status")
+        status_counts[st] = int(status_counts.get(st, 0)) + 1
+        fmap = {f["key"]: float(f.get("points") or 0) for f in (s.get("factors") or [])}
+        bk = str(int(float(s.get("score") or 0) // 5) * 5)
+        bb = bands.setdefault(bk, {"n": 0, "wins": 0, "r_sum": 0.0})
+        bb["n"] += 1
+        bb["r_sum"] = round(bb["r_sum"] + r, 3)
+        if r > 0.05:
+            bb["wins"] += 1
+            wn += 1
+            for k in fkeys:
+                wsum[k] += fmap.get(k, 0.0)
+            mfe_w.append(float(s.get("mf_r") or 0.0))
+            mae_w.append(float(s.get("ma_r") or 0.0))
+        elif r < -0.05:
+            ln += 1
+            for k in fkeys:
+                lsum[k] += fmap.get(k, 0.0)
+            mfe_l.append(float(s.get("mf_r") or 0.0))
+            mae_l.append(float(s.get("ma_r") or 0.0))
+            if len(losers) < 30:
+                losers.append({
+                    "t": s.get("created_at"), "inst": s.get("instrument"), "dir": s.get("dir"),
+                    "grade": s.get("grade"), "setup": s.get("setup"), "score": s.get("score"),
+                    "status": st, "r": round(r, 3), "mf": s.get("mf_r"), "ma": s.get("ma_r"),
+                    "entry_type": s.get("entry_type"),
+                    "phase": ("train" if (s.get("created_at") or 0)
+                              < (datas.get(s.get("instrument")) or {}).get("T", 0) else "test"),
+                    "factors": fmap,
+                })
+
+    def _avg(xs):
+        return round(sum(xs) / len(xs), 2) if xs else None
+
+    fact_diag = {}
+    for k in fkeys:
+        wa = round(wsum[k] / wn, 2) if wn else None
+        la = round(lsum[k] / ln, 2) if ln else None
+        fact_diag[k] = {"max": FACTOR_META[k][1], "win_avg": wa, "loss_avg": la,
+                        "gap": round(wa - la, 2) if (wa is not None and la is not None) else None}
+    out["diag"] = {
+        "factors": fact_diag,
+        "mfe_mae": {"wins": {"mfe": _avg(mfe_w), "mae": _avg(mae_w)},
+                    "losses": {"mfe": _avg(mfe_l), "mae": _avg(mae_l)}},
+        "status_counts": status_counts,
+        "bands": {k: {"n": v["n"], "win_rate": round(v["wins"] / v["n"], 3) if v["n"] else 0,
+                      "r_sum": v["r_sum"], "avg_r": round(v["r_sum"] / v["n"], 3) if v["n"] else 0}
+                  for k, v in sorted(bands.items(), key=lambda kv: int(kv[0]))},
+        "losers": losers,
+    }
     out["coverage"]["_sweep"] = {"steps": sum(d["j"] for d in datas.values())}
     out["duration"] = round(time.time() - t0, 1)
     out["ok"] = len(out["errors"]) <= 2
