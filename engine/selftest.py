@@ -95,10 +95,10 @@ def run():
         h4 = _h4_from_h1(h1)
         ctx = {"dxy_dir": -1, "dxy": 97.0, "dxy_ema20": 97.1, "dxy_ema50": 97.5,
                "vix": 18.0, "vix_chg": -1.0, "tnx": 4.1, "news": []}
-        cfg = {"account_size": 10000, "risk_percent": 1.0, "min_score_a_plus": 85,
+        cfg = {"account_size": 10000, "risk_percent": 1.0, "min_score_a_plus": 70,
                "news_blackout_minutes": 15, "news_warn_hours": 3,
                "signal_valid_hours": 12, "max_portfolio_risk": 3}
-        perf = {"weights": dict(DEFAULT_WEIGHTS), "thresholds": {"global": 85, "per_instrument": {}}}
+        perf = {"weights": dict(DEFAULT_WEIGHTS), "thresholds": {"global": 70, "per_instrument": {}}}
         resu = analyze(inst, {"D1": d1, "H4": h4, "H1": h1}, ctx, cfg, perf, int(time.time()))
         chk("analiz sonucu", resu is not None and 0 <= resu["score"] <= 100,
             resu.get("score") if resu else None)

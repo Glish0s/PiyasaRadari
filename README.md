@@ -125,13 +125,13 @@ daha yakın bir direnç varsa TP2'yi gerçek dirence taşır ve R:R buna göre h
 8. ATR yüzdelik rejimi aşırı zirvede değil (< %97)
 9. Veri kalitesi tam: D1 ≥ 180, H4 ≥ 50, H1 ≥ 100 bar
 10. Piyasa açık / veri taze (H1 son mum 3 saatten eski değil; kripto hariç)
-11. Puan eşiği aşıldı (varsayılan 85/100; öğrenmeyle 80–92 arasında uyarlanır)
+11. Puan eşiği aşıldı (varsayılan 70/100; geçmiş testle kalibre edildi, öğrenmeyle 60–85 arasında uyarlanır)
 
 ### Notlar
 
-- **A+**: puan ≥ eşik **ve** yukarıdaki kapıların tamamı
-- **A**: puan ≥ 75 ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok + haber sonrası teyit tamam
-- **B**: puan ≥ 65
+- **A+**: puan ≥ eşik (varsayılan 70) **ve** yukarıdaki kapıların tamamı
+- **A**: puan ≥ eşik − 12 (varsayılan 58) ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok + haber sonrası teyit tamam
+- **B**: puan ≥ eşik − 22 (varsayılan 48)
 - **C**: diğer (dashboard'da "NÖTR" gösterilir)
 
 **Bildirim** hem **A+** hem **A** sinyalde gider (config `notify_min_grade`: `"A"`). A+ bildirimi
@@ -311,7 +311,7 @@ Her satır bir enstrümandır:
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
 | `news_warn_hours` | 3 | "Yaklaşan haber" uyarısı (saat) |
 | `learning_rate` | 0.06 | Ağırlık öğrenme hızı |
-| `min_score_a_plus` | 85 | A+ puan eşiği başlangıcı |
+| `min_score_a_plus` | 70 | A+ puan eşiği (geçmiş testle kalibre edildi; A = eşik−12, B = eşik−22) |
 | `snapshots` | true | Sinyal anı grafiğini (PNG) üret (`state/snaps/`) |
 | `snap_base` | raw.githubusercontent... | Görsel/bağlantı tabanı (repo adın değişirse güncelle) |
 | `ntfy_topic` | `piyasa-radari-...` | Push konusu (ntfy uygulamasında buna abone ol) |

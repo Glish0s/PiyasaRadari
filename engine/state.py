@@ -25,7 +25,7 @@ def default_perf(cfg):
                   "r_sum": 0, "avg_r": 0, "gross_win": 0, "gross_loss": 0, "profit_factor": None},
         "by_instrument": {}, "by_setup": {}, "by_grade": {},
         "equity": [],
-        "thresholds": {"global": int(cfg.get("min_score_a_plus", 85)), "per_instrument": {}},
+        "thresholds": {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}},
         "weights": {k: 1.0 for k in DEFAULT_WEIGHTS},
         "log": [], "history": [], "counts": {"signals_total": 0, "closed": 0},
     }
@@ -213,26 +213,26 @@ def update_performance(perf, sig, cfg):
                 changed.append(f"{k} {cur:.2f}→{nw:.2f}")
             weights[k] = round(nw, 4)
     # --- eşik uyarlaması ---
-    thr = perf.setdefault("thresholds", {"global": int(cfg.get("min_score_a_plus", 85)), "per_instrument": {}})
+    thr = perf.setdefault("thresholds", {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}})
     st = perf["stats"]
     if st.get("n", 0) >= 12:
-        g = int(thr.get("global", 85))
+        g = int(thr.get("global", 70))
         wr = st.get("win_rate", 0.5)
-        if wr < 0.40 and g < 92:
+        if wr < 0.40 and g < 85:
             thr["global"] = g + 1
             changed.append(f"eşik {g}→{g + 1}")
-        elif wr > 0.62 and g > 80:
+        elif wr > 0.62 and g > 60:
             thr["global"] = g - 1
             changed.append(f"eşik {g}→{g - 1}")
     bi = perf.get("by_instrument", {}).get(sig.get("instrument", "?"), {})
     per = thr.setdefault("per_instrument", {})
     if bi.get("n", 0) >= 8:
-        cur = int(per.get(sig.get("instrument"), thr.get("global", 85)))
+        cur = int(per.get(sig.get("instrument"), thr.get("global", 70)))
         wr = bi.get("win_rate", 0.5)
-        if wr < 0.40 and cur < 95:
+        if wr < 0.40 and cur < 88:
             per[sig.get("instrument")] = cur + 1
             changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur + 1}")
-        elif wr > 0.62 and cur > 80:
+        elif wr > 0.62 and cur > 60:
             per[sig.get("instrument")] = cur - 1
             changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur - 1}")
     # --- geçmiş kaydı (sonuç ekranı için) ---

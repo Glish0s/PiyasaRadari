@@ -748,11 +748,13 @@ def _evaluate(C, d):
         {"ok": score >= thr, "text": f"Skor eşiği ({thr}) aşıldı"},
     ]
     all_ok = all(g["ok"] for g in gates)
+    a_bar = max(55, thr - 12)
+    b_bar = max(45, thr - 22)
     if all_ok:
         grade = "A+"
-    elif score >= 75 and d1_ok and rr_ok and news_ok and confirm_ok:
+    elif score >= a_bar and d1_ok and rr_ok and news_ok and confirm_ok:
         grade = "A"
-    elif score >= 65:
+    elif score >= b_bar:
         grade = "B"
     else:
         grade = "C"
@@ -926,7 +928,7 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
     perf = perf or {}
     weights = perf.get("weights") or {}
     thr_all = perf.get("thresholds") or {}
-    thr = int(thr_all.get("per_instrument", {}).get(inst["id"], thr_all.get("global", cfg.get("min_score_a_plus", 85))))
+    thr = int(thr_all.get("per_instrument", {}).get(inst["id"], thr_all.get("global", cfg.get("min_score_a_plus", 70))))
     C = {
         "inst": inst, "cfg": cfg, "weights": weights, "now": now, "dec": dec,
         "price": price, "atr_h1": atr_h1, "atr_h4": atr_h4, "tol": tol,

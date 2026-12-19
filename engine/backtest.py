@@ -158,9 +158,10 @@ def run(cfg, watchlist, root, verbose=True):
         return out
 
     perf = {"weights": {k: 1.0 for k in DEFAULT_WEIGHTS},
-            "thresholds": {"global": int(cfg.get("min_score_a_plus", 85)), "per_instrument": {}}}
+            "thresholds": {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}}}
     train_sigs = []
     test_sigs = []
+    score_hist = {}
     t_start = min(d["t0"] for d in datas.values())
     t_end = max(d["t1"] for d in datas.values())
     out["train_end"] = min(d["T"] for d in datas.values())
@@ -208,6 +209,10 @@ def run(cfg, watchlist, root, verbose=True):
             continue
         if not res:
             continue
+        # eşik kalibrasyonu için: D1 uyumu + R:R ≥ 1.8 kapılarını geçen adımların skor dağılımı
+        if res["tf_dirs"]["D1"] == res["dir"] and float(res["plan"]["rr2"]) >= 1.8:
+            bk = str(int(float(res["score"]) // 5) * 5)
+            score_hist[bk] = int(score_hist.get(bk, 0)) + 1
         if GRADE_ORDER.get(res["grade"], 0) < min_ord:
             continue
         if res.get("stale") or res.get("blackout") or res.get("confirm") == "wait":
@@ -264,6 +269,7 @@ def run(cfg, watchlist, root, verbose=True):
     out["by_grade"] = _breakdown(all_sigs, "grade")
     out["by_setup"] = _breakdown(all_sigs, "setup")
     out["signals_total"] = len(all_sigs)
+    out["score_hist"] = score_hist
     out["coverage"]["_sweep"] = {"steps": sum(d["j"] for d in datas.values())}
     out["duration"] = round(time.time() - t0, 1)
     out["ok"] = len(out["errors"]) <= 2
