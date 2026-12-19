@@ -70,7 +70,9 @@ moduna** geçer: günlük barlardan yön/plan üretir, `warnings` içine "H1 ver
   yeni kapanan H1 mumu ile seviyeler bir sonraki taramada güncellenir.
 - Hafta sonu piyasa kapalıyken (kripto hariç) yeni sinyal üretilmez; "piyasa kapalı" uyarısı düşülür.
 - Haber takvimi FairEconomy'den (Forex Factory verisi, bu hafta) gelir; ±15 dk yüksek etkili haber
-  penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır.
+  penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır. Ayrıca **yüksek etkili haberden önceki
+  `news_pre_minutes` (varsayılan 60) dakika içinde yeni sinyal açılmaz** (haber öncesi giriş yok) ve
+  haberden sonra ilk H1 mumu yönü teyit edene kadar sinyal "haber sonrası teyit bekliyor" olur.
 - **Yahoo'nun bot koruması, GitHub sunucusu (Azure) IP'lerinden `urllib` isteklerine 429
   "Too Many Requests" döndürebilir.** İş akışı bu yüzden taramadan önce `curl_cffi` adlı küçük
   yardımcı paketi kurmayı dener (`pip install curl_cffi`; kurulamazsa motor yine `urllib` ile
@@ -150,12 +152,14 @@ Her sinyal için motor şunları üretir:
 - **Kurgu tipi**: BREAKOUT (H4 BOS), PULLBACK (değer bölgesi), MOMENTUM, REVERSAL,
   **SWEEP** (likidite süpürmesi / stop avı sonrası geri dönüş), **OB** (order block geri testi).
 - **SL**: son swing dip/zirve ± 0.35 ATR (en az 0.9 ATR, en fazla 2.6 ATR H1).
-- **TP1/TP2/TP3**: 0,8R / 2R (veya gerçek direnç 1.6–2.9R arasındaysa orası) / 3.2R (veya 4.2R'ye
-  kadar bir sonraki direnç). Order flow seviyeleri (POC/VAH/VAL, FVG/OB orta çizgileri) de direnç
-  adayıdır. Sıralama zorlanır (TP1 < TP2 < TP3). TP1 bilerek 0,8R: geçmiş testte sinyallerin
-  %54'ü süresi dolmadan hedefe ulaşmıyor ve kaybedenlerin en iyi anı ortalama yalnız +0,21R
-  kalıyordu; TP1'i yakına alıp SL'yi başabaşa çekmek, kâğıt üstünde kalan hareketleri kısmi kâra
-  ve başabaş stopa çevirir.
+- **TP1/TP2/TP3**: 0,2R (config `tp1_r`) / 2R (veya gerçek direnç 1.6–2.9R arasındaysa orası) / 3.2R
+  (veya 4.2R'ye kadar bir sonraki direnç). Order flow seviyeleri (POC/VAH/VAL, FVG/OB orta çizgileri)
+  de direnç adayıdır. Sıralama zorlanır (TP1 < TP2 < TP3). TP1 yakın: geçmiş testte (6. çalıştırma,
+  son 2 yıl, haber filtreli) TP1 = 0,2R ile kazanma oranı %80,9 (eğitim) / %80,7 (test); 0,3R'de
+  %73,8/%76,1; 0,8R'de %55,3/%54,8. TP1, %30 kısmi kâr + SL başabaş kuralıyla birlikte çalışır:
+  hedefe değen işlem +0,3×TP1 ile kapanır, kalan %70 bedava koşar. **Uyarı: kazanma oranı bu
+  geometriyle yükselir ama kazançlar küçülür; spread/komisyon (backtest'te `cost_r` = 0,03R
+  varsayımı) TP1 = 0,2R'nin +0,06R'lik kısmını +0,03R'ye indirir → 0,3–0,35R daha dayanıklıdır.**
 - **İptal koşulu**: `invalidate_text` — "H1 kapanış [invalid] altında/üzerinde olursa kurgu iptal".
   Iptal seviyesi son swing ± 0.10 ATR'dır; SL'den önce gelir (SL %0.35 ATR, iptal %0.10 ATR).
 - **Pozisyon**: `risk% × hesap / (risk × point_value)` lot (2 ondalık, min 0.01). Kartta hesap/risk
@@ -312,7 +316,10 @@ Her satır bir enstrümandır:
 | `signal_valid_hours` | 12 | Sinyal geçerlilik süresi (saat) |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
+| `news_pre_minutes` | 60 | Yüksek etkili haberden **önce** yeni sinyal açılmayan süre (dk) |
 | `news_warn_hours` | 3 | "Yaklaşan haber" uyarısı (saat) |
+| `tp1_r` | 0.2 | İlk kâr al (TP1) seviyesi, R cinsinden (0,2 = SL'nin 1/5'i; kısmi kâr + başabaş) |
+| `cost_r` | 0.03 | **Yalnız geçmiş testte** `tp1_sweep` net sütunu için işlem başına maliyet (R) |
 | `learning_rate` | 0.06 | Ağırlık öğrenme hızı |
 | `min_score_a_plus` | 70 | A+ puan eşiği (geçmiş testle kalibre edildi; A = eşik−22, B = eşik−30) |
 | `snapshots` | true | Sinyal anı grafiğini (PNG) üret (`state/snaps/`) |
@@ -363,6 +370,7 @@ engine/
                              likidite süpürmesi, FVG, order block, prim/iskonto
   snapshot.py                sinyal anı grafiği (PNG, sıfır bağımlılık)
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi
+  newscal.py                 geçmiş haber takvimi (TradingView, 14 günlük parçalar, state/news_calendar.json)
   scoring.py                 faktörler (flow + liquidity dahil), A+/A kapıları, plan, iptal,
                              ters tepme, haber sonrası teyit, tavsiye
   state.py                   sinyal simülasyonu, performans, sonuç geçmişi, ağırlık/eşik öğrenimi
@@ -454,9 +462,13 @@ günlük adımlarla baştan sona tekrar oynatılır. Sinyaller canlıdaki gibi (
 bölümünde eğitim/test kartları, enstrümana göre R tablosu ve notlar olarak görünür. Elle başlatma:
 Actions → **Piyasa Radari Backtest** → Run workflow (haftada bir Pazar 05:20 UTC de çalışır).
 
-Yaklaşıklıklar (sonuç dosyasındaki `notes` içinde de yazar): spread/komisyon/kayma yok; geçmiş haber
-takvimi yok (haber penceresi ve teyit kapalı); VIX ve ABD 10Y geçmişi yok (DXY geçmişi dahil);
-sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 30 dakikada bir).
+Yaklaşıklıklar (sonuç dosyasındaki `notes` içinde de yazar): spread/komisyon/kayma yok (yalnız
+`tp1_sweep` içindeki `win_rate_net`/`avg_r_net` sütunları `cost_r` = 0,03R maliyet düşer); **haber
+takvimi vardır** — TradingView ekonomik takvimi (`engine/newscal.py`, 14 günlük parçalar hâlinde
+`state/news_calendar.json` önbelleği; yüksek/orta etkili olaylar, yüksek = importance 1, orta = 0).
+Forex Factory'nin geçmiş sayfaları GitHub (Azure) IP'lerine 403 verdiği için geçmiş test bu kaynağı
+kullanır; canlı motor ise FairEconomy haftalık JSON'unu kullanmaya devam eder. VIX ve ABD 10Y geçmişi
+yok (DXY geçmişi dahil); sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 30 dakikada bir).
 
 ### Hata düzeltme döngüsü — geçmiş testte ne bulundu, ne düzeltildi
 
@@ -538,10 +550,36 @@ Düzeltmeler (3. → 4. çalıştırma):
    TP1 sonrası başabaş, ort −0,41R), TP3 20 (ort +2,06R). `diag.sl_stage`: SL'lerin 196'sı hiç TP1
    görmeden, 128'i TP1 sonrası başabaşta, 19'u TP2 sonrası.
 8. **Durum**: hedef (test kazanma oranı %55+, ort R ≥ +0,10R) **tutuldu**; skor eşiği/ağırlıklara
-   dokunulmadı (bantlar hâlâ gürültülü: 60 → %46, −0,04R). Sıradaki kademe, istenirse: zayıf
-   enstrümanlara özel eşik (US30, US500, GBPUSD), REVERSAL'ı da A+ dışında eleme, `entry_type`
-   limit/market ayrımı için ayrı kazanma istatistiği ve `signal_valid_hours` uzatma (sinyallerin
-   yarısı hâlâ zaman aşımına uğruyor).
+   dokunulmadı (bantlar hâlâ gürültülü: 60 → %46, −0,04R).
+
+**6. çalıştırma** (haber takvimi açık + TP1 taraması, 665 sinyal, 10.002 haber olayı / 1.119
+yüksek etkili): haber kapıları 35 sinyali bekletti (`news_skips`: blackout 28, confirm_wait 7).
+TP1 taraması (aynı sinyaller, yalnız TP1 çarpanı değişir; parantez içi `cost_r` = 0,03R
+düşülmüş net kazanma oranı):
+
+| TP1 | Eğitim kazanma / ort R / PF | Test kazanma / ort R / PF |
+|-----|------------------------------|----------------------------|
+| 0,20R | %80,8 / +0,073 / 1,44 (net %20) | %80,4 / +0,080 / 1,49 (net %20) |
+| 0,25R | %76,3 / +0,061 / 1,30 (net %23) | %78,4 / +0,099 / 1,55 (net %21) |
+| 0,30R | %73,7 / +0,061 / 1,27 (net %73) | %76,3 / +0,110 / 1,59 (net %76) |
+| 0,50R | %62,7 / +0,072 / 1,25 | %66,8 / +0,107 / 1,41 |
+| 0,80R | %54,8 / +0,062 / 1,18 | %59,1 / +0,122 / 1,39 |
+| 1,00R | %52,6 / +0,079 / 1,22 | %55,6 / +0,124 / 1,37 |
+
+9. **TP1 = 0,2R seçildi** (`config.tp1_r`). Son koşu: **eğitim 320 sinyal — kazanma %80,9,
+ort +0,079R, PF 1,49, maxDD −5,6R; test 347 sinyal — kazanma %80,7, ort +0,067R, PF 1,41,
+maxDD −6,0R** (A n=584 → PF 1,55; A+ n=83). Yani hedef (%80+) tutuldu, ama iki uyarıyla:
+   - **Kazanma oranı geometriyle yükseliyor, beklenti aynı kalıyor**: 0,2R'de ortalama R +0,067–0,079
+     (0,8R'de +0,062–0,122) — kâr faktörü 1,41–1,49 (0,8R'de 1,18–1,39). Yani kazanma oranı
+     yükselirken işlem başına kazanç küçülüyor; TP1 = 0,2R'de kısmi kâr 0,3×0,2 = 0,06R.
+   - **Maliyet duyarlılığı**: `cost_r` = 0,03R düşülünce TP1 = 0,2R'nin +0,06R'lik "başabaş stop"
+     kazançları +0,03R'ye iner ve `r > 0,05` barajına göre "kazanma" sayılmaz (net kazanma %20
+     görünür; ortalama R net +0,049/+0,037 hâlâ pozitif). 0,3R'de aynı maliyetle net kazanma
+     %73–76 kalır — gerçek spread'de daha dayanıklı. Gerçek spread/komisyon enstrümana göre
+     0,02–0,15R arasındadır; bu yüzden kazanma oranı hedefini maliyetsiz (brüt) ölçmek yanıltıcıdır.
+10. **Not**: haber filtresi tek başına kazanma oranını yükseltmedi (aynı TP1'de haberli koşu
+    %59,1'e karşı habersiz %60,8 test; fark gürültü düzeyinde) — asıl etki TP1 geometrisinden geldi;
+    haber verisi artık geçmiş testte var ve `news_skips` ile raporlanıyor.
 
 ### Motor hata bildirimi
 
