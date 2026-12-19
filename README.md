@@ -181,6 +181,8 @@ Her sinyal için motor şunları üretir:
 
 `web/index.html` — telefon için tasarlanmış koyu temalı terminal:
 
+- **Kâğıt hesap**: 5000$ · 0.01 lot XAUUSD simülasyonu — bakiye/özkaynak/kâr-zarar kartları, açık
+  kâğıt işlem, olay günlüğü (giriş doldu, TP1/2/3, SL, süre doldu) ve kapanan kâğıt işlemler.
 - **Aktif sinyaller**: skor halkası, yön/not, R-merdiveni (SL → Giriş → TP1/TP2/TP3 görsel
   yol haritası), giriş/SL/TP/R:R/lot/risk kartları, **sinyal anı grafiği** (son 120 H1 mumu,
   ▲ giriş · ✕ SL · ● TP1/2/3), **order flow** kutusu (VWAP/POC/VAH/VAL/RVOL/süpürme), **iptal
@@ -320,6 +322,12 @@ Her satır bir enstrümandır:
 | `news_warn_hours` | 3 | "Yaklaşan haber" uyarısı (saat) |
 | `tp1_r` | 0.2 | İlk kâr al (TP1) seviyesi, R cinsinden (0,2 = SL'nin 1/5'i; kısmi kâr + başabaş) |
 | `cost_r` | 0.03 | **Yalnız geçmiş testte** `tp1_sweep` net sütunu için işlem başına maliyet (R) |
+| `paper.enabled` | true | Kâğıt hesap simülasyonu açık/kapalı |
+| `paper.account_size` | 5000 | Kâğıt hesap başlangıç bakiyesi ($) |
+| `paper.lots` | 0.01 | Kâğıt işlemlerin sabit lotu |
+| `paper.symbols` | ["XAUUSD"] | Kâğıt hesaba alınacak enstrümanlar |
+| `paper.leverage` | 100 | Panelde gösterilen kaldıraç notu (1:100) |
+| `paper.notify_signals` | false | Yeni sinyal açıldığında ayrıca "kâğıt sinyal" bildirimi gönder |
 | `learning_rate` | 0.06 | Ağırlık öğrenme hızı |
 | `min_score_a_plus` | 70 | A+ puan eşiği (geçmiş testle kalibre edildi; A = eşik−22, B = eşik−30) |
 | `snapshots` | true | Sinyal anı grafiğini (PNG) üret (`state/snaps/`) |
@@ -371,6 +379,7 @@ engine/
   snapshot.py                sinyal anı grafiği (PNG, sıfır bağımlılık)
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi
   newscal.py                 geçmiş haber takvimi (TradingView, 14 günlük parçalar, state/news_calendar.json)
+  paper.py                   kâğıt hesap (5000$ · 0.01 lot): sinyal olaylarını birebir işler, $ P&L, bildirim
   scoring.py                 faktörler (flow + liquidity dahil), A+/A kapıları, plan, iptal,
                              ters tepme, haber sonrası teyit, tavsiye
   state.py                   sinyal simülasyonu, performans, sonuç geçmişi, ağırlık/eşik öğrenimi
@@ -580,6 +589,29 @@ maxDD −6,0R** (A n=584 → PF 1,55; A+ n=83). Yani hedef (%80+) tutuldu, ama i
 10. **Not**: haber filtresi tek başına kazanma oranını yükseltmedi (aynı TP1'de haberli koşu
     %59,1'e karşı habersiz %60,8 test; fark gürültü düzeyinde) — asıl etki TP1 geometrisinden geldi;
     haber verisi artık geçmiş testte var ve `news_skips` ile raporlanıyor.
+
+### Kâğıt hesap (5000$ · 0.01 lot simülasyonu)
+
+`engine/paper.py` + `state/paper.json`: motorun sinyalleri **kâğıt hesaba** dönüşür — `config.paper`
+ile açılır (`enabled: true`, `account_size: 5000`, `lots: 0.01`, `symbols: ["XAUUSD"]`,
+`leverage: 100`).
+
+- **Olaylar birebir canlı sinyalden gelir**: kâğıt hesap kendi başına mum okumaz; sinyalin
+  `state/signals.json` içindeki durumunu izler (giriş doldu → `FILLED`, TP1/TP2/TP3, SL, süre
+  dolumu, iptal, kaçırıldı) — aynı fiyat, aynı sıra.
+- **Para matematiği**: P&L = (çıkış − giriş) × yön × lot × sözleşme büyüklüğü (XAUUSD `point_value`
+  = 100 → 0.01 lot = 1 ons). Kısmi çıkışlar motorun %30/%40/%30 kuralıyla uygulanır; 0.01 lotun
+  %30'u = 0.003 lot olduğu için **kısmi paylar sanaldır** (broker'da 0.01 altı lot yok) — panelde
+  not olarak yazar. Spread/komisyon hariçtir.
+- **Bildirim**: hesap başladığında ve her olayda (giriş doldu / TP1 / TP2 / TP3 / SL / süre doldu /
+  iptal) ntfy'ye "📄 Kâğıt: ..." başlıklı push gider (işlem sonucu $, bakiye, özkaynak). Yeni sinyal
+  bildirimi ayrıca normal akıştan gelir (`notify_signals: false` ile kâğıt tarafında tekrarlanmaz).
+- **Dashboard**: "Kâğıt Hesap" bölümü — bakiye, özkaynak (yüzen kâr dahil), kâr/zarar ve başlangıca
+  göre yüzde, kapanan işlem sayısı (K/L/BE), açık kâğıt işlem kartı (giriş/SL/TP1-3/son fiyat/yüzen),
+  olay günlüğü ve kapanan işlemler listesi.
+- Başlangıç: hesap ilk kez `state/paper.json` oluşturulduğunda `START` olayıyla başlar (bu repo
+  için: 5000$ · 0.01 lot · XAUUSD, 1:100 kaldıraç notuyla). Piyasa kapalıyken sinyal üretilmediği
+  için ilk kâğıt işlem, motorun bir sonraki A/A+ XAUUSD sinyalinde açılır.
 
 ### Motor hata bildirimi
 
