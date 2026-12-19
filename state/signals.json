@@ -1,5 +1,5 @@
 {
- "updated": 1797712850,
+ "updated": 1797723289,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -42,16 +42,17 @@
     106.555
    ],
    "needs": [
+    "Rollover penceresinde değil",
     "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı",
-    "Seviye konfluensi (2/12)"
+    "Skor eşiği (85) aşıldı"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -63,7 +64,7 @@
     "val": 104.559,
     "rvol": null,
     "sweep_bull": false,
-    "sweep_bear": true
+    "sweep_bear": false
    },
    "plan_brief": {
     "entry": 106.409,
@@ -100,16 +101,17 @@
     1.06798
    ],
    "needs": [
+    "Rollover penceresinde değil",
     "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı",
-    "Mum onayı (3/12)"
+    "Skor eşiği (85) aşıldı"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 22:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 22:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -128,65 +130,6 @@
     "entry_type": "limit",
     "sl": 1.07025,
     "tp2": 1.06154,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "GBPUSD",
-   "name": "Sterlin / Dolar",
-   "tv": "OANDA:GBPUSD",
-   "price": 1.2772,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 67.7,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1
-   },
-   "rsi": 39.0,
-   "adx": 38.1,
-   "atr_pct": 69.0,
-   "supports": [
-    1.27635,
-    1.27605
-   ],
-   "resistance": [
-    1.27757,
-    1.278
-   ],
-   "needs": [
-    "H4'te ters RSI ayrışması yok",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı"
-   ],
-   "stale": true,
-   "blackout": false,
-   "source": "yahoo",
-   "news_soon": [],
-   "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 22:00 UTC)"
-   ],
-   "threshold": 85,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": 1.27889,
-    "poc": 1.2995,
-    "vah": 1.30517,
-    "val": 1.28035,
-    "rvol": null,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 1.27757,
-    "entry_type": "limit",
-    "sl": 1.28129,
-    "tp2": 1.27012,
     "rr2": 2.0
    }
   },
@@ -218,16 +161,17 @@
     0.64629
    ],
    "needs": [
+    "Rollover penceresinde değil",
     "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı",
-    "Mum onayı (3/12)"
+    "Skor eşiği (85) aşıldı"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 23:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 23:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -250,13 +194,73 @@
    }
   },
   {
+   "id": "GBPUSD",
+   "name": "Sterlin / Dolar",
+   "tv": "OANDA:GBPUSD",
+   "price": 1.2772,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 64.6,
+   "grade": "A",
+   "setup": "Order block geri testi",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1
+   },
+   "rsi": 39.0,
+   "adx": 38.1,
+   "atr_pct": 69.0,
+   "supports": [
+    1.27635,
+    1.27605
+   ],
+   "resistance": [
+    1.27757,
+    1.278
+   ],
+   "needs": [
+    "H4'te ters RSI ayrışması yok",
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze"
+   ],
+   "stale": true,
+   "blackout": false,
+   "source": "yahoo",
+   "news_soon": [],
+   "warnings": [
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 22:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
+   ],
+   "threshold": 85,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": false,
+    "vwap": 1.27889,
+    "poc": 1.2995,
+    "vah": 1.30517,
+    "val": 1.28035,
+    "rvol": null,
+    "sweep_bull": false,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 1.27757,
+    "entry_type": "limit",
+    "sl": 1.28129,
+    "tp2": 1.27012,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1547.41,
+   "price": 1563.92,
    "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
+   "dir": 1,
+   "bias": "AL",
    "score": 59.1,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
@@ -265,45 +269,47 @@
     "H4": 1,
     "H1": 1
    },
-   "rsi": 62.9,
-   "adx": 28.7,
-   "atr_pct": 25.0,
+   "rsi": 65.4,
+   "adx": 29.1,
+   "atr_pct": 24.0,
    "supports": [
-    1540.6,
-    1537.18
+    1559.8,
+    1551.74
    ],
    "resistance": [
-    1555.39,
-    1555.91
+    1588.0,
+    1604.8
    ],
    "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "R:R (TP2) ≥ 1:1.8",
+    "D1 trendi işlem yönüyle uyumlu",
+    "Rollover penceresinde değil",
     "Skor eşiği (85) aşıldı"
    ],
    "stale": false,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
-   "warnings": [],
+   "warnings": [
+    "Rollover penceresi (spread genişlemesi)"
+   ],
    "threshold": 85,
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 1555.39,
-    "poc": 1561.3,
-    "vah": 1573.17,
-    "val": 1407.07,
-    "rvol": 4.3,
-    "sweep_bull": false,
+    "vwap": 1559.8,
+    "poc": 1472.32,
+    "vah": 1490.12,
+    "val": 1371.47,
+    "rvol": 8.13,
+    "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1550.69,
+    "entry": 1559.8,
     "entry_type": "limit",
-    "sl": 1587.28,
-    "tp2": 1490.88,
-    "rr2": 1.63
+    "sl": 1530.21,
+    "tp2": 1616.17,
+    "rr2": 1.91
    }
   },
   {
@@ -335,15 +341,16 @@
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı"
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -394,15 +401,16 @@
    ],
    "needs": [
     "R:R (TP2) ≥ 1:1.8",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı"
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -413,7 +421,7 @@
     "vah": 3801.51,
     "val": 3682.44,
     "rvol": 0.4,
-    "sweep_bull": true,
+    "sweep_bull": false,
     "sweep_bear": false
    },
    "plan_brief": {
@@ -452,16 +460,17 @@
     161.95
    ],
    "needs": [
+    "Rollover penceresinde değil",
     "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı",
-    "Mum onayı (0/12)"
+    "Skor eşiği (85) aşıldı"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -484,6 +493,65 @@
    }
   },
   {
+   "id": "BTCUSD",
+   "name": "Bitcoin / Dolar",
+   "tv": "BINANCE:BTCUSDT",
+   "price": 47097.3,
+   "decimals": 1,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 49.6,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 0,
+    "H1": 1
+   },
+   "rsi": 60.5,
+   "adx": 20.8,
+   "atr_pct": 10.0,
+   "supports": [
+    46982.6,
+    46940.6
+   ],
+   "resistance": [
+    47333.8,
+    48000.8
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Rollover penceresinde değil",
+    "Skor eşiği (85) aşıldı"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "yahoo",
+   "news_soon": [],
+   "warnings": [
+    "Rollover penceresi (spread genişlemesi)"
+   ],
+   "threshold": 85,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 46940.6,
+    "poc": 46982.6,
+    "vah": 48000.8,
+    "val": 44606.7,
+    "rvol": 6.02,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 47333.8,
+    "entry_type": "limit",
+    "sl": 47620.6,
+    "tp2": 46656.8,
+    "rr2": 2.36
+   }
+  },
+  {
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
@@ -491,9 +559,9 @@
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 52.8,
+   "score": 49.6,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Order block geri testi",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -512,15 +580,16 @@
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı"
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -532,7 +601,7 @@
     "val": 77.99,
     "rvol": 0.32,
     "sweep_bull": false,
-    "sweep_bear": true
+    "sweep_bear": false
    },
    "plan_brief": {
     "entry": 80.8,
@@ -540,63 +609,6 @@
     "sl": 81.69,
     "tp2": 79.05,
     "rr2": 1.96
-   }
-  },
-  {
-   "id": "BTCUSD",
-   "name": "Bitcoin / Dolar",
-   "tv": "BINANCE:BTCUSDT",
-   "price": 46976.3,
-   "decimals": 1,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 52.0,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 0,
-    "H1": 1
-   },
-   "rsi": 58.8,
-   "adx": 21.0,
-   "atr_pct": 13.0,
-   "supports": [
-    46656.8,
-    46438.8
-   ],
-   "resistance": [
-    46989.1,
-    47119.2
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (85) aşıldı",
-    "Piyasa yapısı (0/14)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "yahoo",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 85,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 46989.1,
-    "poc": 47152.3,
-    "vah": 48000.8,
-    "val": 44606.7,
-    "rvol": 4.29,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 47078.4,
-    "entry_type": "limit",
-    "sl": 47535.5,
-    "tp2": 46120.2,
-    "rr2": 2.1
    }
   },
   {
@@ -628,15 +640,16 @@
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı"
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -686,16 +699,17 @@
     50182.0
    ],
    "needs": [
+    "Rollover penceresinde değil",
     "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı",
-    "Order flow (hacim/CVD/VWAP) (0/12)"
+    "Skor eşiği (85) aşıldı"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
@@ -746,15 +760,16 @@
    ],
    "needs": [
     "R:R (TP2) ≥ 1:1.8",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (85) aşıldı"
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze"
    ],
    "stale": true,
    "blackout": false,
    "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
    ],
    "threshold": 85,
    "news_wait": null,
