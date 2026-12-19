@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Geçmiş ekonomik takvim — geçmiş test (backtest) için haber penceresi verisi.
 
-Canlı motor haberleri `nfs.faireconomy.media/ff_calendar_thisweek.json` (bu hafta)
-üzerinden alır. Geçmiş test ise son 2 yılın haberlerine ihtiyaç duyar; bu modül
-Forex Factory'nin AYLIK takvim sayfalarını indirir ve sayfanın içine gömülü
-`window.calendarComponentStates[..].days` JSON'undan yüksek/orta etkili olayları
-çıkarır (zaman damgası olayın kendi `dateline`'ı, yani UTC — sayfa saat diliminden
-bağımsız).
+Kaynak: TradingView ekonomik takvimi (economic-calendar.tradingview.com/events).
+Canlı motor haberleri Forex Factory'nin haftalık JSON'undan alır; Forex Factory
+sayfaları GitHub sunucularına 403 verdiği için geçmiş test TradingView takvimini
+kullanır (aynı olaylar: NFP, CPI, FOMC/ECB/BOE/BOJ kararları, PMI'lar...).
 
-Sonuç `state/news_calendar.json` içine önbelleklenir; bir sonraki koşuda yalnız
-eksik aylar indirilir. İndirilemeyen ay sessizce atlanır ve `errs` listesine yazılır.
+Önem ölçeği: 1 = yüksek (high), 0 = orta (medium), -1 = düşük.
+Sonuç `state/news_calendar.json` içine 14 günlük parçalar hâlinde önbelleklenir
+(`chunks`); bir sonraki koşuda yalnız eksik parçalar indirilir.
 """
 import datetime as dt
 import json
@@ -18,125 +17,109 @@ import time
 
 from util import http_get, read_json, write_json
 
-# Takvimde tutulan para birimleri (watchlist'teki tüm haber para birimleri)
 CCYS = {"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "NZD", "CHF"}
-_MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+COUNTRIES = "US,EU,GB,JP,AU,CA,NZ,CH"
+API = "https://economic-calendar.tradingview.com/events"
+ANCHOR = 1704067200  # 2024-01-01 00:00 UTC
+CHUNK = 14 * 86400
 CACHE_NAME = "news_calendar.json"
+MAX_ROWS = 2000  # API tek istekte en fazla 2000 satır verir
 
 
-def _ym(ts):
-    t = dt.datetime.fromtimestamp(int(ts), dt.timezone.utc)
-    return t.year, t.month
+def _iso(ts):
+    return dt.datetime.fromtimestamp(int(ts), dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
-def _month_key(y, m):
-    return f"{y}-{m:02d}"
+def _chunk_idx(ts):
+    return int((int(ts) - ANCHOR) // CHUNK)
 
 
-def parse_month_html(html):
-    """Aylık takvim sayfasının HTML'inden olayları çıkarır: [(t, ccy, 'H'|'M', ad)].
-    Bulunamazsa None döner."""
-    i = html.find("calendarComponentStates")
-    if i < 0:
-        return None
-    i = html.find("days:", i)
-    if i < 0:
-        return None
-    j = html.find("[", i)
-    if j < 0:
-        return None
+def _parse_iso(s):
     try:
-        days, _ = json.JSONDecoder().raw_decode(html, j)
+        return int(dt.datetime.strptime(str(s)[:19], "%Y-%m-%dT%H:%M:%S")
+                   .replace(tzinfo=dt.timezone.utc).timestamp())
     except Exception:  # noqa: BLE001
-        return None
+        return 0
+
+
+def parse_events(payload):
+    """TV API yanıtından [(t, ccy, 'H'|'M', başlık)] listesi."""
     out = []
     seen = set()
-    for d in days or []:
-        if not isinstance(d, dict):
+    rows = (payload or {}).get("result") if isinstance(payload, dict) else payload
+    for e in rows or []:
+        if not isinstance(e, dict):
             continue
-        for e in d.get("events") or []:
-            if not isinstance(e, dict):
+        try:
+            imp = e.get("importance")
+            if imp == 1 or imp == 1.0:
+                im = "H"
+            elif imp == 0 or imp == 0.0:
+                im = "M"
+            else:
                 continue
-            try:
-                imp = str(e.get("impactName") or "").lower()
-                if imp not in ("high", "medium"):
-                    continue
-                ccy = str(e.get("currency") or "").upper()
-                if ccy not in CCYS:
-                    continue
-                t = int(e.get("dateline") or 0)
-                title = str(e.get("name") or "")[:80]
-                if t <= 0 or not title:
-                    continue
-                k = (t, ccy, title)
-                if k in seen:
-                    continue
-                seen.add(k)
-                out.append((t, ccy, "H" if imp == "high" else "M", title))
-            except Exception:  # noqa: BLE001
+            ccy = str(e.get("currency") or "").upper()
+            if ccy not in CCYS:
                 continue
+            t = _parse_iso(e.get("date"))
+            title = str(e.get("title") or e.get("indicator") or "")[:80]
+            if t <= 0 or not title:
+                continue
+            k = (t, ccy, title)
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append((t, ccy, im, title))
+        except Exception:  # noqa: BLE001
+            continue
     return out
 
 
-def fetch_month(y, m, errs):
-    """Bir ayın takvimini indirir. Başarısızsa None (ve errs'e kısa not)."""
-    toks = [_MON[m - 1]]
-    if m == 9:
-        toks.append("sept")
-    last = None
-    for tok in toks:
-        url = f"https://www.forexfactory.com/calendar?month={tok}.{y}"
-        try:
-            html = http_get(url, timeout=28, retries=1, pause=0.7,
-                            headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
-        except Exception as e:  # noqa: BLE001
-            last = e
-            continue
-        ev = parse_month_html(html)
-        if ev is None:
-            last = RuntimeError("takvim verisi yok (bot sayfasi olabilir)")
-            continue
-        if not ev:
-            last = RuntimeError("olay bulunamadi")
-            continue
-        # ay doğrulaması: olayların bir kısmı gerçekten bu ayda mı?
-        if not any(_ym(t) == (y, m) for (t, _, _, _) in ev):
-            last = RuntimeError("ay uyusmadi")
-            continue
-        return ev
-    if errs is not None and last is not None and len(errs) < 6:
-        errs.append(f"haber {_month_key(y, m)}: " + repr(last)[:100])
-    return None
+def _request(t0, t1, errs, depth=0):
+    url = f"{API}?from={_iso(t0)}&to={_iso(t1)}&countries={COUNTRIES}"
+    payload = json.loads(http_get(url, timeout=25, retries=2, pause=0.6, headers={
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://www.tradingview.com",
+        "Referer": "https://www.tradingview.com/economic-calendar/",
+    }))
+    rows = (payload or {}).get("result") or []
+    if len(rows) >= MAX_ROWS and depth < 4 and (t1 - t0) > 2 * 86400:
+        mid = t0 + (t1 - t0) // 2
+        return _request(t0, mid, errs, depth + 1) + _request(mid, t1, errs, depth + 1)
+    return parse_events(payload)
 
 
-def _save(path, months, ev, now):
-    write_json(path, {"updated": now, "months": sorted(months),
+def fetch_chunk(idx, errs):
+    t0 = ANCHOR + idx * CHUNK
+    t1 = t0 + CHUNK
+    try:
+        return _request(t0, t1, errs)
+    except Exception as e:  # noqa: BLE001
+        if errs is not None and len(errs) < 6:
+            errs.append(f"haber {_iso(t0)[:10]}: " + repr(e)[:100])
+        return None
+
+
+def _save(path, chunks, ev, now):
+    write_json(path, {"updated": now, "chunks": sorted(chunks),
                       "events": [[int(t), c, i, n] for (t, c, i, n) in sorted(ev)]}, indent=None)
 
 
 def ensure(root, start_ts, end_ts, errs, verbose=False):
-    """[start_ts, end_ts] aralığının haber olaylarını döndürür:
+    """[start_ts, end_ts] aralığının haber olayları:
     [{"t": unix, "country": "USD", "impact": "high"|"medium", "title": ...}] (zaman sıralı)."""
     path = os.path.join(root, "state", CACHE_NAME)
     cache = read_json(path, None) or {}
-    months = set(str(x) for x in (cache.get("months") or []))
+    chunks = set(int(x) for x in (cache.get("chunks") or []))
     ev = [tuple(x) for x in (cache.get("events") or []) if len(x) == 4]
-    y, m = _ym(start_ts)
-    y2, m2 = _ym(end_ts)
-    want = []
-    while (y, m) <= (y2, m2) and len(want) < 40:
-        want.append((y, m))
-        m += 1
-        if m > 12:
-            m = 1
-            y += 1
+    c0 = _chunk_idx(start_ts) - 1
+    c1 = _chunk_idx(end_ts) + 1
     fetched = 0
     fails = 0
-    for (yy, mm) in want:
-        key = _month_key(yy, mm)
-        if key in months:
+    for idx in range(c0, c1 + 1):
+        if idx in chunks:
             continue
-        got = fetch_month(yy, mm, errs)
+        got = fetch_chunk(idx, errs)
         if got is None:
             fails += 1
             if fails >= 4:
@@ -144,15 +127,15 @@ def ensure(root, start_ts, end_ts, errs, verbose=False):
             continue
         fails = 0
         ev.extend(got)
-        months.add(key)
+        chunks.add(idx)
         fetched += 1
-        time.sleep(0.35)
-        if fetched % 4 == 0:
-            _save(path, months, ev, int(time.time()))
+        time.sleep(0.45)
+        if fetched % 6 == 0:
+            _save(path, chunks, ev, int(time.time()))
     if fetched or not cache:
-        _save(path, months, ev, int(time.time()))
+        _save(path, chunks, ev, int(time.time()))
     if verbose and fetched:
-        print(f"haber takvimi: {fetched} ay indirildi, önbellek {len(ev)} olay")
+        print(f"haber takvimi: {fetched} parca indirildi, onbellek {len(ev)} olay")
     out = []
     seen = set()
     for (t, c, i, n) in sorted(ev):

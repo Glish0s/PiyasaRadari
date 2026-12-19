@@ -10,9 +10,9 @@ Yöntem
   (kurallar dondurulmuş) olarak ayrılır (walk-forward).
 - Yaklaşıklıklar (çıktıya "notes" olarak yazılır):
     * spread/komisyon/kayma yok
-    * haber takvimi: Forex Factory'nin geçmiş aylık takvim sayfaları (newscal.py,
-      state/news_calendar.json önbelleği) — yüksek/orta etkili olaylar; haber öncesi
-      blok + haber sonrası teyit canlıdaki kurallarla aynı işler
+    * haber takvimi: TradingView ekonomik takvimi (newscal.py, state/news_calendar.json
+      önbelleği) — yüksek/orta etkili olaylar; haber öncesi blok + haber sonrası teyit
+      canlıdaki kurallarla aynı işler (Forex Factory sayfaları GitHub'a 403 veriyor)
     * VIX / ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz (DXY dahil)
     * sinyal başına risk %1 sabit; portföy risk kalkanı kapalı
     * TP1 seviyesi için ayrı bir tarama (`tp1_sweep`) yapılır: aynı sinyaller farklı
@@ -35,7 +35,7 @@ from main import build_signal, creation_filter
 import newscal
 
 # TP1 taraması: aynı sinyaller bu TP1 çarpanlarıyla yeniden simüle edilir
-SWEEP_TP1 = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0]
+SWEEP_TP1 = [0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.8, 1.0]
 
 H1_WIN = 900
 H4_H1 = 1400
@@ -120,7 +120,7 @@ def run(cfg, watchlist, root, verbose=True):
         "train_end": None, "weights_train_end": None, "thresholds_train_end": None,
         "notes": [
             "Yaklaşık sonuç: spread/komisyon/kayma yok.",
-            "Haber takvimi: Forex Factory geçmiş aylık sayfaları (newscal.py) — son 2 yılın yüksek/orta etkili olayları; haber öncesi blok ve haber sonrası teyit canlıdaki gibi uygulanır.",
+            "Haber takvimi: TradingView ekonomik takvimi (newscal.py) — son 2 yılın yüksek/orta etkili olayları; haber öncesi blok ve haber sonrası teyit canlıdaki gibi uygulanır.",
             "VIX ve ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz; DXY geçmişi dahil.",
             "Sinyal başına risk %1 sabit; portföy risk kalkanı kapalı.",
             "İlk %70 eğitim (ağırlık/eşik güncellenir), son %30 test (kurallar dondurulmuş).",
