@@ -23,7 +23,11 @@ FACTOR_META = {
     "liquidity": ("Likidite & dengesizlik", 10),
 }
 
-DEFAULT_WEIGHTS = {k: 1.0 for k in FACTOR_META}
+DEFAULT_WEIGHTS = {
+    "trend": 1.05, "structure": 1.1, "momentum": 1.05, "volatility": 1.1, "level": 0.8,
+    "candle": 1.0, "session": 1.0, "rr": 1.0, "regime": 0.9, "div": 1.0,
+    "flow": 0.75, "liquidity": 0.8,
+}
 
 GRADE_ORDER = {"A+": 4, "A": 3, "B": 2, "C": 1}
 
@@ -748,8 +752,8 @@ def _evaluate(C, d):
         {"ok": score >= thr, "text": f"Skor eşiği ({thr}) aşıldı"},
     ]
     all_ok = all(g["ok"] for g in gates)
-    a_bar = max(55, thr - 12)
-    b_bar = max(45, thr - 22)
+    a_bar = max(45, thr - 22)
+    b_bar = max(35, thr - 30)
     if all_ok:
         grade = "A+"
     elif score >= a_bar and d1_ok and rr_ok and news_ok and confirm_ok:
