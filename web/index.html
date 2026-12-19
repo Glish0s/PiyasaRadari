@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a12">
+<title>Piyasa Radarı</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <circle cx="20" cy="20" r="17" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="20" cy="20" r="11" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <circle cx="20" cy="20" r="5" fill="none" stroke="#475569" stroke-width="1.5"/>
+          <path d="M20 20 L20 4 A16 16 0 0 1 31.3 8.7 Z" fill="rgba(232,180,74,.25)"/>
+          <path d="M20 20 L31.3 8.7" stroke="#e8b44a" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="2.4" fill="#e8b44a"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Piyasa Radarı</h1>
+        <p class="sub">7/24 A+ sinyal motoru · Altın · Gümüş · Endeks · FX · Kripto · Petrol</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-bell" class="icon-btn" title="Bildirimleri aç" aria-label="Bildirimleri aç">🔔</button>
+      <button id="btn-refresh" class="icon-btn" title="Yenile" aria-label="Yenile">⟳</button>
+    </div>
+  </header>
+
+  <div class="statusline">
+    <span id="pill-status" class="pill pill-muted">veri yükleniyor…</span>
+    <span id="scan-time" class="muted"></span>
+    <span id="data-src" class="muted"></span>
+  </div>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <section id="stats" class="stats grid-4"></section>
+
+  <section>
+    <div class="section-head">
+      <h2>Aktif Sinyaller</h2>
+      <span class="hint" id="signals-hint"></span>
+    </div>
+    <div id="signals" class="cards"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Tarayıcı</h2>
+      <span class="hint">Skora göre sıralı · satıra dokun → grafik</span>
+    </div>
+    <div class="table-wrap"><table id="scanner" class="scanner"></table></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Grafik</h2>
+      <span class="hint">TradingView · gerçek veri</span>
+    </div>
+    <div id="tv-symbols" class="chips"></div>
+    <div id="tv-chart" class="tv-chart"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Performans</h2>
+      <span class="hint" id="perf-hint"></span>
+    </div>
+    <div id="perf-stats" class="stats grid-4"></div>
+    <div class="panel">
+      <div class="panel-head">R eğrisi <span class="muted" id="equity-hint"></span></div>
+      <canvas id="equity" height="120"></canvas>
+    </div>
+    <div id="perf-tables" class="two-col"></div>
+    <div class="panel">
+      <div class="panel-head">Öğrenme günlüğü <span class="muted">motor her kapanışta kendini günceller</span></div>
+      <div id="perf-log" class="log"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Haberler &amp; Rejim</h2>
+      <span class="hint">Yüksek etkili takvim (bu + gelecek hafta)</span>
+    </div>
+    <div id="regime" class="regime"></div>
+    <div id="news" class="news"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Ayarlar &amp; Bildirim</h2></div>
+    <div class="panel settings">
+      <label>Hesap büyüklüğü ($)
+        <input id="in-account" type="number" inputmode="decimal" min="100" step="100" placeholder="10000">
+      </label>
+      <label>İşlem riski (%)
+        <input id="in-risk" type="number" inputmode="decimal" min="0.1" max="10" step="0.1" placeholder="1.0">
+      </label>
+      <div class="btn-row">
+        <button id="btn-save" class="btn">Kaydet</button>
+        <button id="btn-test-push" class="btn ghost">Bildirim testi</button>
+      </div>
+      <p class="muted small">Hesap ve risk yalnızca bu cihazda saklanır; lot hesabı kartlarda buna göre yeniden yapılır. Motorun varsayılanı config.json içindedir.</p>
+      <div id="ntfy-box" class="ntfy-box"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p id="foot-disclaimer">Yatırım tavsiyesi değildir.</p>
+    <p class="muted small" id="foot-links"></p>
+  </footer>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

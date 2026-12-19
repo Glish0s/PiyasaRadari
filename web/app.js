@@ -1,0 +1,791 @@
+/* Piyasa Radarı — istemci uygulaması (tek dosya, bağımlılıksız) */
+(function () {
+  "use strict";
+
+  var CFG = window.RADAR_CONFIG || {};
+  var BRANCHES = CFG.branches && CFG.branches.length ? CFG.branches : ["main"];
+  var OWNER = CFG.owner || "Glish0s";
+  var REPO = CFG.repo || "PiyasaRadari";
+
+  var state = {
+    signals: null,
+    perf: null,
+    selected: null,
+    chartSymbol: null,
+    sseKey: null,
+    sse: null,
+    loading: false,
+    newCount: 0,
+    settingsInit: false,
+  };
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+  function qs(sel) { return document.querySelector(sel); }
+
+  function esc(x) {
+    return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]) || c;
+    });
+  }
+
+  /* ---------- biçimlendirme ---------- */
+  function fmt(x, dec) {
+    if (x === null || x === undefined || x === "" || isNaN(Number(x))) return "—";
+    var d = Math.max(0, Math.min(8, Number(dec) || 0));
+    try {
+      return Number(x).toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+    } catch (e) { return Number(x).toFixed(d); }
+  }
+  function fmtR(x) {
+    if (x === null || x === undefined || isNaN(Number(x))) return "—";
+    return (Number(x) > 0 ? "+" : "") + Number(x).toFixed(2) + "R";
+  }
+  function fmtPct(x, dec) {
+    if (x === null || x === undefined || isNaN(Number(x))) return "—";
+    return Number(x).toFixed(dec === undefined ? 0 : dec) + "%";
+  }
+  function relTime(ts) {
+    if (!ts) return "—";
+    var s = Math.floor(Date.now() / 1000 - Number(ts));
+    if (s < 0) return "az sonra";
+    if (s < 60) return s + " sn önce";
+    if (s < 3600) return Math.floor(s / 60) + " dk önce";
+    if (s < 86400) return Math.floor(s / 3600) + " sa önce";
+    return Math.floor(s / 86400) + " gün önce";
+  }
+  function clockTR(ts) {
+    if (!ts) return "—";
+    try {
+      return new Date(Number(ts) * 1000).toLocaleString("tr-TR", {
+        timeZone: "Europe/Istanbul", hour12: false, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    } catch (e) { return new Date(Number(ts) * 1000).toLocaleString("tr-TR"); }
+  }
+  function countdown(until) {
+    var s = Math.floor(Number(until) - Date.now() / 1000);
+    if (!s || s <= 0) return "süre doldu";
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    if (h > 0) return h + " sa " + String(m).padStart(2, "0") + " dk";
+    return m + " dk " + String(ss).padStart(2, "0") + " sn";
+  }
+  function untilText(ts) {
+    var s = Math.floor(Number(ts) - Date.now() / 1000);
+    if (s <= 0) return "geçti";
+    if (s < 3600) return Math.max(1, Math.floor(s / 60)) + " dk sonra";
+    if (s < 86400) return Math.floor(s / 3600) + " sa " + Math.floor((s % 3600) / 60) + " dk sonra";
+    return Math.floor(s / 86400) + " gün sonra";
+  }
+
+  /* ---------- veri ---------- */
+  function fetchState(name) {
+    var urls = [];
+    var i;
+    for (i = 0; i < BRANCHES.length; i++) {
+      urls.push("https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/" + BRANCHES[i] + "/state/" + name + "?t=" + Date.now());
+    }
+    for (i = 0; i < BRANCHES.length; i++) {
+      urls.push("https://cdn.jsdelivr.net/gh/" + OWNER + "/" + REPO + "@" + BRANCHES[i] + "/state/" + name + "?t=" + Date.now());
+    }
+    var chain = Promise.reject(new Error("veri alınamadı"));
+    urls.forEach(function (u) {
+      chain = chain.catch(function () {
+        return fetch(u, { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.text().then(function (t) { return JSON.parse(t); });
+        });
+      });
+    });
+    return chain;
+  }
+
+  function refresh(manual) {
+    if (state.loading) return;
+    state.loading = true;
+    Promise.all([
+      fetchState("signals.json"),
+      fetchState("performance.json").catch(function () { return null; }),
+    ]).then(function (arr) {
+      state.signals = arr[0];
+      if (arr[1]) state.perf = arr[1];
+      render();
+      if (manual) toast("Yenilendi", "Son tarama: " + clockTR(arr[0].updated), "ok");
+    }).catch(function (e) {
+      var b = qs("#banner");
+      b.classList.remove("hidden");
+      b.innerHTML = "Veri alınamadı (" + esc(e && e.message || e) + "). Depo adresini <b>web/config.js</b> içinden kontrol et: " +
+        "<code>" + esc(OWNER + "/" + REPO) + "</code>.";
+      if (manual) toast("Yenilenemedi", String(e && e.message || e), "bad");
+    }).then(function () {
+      state.loading = false;
+    });
+  }
+
+  /* ---------- bileşenler ---------- */
+  function scoreRing(score, grade) {
+    var R = 24, C = 2 * Math.PI * R;
+    var pct = Math.max(0, Math.min(1, Number(score) / 100 || 0));
+    var col = grade === "A+" ? "#e8b44a" : grade === "A" ? "#22c55e" : grade === "B" ? "#38bdf8" : "#94a3b8";
+    return '<div class="ring" title="Skor ' + esc(score) + '/100">' +
+      '<svg viewBox="0 0 60 60" width="60" height="60">' +
+      '<circle cx="30" cy="30" r="' + R + '" class="ring-bg"/>' +
+      '<circle cx="30" cy="30" r="' + R + '" class="ring-fg" stroke="' + col + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '" transform="rotate(-90 30 30)"/>' +
+      '</svg><div class="ring-txt"><b>' + Math.round(Number(score) || 0) + '</b><span>' + esc(grade) + '</span></div></div>';
+  }
+
+  function ladderHTML(sig) {
+    var dec = Number(sig.decimals) || 2;
+    var d = Number(sig.dir) > 0 ? 1 : -1;
+    var tps = Array.isArray(sig.tps) ? sig.tps : [];
+    if (!tps.length) return "";
+    var sl = Number(sig.sl);
+    var end = Number(tps[tps.length - 1].price);
+    var span = Math.abs(end - sl) || 1;
+    function prog(pr) {
+      var v = d > 0 ? (Number(pr) - sl) / span : (sl - Number(pr)) / span;
+      return Math.max(0, Math.min(100, v * 100));
+    }
+    var ticks = '<div class="ld-tick sl" style="left:' + prog(sl).toFixed(1) + '%"><span class="ld-dot"></span><span class="ld-lab">SL</span><span class="ld-px">' + fmt(sl, dec) + '</span></div>';
+    ticks += '<div class="ld-tick entry" style="left:' + prog(sig.entry).toFixed(1) + '%"><span class="ld-dot"></span><span class="ld-lab">' + (sig.entry_type === "limit" ? "Limit" : "Giriş") + '</span><span class="ld-px">' + fmt(sig.entry, dec) + '</span></div>';
+    tps.forEach(function (t, i) {
+      ticks += '<div class="ld-tick tp" style="left:' + prog(t.price).toFixed(1) + '%"><span class="ld-dot"></span><span class="ld-lab">' + esc(t.label || ("TP" + (i + 1))) + '</span><span class="ld-px">' + fmt(t.price, dec) + '</span></div>';
+    });
+    var zone = "";
+    if (sig.entry_type === "limit" && Array.isArray(sig.entry_zone) && sig.entry_zone.length === 2) {
+      var a = prog(Math.min(Number(sig.entry_zone[0]), Number(sig.entry_zone[1])));
+      var b = prog(Math.max(Number(sig.entry_zone[0]), Number(sig.entry_zone[1])));
+      if (b - a > 1) zone = '<div class="ld-zone" style="left:' + a.toFixed(1) + '%;width:' + (b - a).toFixed(1) + '%"></div>';
+    }
+    return '<div class="ladder">' + zone + '<div class="ld-track"></div>' + ticks + '</div>';
+  }
+
+  function localSettings() {
+    try {
+      var a = Number(localStorage.getItem("radar_account"));
+      var r = Number(localStorage.getItem("radar_risk"));
+      return { account: a > 0 ? a : null, risk: r > 0 ? r : null };
+    } catch (e) { return { account: null, risk: null }; }
+  }
+
+  function signalCard(sig) {
+    var d = Number(sig.dir) > 0 ? 1 : -1;
+    var dec = Number(sig.decimals) || 2;
+    var side = d > 0 ? "AL" : "SAT";
+    var isPlus = sig.grade === "A+";
+    var tps = Array.isArray(sig.tps) ? sig.tps : [];
+    var ls = localSettings();
+    var pv = Number(sig.point_value) || 1;
+    var riskDist = Number(sig.risk) || Math.abs(Number(sig.entry) - Number(sig.sl));
+    var lots = Number(sig.lots) || 0;
+    var riskUsd = Number(sig.risk_usd) || 0;
+    if (ls.account && riskDist > 0) {
+      var rp = ls.risk || 1;
+      riskUsd = ls.account * rp / 100;
+      lots = riskUsd / (riskDist * pv);
+      lots = Math.floor(lots * 100) / 100;
+      if (lots < 0.01) lots = 0.01;
+    }
+    var stTxt = (state.signals && state.signals.status_text) || {};
+    var statusChip = "";
+    if (sig.status && sig.status !== "ACTIVE") {
+      var lab = stTxt[sig.status] || sig.status;
+      statusChip = '<span class="chip ' + (sig.status === "SL" ? "bad" : "good") + '">' + esc(lab) + '</span>';
+    }
+    var zoneTxt = "";
+    if (sig.entry_type === "limit" && Array.isArray(sig.entry_zone) && sig.entry_zone.length === 2) {
+      zoneTxt = ' · bölge ' + fmt(sig.entry_zone[0], dec) + '–' + fmt(sig.entry_zone[1], dec);
+    }
+    var grid = [];
+    grid.push('<div class="pg"><div class="k">Giriş</div><div class="v">' + fmt(sig.entry, dec) +
+      '<span class="muted small"> ' + esc(sig.entry_type || "") + zoneTxt + '</span></div></div>');
+    grid.push('<div class="pg sl"><div class="k">SL</div><div class="v">' + fmt(sig.sl, dec) + '</div></div>');
+    grid.push('<div class="pg"><div class="k">Risk</div><div class="v">' + fmt(sig.risk, dec) +
+      ' <span class="muted small">(' + (Number(sig.entry) ? fmtPct(Number(sig.risk) / Number(sig.entry) * 100, 2) : "—") + ')</span></div></div>');
+    tps.forEach(function (t) {
+      grid.push('<div class="pg tp"><div class="k">' + esc(t.label) + ' · ' + fmtR(t.r) + '</div><div class="v">' + fmt(t.price, dec) + '</div></div>');
+    });
+    grid.push('<div class="pg"><div class="k">R:R (TP2)</div><div class="v">1:' + Number(sig.rr2 || 0).toFixed(2) + '</div></div>');
+    grid.push('<div class="pg"><div class="k">Pozisyon</div><div class="v">' + fmt(lots, 2) + ' lot <span class="muted small">/ ' + fmt(riskUsd, 0) + '$</span></div></div>');
+    var reasons = (sig.reasons || []).slice(0, 5).map(function (r) {
+      return '<span class="chip good">' + esc(r) + '</span>';
+    }).join("");
+    var advice = (sig.advice || []).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join("");
+    var scen = (sig.scenarios || []).slice(1).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("");
+    var warns = (sig.warnings || []).length
+      ? '<div class="note warn" style="margin-top:8px"><div class="note-title">Uyarılar</div>' + (sig.warnings || []).map(esc).join(" · ") + '</div>' : "";
+    return '<article class="card ' + (isPlus ? "plus" : "") + '">' +
+      '<div class="card-head"><div class="card-title">' +
+      '<div class="card-name">' + esc(sig.name || sig.instrument) +
+      ' <span class="dir-pill ' + (d > 0 ? "long" : "short") + '">' + (d > 0 ? "▲" : "▼") + ' ' + side + '</span> ' + statusChip + '</div>' +
+      '<div class="card-meta">' + esc(sig.grade) + ' · Skor ' + Math.round(Number(sig.score) || 0) + '/100 · ' + esc(sig.setup_label || sig.setup || "") + '</div>' +
+      '<div class="card-id">' + esc(sig.instrument || "") + (sig.source ? " · kaynak: " + esc(sig.source) : "") +
+      ' · açılış: ' + clockTR(sig.created_at) + '</div></div>' + scoreRing(sig.score, sig.grade) + '</div>' +
+      ladderHTML(sig) +
+      '<div class="plan-grid">' + grid.join("") + '</div>' +
+      '<div class="card-notes">' +
+      '<div class="note cancel"><div class="note-title">İptal koşulu</div>' + esc(sig.invalidate_text || "—") + '</div>' +
+      (advice ? '<div class="note advice"><div class="note-title">Tavsiyeler</div><ul>' + advice + '</ul></div>' : "") +
+      (scen ? '<div class="note warn"><div class="note-title">Olası ters tepme senaryoları</div><ul>' + scen + '</ul></div>' : "") +
+      (reasons ? '<div class="note"><div class="note-title">Gerekçeler (konfluens)</div><div class="chips">' + reasons + '</div></div>' : "") +
+      '</div>' + warns +
+      '<div class="card-foot"><span class="countdown" data-until="' + (Number(sig.expires_at) || 0) + '">kalan: ' + countdown(sig.expires_at) + '</span>' +
+      '<button class="btn" data-tv="' + esc(sig.tv || "") + '">Grafiği aç</button></div>' +
+      '</article>';
+  }
+
+  /* ---------- render ---------- */
+  function statCard(k, v, sub, cls) {
+    return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v ' + (cls || "") + '">' +
+      esc(v) + ' <small>' + esc(sub || "") + '</small></div></div>';
+  }
+
+  function renderStatus() {
+    var st = state.signals;
+    var pill = qs("#pill-status");
+    if (!st) { pill.className = "pill pill-muted"; pill.textContent = "veri yok"; return; }
+    var eng = st.engine || "";
+    if (eng === "ok") { pill.className = "pill pill-ok"; pill.textContent = "motor çalışıyor"; }
+    else if (eng === "waiting" || !st.updated) { pill.className = "pill pill-warn"; pill.textContent = "ilk tarama bekleniyor"; }
+    else { pill.className = "pill pill-warn"; pill.textContent = "kısmen çalışıyor"; }
+    qs("#scan-time").textContent = "son tarama: " + (st.updated ? clockTR(st.updated) + " · " + relTime(st.updated) : "—");
+    var src = st.sources || {};
+    var bits = [];
+    var yahooOk = (st.watch || []).some(function (w) { return w.source === "yahoo"; });
+    bits.push("Yahoo " + (yahooOk ? "✓" : "—"));
+    if (src.dxy) bits.push("DXY ✓");
+    if (src.vix) bits.push("VIX ✓");
+    if (src.tnx) bits.push("TNX ✓");
+    bits.push("haber " + (src.news || 0));
+    qs("#data-src").textContent = bits.join(" · ");
+  }
+
+  function renderBanner() {
+    var st = state.signals || {};
+    var el = qs("#banner");
+    if (!st.updated) {
+      el.classList.remove("hidden");
+      el.innerHTML = "Motor henüz ilk taramasını yapmadı. GitHub'da <b>Actions → Piyasa Radari → Run workflow</b> ile başlatabilirsin (ilk tarama 1–2 dakika).";
+    } else if (st.engine && st.engine !== "ok") {
+      el.classList.remove("hidden");
+      el.innerHTML = "Son taramada bazı veri kaynakları hata verdi; motor yedek kaynaklarla devam etti. Ayrıntı: <code>state/diagnostics.json</code>.";
+    } else {
+      el.classList.add("hidden");
+      el.innerHTML = "";
+    }
+  }
+
+  function renderStats() {
+    var st = state.signals || {};
+    var active = st.active_signals || [];
+    var watch = st.watch || [];
+    var perf = state.perf || {};
+    var stats = perf.stats || {};
+    var aplus = watch.filter(function (w) { return w.grade === "A+"; }).length;
+    var n = Number(stats.n) || 0;
+    qs("#stats").innerHTML = [
+      statCard("Aktif sinyal", active.length, "izlemde", ""),
+      statCard("A+ kurulum", aplus, "tarayıcıda", aplus ? "gold" : ""),
+      statCard("Kazanma oranı", n ? fmtPct(Number(stats.win_rate) * 100, 0) : "—", n + " kapanış", n ? (Number(stats.win_rate) >= 0.5 ? "pos" : "neg") : ""),
+      statCard("Toplam R", n ? fmtR(stats.r_sum) : "—", "ort " + (n ? fmtR(stats.avg_r) : "—"), n ? (Number(stats.r_sum) >= 0 ? "pos" : "neg") : ""),
+    ].join("");
+  }
+
+  function renderSignals() {
+    var st = state.signals || {};
+    var active = st.active_signals || [];
+    var el = qs("#signals");
+    var watch = st.watch || [];
+    var plus = watch.filter(function (w) { return w.grade === "A+"; }).length;
+    qs("#signals-hint").textContent = active.length ? active.length + " aktif" : (plus ? plus + " A+ kurulum tarayıcıda" : "tarama sürüyor");
+    if (!active.length) {
+      el.innerHTML = '<div class="empty"><b>Aktif A+ sinyal yok.</b><br>Motor 7/24 tarıyor; skor 85+ ve tüm kapılar geçilince burada belirir ve bildirim gider. Aşağıdaki tarayıcıdan en yakın kurulumlara bakabilirsin.</div>';
+      return;
+    }
+    el.innerHTML = active.map(signalCard).join("");
+  }
+
+  function dirArrow(v) {
+    return Number(v) > 0 ? '<span class="t-up">▲</span>' : Number(v) < 0 ? '<span class="t-dn">▼</span>' : '<span class="t-flat">•</span>';
+  }
+
+  function renderScanner() {
+    var el = qs("#scanner");
+    var rows = (state.signals && state.signals.watch) || [];
+    if (!rows.length) {
+      el.innerHTML = '<tbody><tr><td colspan="10" class="muted">Tarama bekleniyor…</td></tr></tbody>';
+      return;
+    }
+    var head = "<thead><tr><th>Enstrüman</th><th>Fiyat</th><th>Skor</th><th>Yön</th><th>D1</th><th>H4</th><th>H1</th><th>RSI</th><th>ADX</th><th>Kurgu</th></tr></thead><tbody>";
+    var body = rows.map(function (r) {
+      var dec = Number(r.decimals) || 2;
+      var sel = state.selected === r.tv ? " sel" : "";
+      var dirTxt = r.grade === "C" ? "NÖTR" : (Number(r.dir) > 0 ? "AL" : "SAT");
+      return '<tr class="' + sel + '" data-tv="' + esc(r.tv) + '" data-id="' + esc(r.id) + '">' +
+        '<td><span class="t-name">' + esc(r.name) + '</span>' +
+        (r.stale ? ' <span class="chip">kapalı</span>' : "") +
+        (r.blackout ? ' <span class="chip bad">haber</span>' : "") + '</td>' +
+        '<td>' + fmt(r.price, dec) + '</td>' +
+        '<td><b>' + Math.round(Number(r.score) || 0) + '</b> ' + esc(r.grade) + '</td>' +
+        '<td>' + dirTxt + '</td>' +
+        '<td>' + dirArrow(r.tf && r.tf.D1) + '</td>' +
+        '<td>' + dirArrow(r.tf && r.tf.H4) + '</td>' +
+        '<td>' + dirArrow(r.tf && r.tf.H1) + '</td>' +
+        '<td>' + fmt(r.rsi, 0) + '</td>' +
+        '<td>' + fmt(r.adx, 0) + '</td>' +
+        '<td class="muted">' + esc(r.setup || "") + '</td>' +
+        '</tr>';
+    }).join("");
+    el.innerHTML = head + body + "</tbody>";
+  }
+
+  function drawEquity(eq) {
+    var canvas = qs("#equity");
+    if (!canvas) return;
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.clientWidth || 320;
+    var H = canvas.clientHeight || 120;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (!eq || eq.length < 2) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.fillText("Henüz kapanmış sinyal yok — ilk sonuçta R eğrisi burada belirir.", 10, H / 2);
+      return;
+    }
+    var vals = eq.map(function (e) { return Number(e.cum_r) || 0; });
+    var lo = Math.min.apply(null, vals.concat([0]));
+    var hi = Math.max.apply(null, vals.concat([0]));
+    var pad = Math.max(0.5, (hi - lo) * 0.1);
+    lo -= pad; hi += pad;
+    function x(i) { return 8 + (W - 16) * i / (vals.length - 1); }
+    function y(v) { return H - 8 - (H - 16) * (v - lo) / (hi - lo); }
+    ctx.strokeStyle = "rgba(148,163,184,.25)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(8, y(0)); ctx.lineTo(W - 8, y(0)); ctx.stroke();
+    ctx.setLineDash([]);
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "rgba(232,180,74,.35)");
+    grad.addColorStop(1, "rgba(232,180,74,0)");
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(vals[0]));
+    vals.forEach(function (v, i) { ctx.lineTo(x(i), y(v)); });
+    ctx.lineTo(x(vals.length - 1), y(0));
+    ctx.lineTo(x(0), y(0));
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(vals[0]));
+    vals.forEach(function (v, i) { ctx.lineTo(x(i), y(v)); });
+    ctx.strokeStyle = "#e8b44a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillText(hi.toFixed(1) + "R", 10, 12);
+    ctx.fillText(lo.toFixed(1) + "R", 10, H - 2);
+    var li = vals.length - 1;
+    ctx.fillStyle = vals[li] >= 0 ? "#22c55e" : "#ef4444";
+    ctx.beginPath();
+    ctx.arc(x(li), y(vals[li]), 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function miniTable(title, obj) {
+    var keys = Object.keys(obj || {});
+    if (!keys.length) return '<div class="panel"><div class="panel-head">' + esc(title) + '</div><div class="empty">Veri yok</div></div>';
+    var rows = keys.sort(function (a, b) { return (Number((obj[b] || {}).n) || 0) - (Number((obj[a] || {}).n) || 0); }).map(function (k) {
+      var b = obj[k] || {};
+      var n = Number(b.n) || 0;
+      return '<tr><td>' + esc(k) + '</td><td>' + n + '</td>' +
+        '<td class="' + (Number(b.win_rate) >= 0.5 ? "pos" : "neg") + '">' + (n ? fmtPct(Number(b.win_rate) * 100, 0) : "—") + '</td>' +
+        '<td class="' + (Number(b.avg_r) >= 0 ? "pos" : "neg") + '">' + (n ? fmtR(b.avg_r) : "—") + '</td>' +
+        '<td>' + (b.profit_factor != null ? Number(b.profit_factor).toFixed(2) : "—") + '</td></tr>';
+    }).join("");
+    return '<div class="panel"><div class="panel-head">' + esc(title) + '</div>' +
+      '<div class="table-wrap" style="border:0"><table class="mini-table"><thead><tr><th>Kategori</th><th>N</th><th>Kazanma</th><th>Ort R</th><th>PF</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div></div>';
+  }
+
+  function renderPerf() {
+    var perf = state.perf || {};
+    var st = perf.stats || {};
+    var n = Number(st.n) || 0;
+    var counts = perf.counts || {};
+    qs("#perf-hint").textContent = n ? (counts.closed || 0) + " kapanış · " + (counts.signals_total || 0) + " toplam sinyal" : "henüz kapanış yok";
+    qs("#perf-stats").innerHTML = [
+      statCard("Kapanış", n, "işlem", ""),
+      statCard("Kazanma", n ? fmtPct(Number(st.win_rate) * 100, 0) : "—", (Number(st.wins) || 0) + "K / " + (Number(st.losses) || 0) + "L", n ? (Number(st.win_rate) >= 0.5 ? "pos" : "neg") : ""),
+      statCard("Ort. R", n ? fmtR(st.avg_r) : "—", "R kazancı", n ? (Number(st.avg_r) >= 0 ? "pos" : "neg") : ""),
+      statCard("Kâr faktörü", st.profit_factor != null ? Number(st.profit_factor).toFixed(2) : "—", "brüt", st.profit_factor != null ? (Number(st.profit_factor) >= 1 ? "pos" : "neg") : ""),
+    ].join("");
+    drawEquity(perf.equity || []);
+    var eq = perf.equity || [];
+    if (eq.length) {
+      var lastR = Number(eq[eq.length - 1].cum_r) || 0;
+      qs("#equity-hint").textContent = (lastR >= 0 ? "+" : "") + lastR.toFixed(2) + "R kümülatif";
+    } else {
+      qs("#equity-hint").textContent = "";
+    }
+    qs("#perf-tables").innerHTML = miniTable("Enstrümana göre", perf.by_instrument || {}) + miniTable("Kurguya göre", perf.by_setup || {});
+    var w = perf.weights || {};
+    var wkeys = Object.keys(w);
+    var wchips = wkeys.map(function (k) {
+      return '<span class="wchip">' + esc(k) + ' <b>' + Number(w[k]).toFixed(2) + '</b></span>';
+    }).join("");
+    var thr = perf.thresholds || {};
+    var thrTxt = "skor eşiği: " + (thr.global != null ? esc(thr.global) : "—") + "/100";
+    var per = thr.per_instrument || {};
+    var perKeys = Object.keys(per);
+    if (perKeys.length) {
+      thrTxt += " · özel: " + perKeys.map(function (k) { return esc(k) + " " + esc(per[k]); }).join(", ");
+    }
+    var log = (perf.log || []).slice(-25).reverse();
+    var logHTML = log.length
+      ? log.map(function (l) { return '<div class="log-item"><b>' + relTime(l.t) + '</b> · ' + esc(l.text) + '</div>'; }).join("")
+      : '<div class="empty">Henüz öğrenme kaydı yok. İlk sinyal kapandığında motor ağırlıkları günceller.</div>';
+    if (wchips) {
+      logHTML += '<div class="log-item"><b>' + thrTxt + '</b><div class="wbar">' + wchips + '</div></div>';
+    }
+    qs("#perf-log").innerHTML = logHTML;
+  }
+
+  function renderRegime() {
+    var st = state.signals || {};
+    var r = st.market_regime || {};
+    var dxy = (r.dxy === null || r.dxy === undefined) ? "—" : Number(r.dxy).toFixed(3);
+    var dxyCls = Number(r.dxy_dir) > 0 ? "t-up" : Number(r.dxy_dir) < 0 ? "t-dn" : "t-flat";
+    var dxyTxt = Number(r.dxy_dir) > 0 ? "▲ yukarı" : Number(r.dxy_dir) < 0 ? "▼ aşağı" : "• yatay";
+    var vix = "—";
+    var vixCls = "";
+    if (r.vix !== null && r.vix !== undefined) {
+      vix = Number(r.vix).toFixed(1);
+      if (r.vix_chg !== null && r.vix_chg !== undefined) {
+        var ch = Number(r.vix_chg);
+        vix += ' <small class="' + (ch > 0 ? "neg" : "pos") + '">' + (ch > 0 ? "+" : "") + ch.toFixed(1) + '%</small>';
+      }
+      if (Number(r.vix) > 25) vixCls = "neg"; else if (Number(r.vix) < 18) vixCls = "pos";
+    }
+    var tnx = (r.tnx === null || r.tnx === undefined) ? "—" : Number(r.tnx).toFixed(2) + "%";
+    qs("#regime").innerHTML = [
+      '<div class="pg"><div class="k">Dolar Endeksi (DXY)</div><div class="v">' + dxy + ' <small class="' + dxyCls + '">' + dxyTxt + '</small></div></div>',
+      '<div class="pg"><div class="k">VIX (korku)</div><div class="v ' + vixCls + '">' + vix + '</div></div>',
+      '<div class="pg"><div class="k">ABD 10Y faiz</div><div class="v">' + tnx + '</div></div>',
+      '<div class="pg"><div class="k">Risk rejimi</div><div class="v">' + esc(r.risk || "—") + '</div></div>',
+    ].join("");
+  }
+
+  function renderNews() {
+    var st = state.signals || {};
+    var news = st.news || [];
+    var el = qs("#news");
+    if (!news.length) {
+      el.innerHTML = '<div class="empty">24 saat içinde yüksek etkili haber yok ya da takvim henüz alınamadı.</div>';
+      return;
+    }
+    el.innerHTML = news.map(function (e) {
+      var dt = Number(e.t) - Date.now() / 1000;
+      var soon = dt <= 3600 && dt >= -900;
+      var high = e.impact === "high";
+      return '<div class="news-item ' + (high ? "high" : "") + ' ' + (soon ? "soon" : "") + '">' +
+        '<span class="ccy">' + esc(e.country || "") + '</span>' +
+        '<span class="ttl" title="' + esc(e.title) + '">' + esc(e.title) + '</span>' +
+        '<span class="when">' + clockTR(e.t) + ' · ' + untilText(e.t) + '</span></div>';
+    }).join("");
+  }
+
+  function renderChartChips() {
+    var rows = (state.signals && state.signals.watch) || [];
+    var el = qs("#tv-symbols");
+    var seen = {};
+    var list = [];
+    rows.forEach(function (r) {
+      if (r.tv && !seen[r.tv]) { seen[r.tv] = true; list.push({ tv: r.tv, label: r.name || r.id }); }
+    });
+    if (!list.length) { el.innerHTML = ""; return; }
+    el.innerHTML = list.map(function (x) {
+      return '<button class="chip ' + (state.selected === x.tv ? "on" : "") + '" data-tv="' + esc(x.tv) + '">' + esc(x.label) + '</button>';
+    }).join("");
+  }
+
+  function updateCountdowns() {
+    $$("[data-until]").forEach(function (el) {
+      var until = Number(el.getAttribute("data-until"));
+      if (!until) return;
+      el.textContent = "kalan: " + countdown(until);
+    });
+  }
+
+  function render() {
+    var st = state.signals;
+    if (!st) return;
+    renderStatus();
+    renderBanner();
+    renderStats();
+    renderSignals();
+    renderScanner();
+    renderPerf();
+    renderRegime();
+    renderNews();
+    if (!state.selected) {
+      var rows = st.watch || [];
+      var xau = rows.filter(function (r) { return r.id === "XAUUSD"; })[0];
+      state.selected = (xau && xau.tv) || (rows[0] && rows[0].tv) || CFG.defaultSymbol || null;
+    }
+    renderChartChips();
+    if (!state.settingsInit) { state.settingsInit = true; initSettings(); }
+    var nt = st.ntfy || {};
+    var key = (nt.server || "https://ntfy.sh") + "|" + (nt.topic || "");
+    if (nt.topic && state.sseKey !== key) { state.sseKey = key; connectNtfy(); }
+    if (state.selected && !state.chartSymbol) showChart(state.selected);
+    var disc = qs("#foot-disclaimer");
+    if (disc && st.disclaimer) disc.textContent = st.disclaimer;
+  }
+
+  /* ---------- TradingView ---------- */
+  var tvPromise = null;
+  function ensureTV() {
+    if (window.TradingView && window.TradingView.widget) return Promise.resolve();
+    if (tvPromise) return tvPromise;
+    tvPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://s3.tradingview.com/tv.js";
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { tvPromise = null; reject(new Error("TradingView script yüklenemedi")); };
+      document.head.appendChild(s);
+    });
+    return tvPromise;
+  }
+
+  function showChart(symbol) {
+    if (!symbol) return;
+    state.selected = symbol;
+    renderChartChips();
+    renderScanner();
+    var el = qs("#tv-chart");
+    el.innerHTML = '<div class="tv-loading">Grafik yükleniyor…</div>';
+    ensureTV().then(function () {
+      el.innerHTML = "";
+      try {
+        new window.TradingView.widget({
+          container_id: "tv-chart",
+          symbol: symbol,
+          interval: "60",
+          timezone: "Europe/Istanbul",
+          theme: "dark",
+          style: "1",
+          locale: "tr",
+          enable_publishing: false,
+          hide_side_toolbar: false,
+          allow_symbol_change: true,
+          autosize: true,
+          backgroundColor: "#0b0f19",
+          gridColor: "rgba(148,163,184,0.06)",
+          studies: ["MASimple@tv-basicstudies", "RSI@tv-basicstudies"],
+        });
+        state.chartSymbol = symbol;
+      } catch (e) {
+        el.innerHTML = '<div class="tv-fail">Grafik oluşturulamadı: ' + esc(String((e && e.message) || e)) + '</div>';
+      }
+    }).catch(function (e) {
+      el.innerHTML = '<div class="tv-fail">TradingView yüklenemedi (' + esc(String((e && e.message) || e)) +
+        '). <a href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol) +
+        '" target="_blank" rel="noopener">TradingView\'da aç</a></div>';
+    });
+  }
+
+  /* ---------- bildirimler ---------- */
+  function toast(title, body, cls) {
+    var el = document.createElement("div");
+    el.className = "toast " + (cls || "");
+    el.innerHTML = "<b>" + esc(title) + "</b>" + esc(body || "");
+    var box = qs("#toasts");
+    box.appendChild(el);
+    while (box.children.length > 4) box.removeChild(box.firstChild);
+    setTimeout(function () {
+      el.style.opacity = "0";
+      el.style.transition = "opacity .4s";
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+    }, 6500);
+  }
+
+  function notify(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      new Notification(String(title).slice(0, 80), { body: String(body || "").slice(0, 240), tag: "piyasa-radari" });
+    } catch (e) { /* yoksay */ }
+  }
+
+  function askNotif() {
+    var btn = qs("#btn-bell");
+    if (!("Notification" in window)) {
+      toast("Tarayıcı bildirimi yok", "Arka plan bildirimi için ntfy uygulamasına abone ol.", "warn");
+      return;
+    }
+    if (Notification.permission === "granted") {
+      btn.classList.add("on");
+      toast("Bildirimler açık", "Bu cihazda tarayıcı bildirimleri zaten açık.", "ok");
+      return;
+    }
+    Notification.requestPermission().then(function (p) {
+      if (p === "granted") {
+        btn.classList.add("on");
+        notify("Piyasa Radarı", "Bildirimler açık. A+ sinyalde haber vereceğim.");
+        toast("Bildirimler açıldı", "A+ sinyalde bu cihazda haber vereceğim.", "ok");
+      } else {
+        toast("Bildirim izni verilmedi", "Uygulama açıkken bildirim için izin ver ya da ntfy kullan.", "warn");
+      }
+    });
+  }
+
+  function connectNtfy() {
+    var st = state.signals || {};
+    var nt = st.ntfy || {};
+    if (!nt.topic || typeof EventSource === "undefined") return;
+    if (state.sse) { try { state.sse.close(); } catch (e) { /* yoksay */ } }
+    var server = (nt.server || "https://ntfy.sh").replace(/\/$/, "");
+    var url = server + "/" + encodeURIComponent(nt.topic) + "/sse";
+    try {
+      var es = new EventSource(url);
+      state.sse = es;
+      es.onmessage = function (ev) {
+        var m;
+        try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (!m || m.event !== "message") return;
+        var title = m.title || "Piyasa Radarı";
+        var body = String(m.message || "");
+        toast(title, body.split("\n")[0], "ok");
+        notify(title, body);
+        state.newCount++;
+        document.title = "(" + state.newCount + ") Piyasa Radarı";
+        setTimeout(function () { refresh(); }, 18000);
+        setTimeout(function () { refresh(); }, 60000);
+      };
+    } catch (e) { /* yoksay */ }
+  }
+
+  /* ---------- ayarlar ---------- */
+  function initSettings() {
+    var ls = localSettings();
+    var st = state.signals || {};
+    var acc = qs("#in-account");
+    var rsk = qs("#in-risk");
+    if (acc) acc.value = ls.account || st.account || 10000;
+    if (rsk) rsk.value = ls.risk || st.risk_percent || 1;
+    renderNtfyBox();
+    try {
+      if ("Notification" in window && Notification.permission === "granted") qs("#btn-bell").classList.add("on");
+    } catch (e) { /* yoksay */ }
+  }
+
+  function renderNtfyBox() {
+    var st = state.signals || {};
+    var nt = st.ntfy || {};
+    var server = (nt.server || "https://ntfy.sh").replace(/\/$/, "");
+    var topic = nt.topic || "";
+    var box = qs("#ntfy-box");
+    if (!topic) { box.innerHTML = "ntfy konusu ayarlı değil (config.json → ntfy_topic)."; return; }
+    box.innerHTML = '<div>Telefondan anında bildirim için <b>ntfy</b> uygulamasında şu konuya abone ol:</div>' +
+      '<div class="mono">' + esc(topic) + '</div>' +
+      '<div><a href="' + esc(server + "/" + topic) + '" target="_blank" rel="noopener">' + esc(server + "/" + topic) + '</a></div>' +
+      '<div class="muted small">Tarayıcı açıkken bu sayfa konuyu dinler; arka planda bildirim ntfy uygulamasına düşer. Konu herkese açık bir kanaldır; özel tutmak için config.json içinden değiştir.</div>';
+  }
+
+  function saveSettings() {
+    var a = Number(qs("#in-account").value);
+    var r = Number(qs("#in-risk").value);
+    if (!(a > 0) || !(r > 0) || r > 10) {
+      toast("Geçersiz değer", "Hesap > 0 ve risk %0,1–10 arası olmalı.", "warn");
+      return;
+    }
+    try {
+      localStorage.setItem("radar_account", String(a));
+      localStorage.setItem("radar_risk", String(r));
+    } catch (e) { /* yoksay */ }
+    state.settingsInit = true;
+    render();
+    toast("Kaydedildi", "Lot hesapları " + a + "$ hesap ve %" + r + " riskle güncellendi.", "ok");
+  }
+
+  function testPush() {
+    var st = state.signals || {};
+    var nt = st.ntfy || {};
+    var server = (nt.server || "https://ntfy.sh").replace(/\/$/, "");
+    var topic = nt.topic || "";
+    if (!topic) { toast("ntfy konusu yok", "config.json içindeki ntfy_topic boş.", "warn"); return; }
+    var body = {
+      topic: topic,
+      title: "Piyasa Radarı test",
+      priority: 3,
+      tags: ["bell"],
+      message: "Bildirim testi başarılı · " + new Date().toLocaleTimeString("tr-TR") +
+        "\nA+ sinyaller bu kanala düşecek. Abone: " + server + "/" + topic,
+    };
+    fetch(server + "/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      toast("Test bildirimi gönderildi", "ntfy uygulamasında " + topic + " konusuna abone olmalısın.", "ok");
+      notify("Piyasa Radarı", "Test bildirimi gönderildi.");
+    }).catch(function (e) {
+      notify("Piyasa Radarı test", "Bildirim testi (tarayıcı)");
+      toast("Test gönderilemedi", String((e && e.message) || e) + " — tarayıcı bildirimi denendi.", "warn");
+    });
+  }
+
+  /* ---------- bağlama ---------- */
+  function bind() {
+    qs("#btn-refresh").addEventListener("click", function () { refresh(true); });
+    qs("#btn-bell").addEventListener("click", askNotif);
+    qs("#btn-save").addEventListener("click", saveSettings);
+    qs("#btn-test-push").addEventListener("click", testPush);
+    qs("#signals").addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-tv]") : null;
+      if (!b) return;
+      var tv = b.getAttribute("data-tv");
+      if (!tv) return;
+      showChart(tv);
+      var chart = qs("#tv-chart");
+      if (chart && chart.scrollIntoView) chart.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    qs("#scanner").addEventListener("click", function (ev) {
+      var tr = ev.target.closest ? ev.target.closest("tr[data-tv]") : null;
+      if (!tr) return;
+      showChart(tr.getAttribute("data-tv"));
+      var chart = qs("#tv-chart");
+      if (chart && chart.scrollIntoView) chart.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    qs("#tv-symbols").addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-tv]") : null;
+      if (!b) return;
+      showChart(b.getAttribute("data-tv"));
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) refresh();
+    });
+    window.addEventListener("resize", function () {
+      if (state.perf) drawEquity(state.perf.equity || []);
+    });
+    var fl = qs("#foot-links");
+    if (fl) {
+      fl.innerHTML = '<a href="https://github.com/' + esc(OWNER) + '/' + esc(REPO) + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
+        '<a href="https://github.com/' + esc(OWNER) + '/' + esc(REPO) + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a>';
+    }
+  }
+
+  function init() {
+    bind();
+    refresh();
+    setInterval(function () { if (!document.hidden) refresh(); }, Math.max(20, Number(CFG.refreshSeconds) || 45) * 1000);
+    setInterval(updateCountdowns, 1000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

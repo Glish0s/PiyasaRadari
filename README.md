@@ -1,0 +1,326 @@
+# Piyasa Radarı — 7/24 A+ Sinyal Motoru
+
+Altın (XAUUSD), Gümüş (XAGUSD), Nasdaq 100 (US100), S&P 500 (US500), Dow 30 (US30),
+Euro/Dolar (EURUSD), Sterlin/Dolar (GBPUSD), Dolar/Yen (USDJPY), Avustralya Doları (AUDUSD),
+Bitcoin (BTCUSD), Ethereum (ETHUSD), Ham Petrol (USOIL) ve Dolar Endeksi (DXY) için
+**7 gün 24 saat** çalışan, **gerçek piyasa verisiyle** beslenen, çoklu zaman dilimi konfluens
+puanlaması yapan, **A+ kalitesine ulaşan kurulumda anında telefonuna bildirim gönderen**,
+TP/SL/giriş/iptal/ters tepme senaryolarını raporlayan ve **her kapanan sinyalden öğrenen**
+kural bazlı bir analiz sistemidir.
+
+> Yatırım tavsiyesi değildir. Sistem kural bazlı olasılık analizi üretir; emir ve risk kararı sana aittir.
+
+---
+
+## 1. Nasıl çalışır (büyük resim)
+
+```
+GitHub Actions (her 30 dk) ──► engine/main.py
+                                 │
+     ┌───────────────────────────┼─────────────────────────────┐
+     ▼                           ▼                             ▼
+ Veri kaynakları          Puanlama motoru               Durum & öğrenme
+ (Yahoo + yedekler)        D1/H4/H1 konfluens           state/signals.json
+     │                     sert kapılar → A+/A/B/C        state/performance.json
+     │                           │                        state/history.jsonl
+     │                           ▼                        state/diagnostics.json
+     │                     plan: giriş/SL/TP1-3                 │
+     │                     iptal + ters tepme                   │
+     ▼                                                          ▼
+ ntfy.sh push ──────────────► telefon bildirimi ◄──── dashboard (web/index.html)
+                                                         TradingView grafik
+```
+
+- **Tarama döngüsü** GitHub Actions üzerinde `engine/main.py` çalıştırır (her 30 dakikada bir).
+  Her çalışmada tüm enstrümanlar için yeniden analiz yapılır, aktif sinyaller ilerletilir,
+  yeni A+ sinyal varsa bildirim gider ve durum dosyaları depoya geri commit edilir.
+- **Motor** sıfır bağımlılıklıdır (sadece Python standart kütüphanesi). İlk adımda kendi
+  kendini test eder (`engine/selftest.py`), sonra tarama yapar.
+- **Dashboard** (`web/index.html`) sadece statiktir: durumu GitHub'daki `state/` dosyalarından
+  okur, TradingView grafiğini gömer ve ntfy konusunu dinleyerek bildirimleri anında gösterir.
+
+---
+
+## 2. Veri kaynakları (hepsi gerçek, anahtarsız)
+
+| Kaynak | Ne sağlar | Rol |
+|---|---|---|
+| **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) OHLCV, anlık fiyat | Ana veri |
+| **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** |
+| **Coinbase Exchange API** | BTC/ETH saatlik + günlük | Kripto yedeği |
+| **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği |
+| **Stooq** | Günlük OHLC CSV | Son çare yedek |
+| **FairEconomy / Forex Factory takvimi** | Bu hafta + gelecek hafta, yüksek/orta etkili haberler | Haber penceresi |
+| **TradingView** (dashboard) | Grafikler | Görsel grafik |
+
+**Dürüstlük notları (önemli):**
+- XAUUSD/XAGUSD sinyalleri COMEX vadeli (GC=F / SI=F) serisinden hesaplanır; **canlı spot fiyatla
+  baz farkı otomatik düzeltilir** (gold-api spot − vadeli son fiyat, tüm OHLC'ye eklenir). Baz farkı
+  %3'ten büyükse düzeltme yapılmaz ve uyarı eklenir.
+- US100/US500/US30 sinyalleri vadeli işlemlerden (NQ=F / ES=F / YM=F) gelir. Broker CFD fiyatı ile
+  birkaç puan fark olabilir; TP/SL seviyeleri ATR tabanlı olduğu için bu fark tolere edilir.
+- Yahoo verisi genelde ~10–15 dk gecikmelidir. Motor **tamamlanmış mumları** kullanır (repaint yok);
+  yeni kapanan H1 mumu ile seviyeler bir sonraki taramada güncellenir.
+- Hafta sonu piyasa kapalıyken (kripto hariç) yeni sinyal üretilmez; "piyasa kapalı" uyarısı düşülür.
+- Haber takvimi FairEconomy'den (Forex Factory verisi) gelir; ±15 dk yüksek etkili haber
+  penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır.
+- Hiçbir kaynak %100 kesintisiz değildir: her enstrümanın yedek zinciri vardır; bir kaynak hata
+  verirse diğerine düşülür ve `state/diagnostics.json` içinde neden görünür.
+
+---
+
+## 3. A+ sinyal nasıl puanlanıyor
+
+Puan **0–100**'dür ve iki yön (LONG/SHORT) ayrı ayrı değerlendirilip yüksek olan seçilir.
+Her faktör kendi ağırlığıyla katkı verir; ağırlıklar öğrenmeyle güncellenir (bkz. §6).
+
+| Faktör | Maks | Neye bakar |
+|---|---|---|
+| Trend uyumu (D1/H4/H1) | 24 | D1 EMA50/EMA200, D1 fiyat-EMA200/50, D1 yapısı; H4 EMA20/50 + fiyat + yapı; H1 EMA20/50 |
+| Piyasa yapısı | 14 | H4 BOS (yapı kırılımı), H4 swing yapısı (HH/HL – LH/LL), H1 yapısı |
+| Momentum | 12 | RSI(H4) sağlıklı bandı, MACD(H4) histogram dönüşü, Stochastic(H1) aşırı bölgeden dönüş |
+| Oynaklık / ADX | 8 | ADX(H4) trend gücü, ATR(H1) yüzdelik rejimi (sıkışma/zirve) |
+| Seviye konfluensi | 12 | En yakın destek/direnç (dokunuş sayısı), Fibonacci 0.382–0.618 değer bölgesi, yuvarlak seviye, önceki gün H/L, hafta açılışı |
+| Mum onayı | 12 | H1 yutan/çekiç/kayan yıldız, H4 kapanış konumu, H1 daha yüksek dip / daha düşük zirve |
+| Seans zamanlaması | 4 | Londra+NY ortası 4, aktif seans 3, Asya 1, rollover 1 |
+| Risk/ödül | 10 | TP2'ye R:R ≥ 2.5 → 10; ≥ 2.0 → 8; ≥ 1.6 → 5; ≥ 1.3 → 2 |
+| Kross-piyasa rejimi | 4 | DXY ters korelasyonu (altın, gümüş, FX, kripto, petrol), DXY trendi, endekslerde VIX rejimi, haber penceresi |
+| RSI ayrışması | 5 | H4/H1 ters ayrışma → ceza; destekleyen ayrışma → tam puan |
+
+**Not:** R:R faktörü, işlem planı (giriş/SL/TP) hesaplandıktan sonra puanlanır; plan hesaplayıcı SL'den
+daha yakın bir direnç varsa TP2'yi gerçek dirence taşır ve R:R buna göre hesaplanır.
+
+### Sert kapılar (A+ için hepsi gerekli)
+
+1. D1 trendi işlem yönüyle uyumlu
+2. H4 trendi işlem yönüyle uyumlu
+3. R:R (TP2) ≥ 1:1.8
+4. H4'te ters RSI ayrışması yok
+5. Yüksek etkili haber penceresinde değil (±15 dk)
+6. Rollover penceresinde değil (21:00–01:00 UTC)
+7. ATR yüzdelik rejimi aşırı zirvede değil (< %97)
+8. Veri kalitesi tam: D1 ≥ 180, H4 ≥ 50, H1 ≥ 100 bar
+9. Piyasa açık / veri taze (H1 son mum 3 saatten eski değil; kripto hariç)
+10. Puan eşiği aşıldı (varsayılan 85/100; öğrenmeyle 80–92 arasında uyarlanır)
+
+### Notlar
+
+- **A+**: puan ≥ eşik **ve** 10 kapının tamamı
+- **A**: puan ≥ 75 ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok
+- **B**: puan ≥ 65
+- **C**: diğer (dashboard'da "NÖTR" gösterilir)
+
+**Bildirim** yalnızca **A+** sinyalde gider (config `notify_min_grade`). A sinyaller izleme
+listesinde görünür; A+ olması için eksikler ("Eksikler" / `needs`) tarayıcıda yazar.
+
+---
+
+## 4. İşlem planı, iptal ve "ters tepme"
+
+Her sinyal için motor şunları üretir:
+
+- **Giriş**: piyasa (mevcut fiyat) veya **limit** (değer bölgesi: H4 EMA20 / fib 0.382–0.618 /
+  destek-direnç yakını). Limit girişte bölge `entry_zone` olarak verilir; fiyat bölgeden uzaksa
+  "kovalama" tavsiyesi düşülür.
+- **SL**: son swing dip/zirve ± 0.35 ATR (en az 0.9 ATR, en fazla 2.6 ATR H1).
+- **TP1/TP2/TP3**: 1R / 2R (veya gerçek direnç 1.6–2.9R arasındaysa orası) / 3.2R (veya 4.2R'ye
+  kadar bir sonraki direnç). Sıralama zorlanır (TP1 < TP2 < TP3).
+- **İptal koşulu**: `invalidate_text` — "H1 kapanış [invalid] altında/üzerinde olursa kurgu iptal".
+  Iptal seviyesi son swing ± 0.10 ATR'dır; SL'den önce gelir (SL %0.35 ATR, iptal %0.10 ATR).
+- **Pozisyon**: `risk% × hesap / (risk × point_value)` lot (2 ondalık, min 0.01). Kartta hesap/risk
+  ayarlarını değiştirince lot anında yeniden hesaplanır.
+- **Yönetim kuralı (simülasyonda aynen uygulanır)**: TP1'de %30 kapat + SL'yi başabaşa çek; TP2'de
+  %40 kapat + SL'yi TP1'e çek; TP3'te kalanı kapat. SL önce kontrol edilir (muhafazakâr).
+- **Ters tepme senaryoları**:
+  - H1 kapanışı iptal seviyesinin ötesinde → kurgu iptal, işlem açma.
+  - H4 kapanışı EMA50'nin ters tarafında → trend zayıfladı, TP1'de kısmi kâr al.
+  - DXY'nin H4 kapanışı EMA50 üzerine (dolar güçleniyor) → USD ters korelasyonlu enstrümanlarda baskı.
+  - VIX eşiğin üzerine çıkarsa endeks long'larını kapat.
+- **Geçerlilik**: 12 saat (config `signal_valid_hours`). Süre dolunca sinyal kapanır.
+- **Kaçırıldı / Geçersiz**: giriş dolmadan TP1 görüldüyse "MISSED"; iptal seviyesi girişten önce
+  kırıldıysa "INVALID". İkisi de istatistiğe dahil edilmez.
+
+---
+
+## 5. Dashboard
+
+`web/index.html` — telefon için tasarlanmış koyu temalı terminal:
+
+- **Aktif sinyaller**: skor halkası, yön/not, R-merdiveni (SL → Giriş → TP1/TP2/TP3 görsel
+  yol haritası), giriş/SL/TP/R:R/lot/risk kartları, **iptal koşulu**, **tavsiyeler**,
+  **olası ters tepme senaryoları**, gerekçe çipleri, geçerlilik geri sayımı.
+- **Tarayıcı**: 13 enstrümanın fiyat, skor, yön, D1/H4/H1 trend okları, RSI, ADX, kurgu tipi.
+  Satıra dokun → grafik o enstrümana geçer.
+- **Grafik**: TradingView'ın resmî widget'ı (gerçek veri), TR arayüz, saatlik mum, EMA + RSI.
+- **Performans**: kazanma oranı, ortalama R, kâr faktörü, R eğrisi (canvas), enstrümana/kurguya
+  göre tablo, motor ağırlıkları, öğrenme günlüğü.
+- **Haberler & Rejim**: DXY / VIX / ABD 10Y / risk rejimi ve 24 saatteki yüksek etkili haberler.
+- **Ayarlar**: hesap büyüklüğü ve risk % (cihazda saklanır, lot hesabı anında değişir),
+  bildirim testi, ntfy konusuna abone linki.
+- **Bildirim**: zil düğmesi tarayıcı bildirim izni ister; ntfy konusu SSE ile dinlenir, yeni
+  bildirim gelince sayfa anında yenilenir.
+
+**Nasıl açılır:**
+1. Bu sohbetin projesinde **Run (▶)** düğmesine bas → önizleme açılır (web/index.html).
+2. İnternette her yerden açmak için: `https://cdn.jsdelivr.net/gh/Glish0s/PiyasaRadari@main/web/index.html`
+   (depo adın farklıysa `web/config.js` içindeki `owner/repo` alanını güncelle).
+
+---
+
+## 6. Bildirimler (telefonuna anında push)
+
+Motor yeni A+ sinyal yayınladığında ve sinyal olaylarında (giriş doldu / TP1 / TP2 / TP3 / SL /
+süre doldu / geçersiz) **ntfy.sh** üzerinden push gider. ntfy **ücretsizdir, hesap açmak gerekmez**.
+
+Kurulum (2 dakika):
+1. Telefonuna **ntfy** uygulamasını kur (App Store'da "ntfy" — ntfy.sh resmî uygulaması).
+2. Uygulamada **+ (Abone ol / Subscribe)** → konu adı: `config.json` içindeki `ntfy_topic`
+   (varsayılan: `piyasa-radari-g7x2m9q4`).
+3. Dashboard'daki **Bildirim testi** düğmesine bas → telefonuna test bildirimi düşer.
+4. Motor ilk A+ sinyalini ürettiğinde bildirim otomatik gelir.
+
+- Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
+  `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
+- **Telegram** da opsiyonel olarak desteklenir: `config.json` içindeki `telegram_bot_token` ve
+  `telegram_chat_id` doldurulursa aynı mesaj Telegram'a da gider.
+
+Bildirim içeriği: yön, skor, kurgu, giriş (ve bölge), SL, TP1/TP2/TP3, R:R, lot ve risk ($),
+iptal koşulu, geçerlilik süresi, tavsiye ve gerekçeler.
+
+---
+
+## 7. GitHub Actions kurulumu (24/7 tarama)
+
+Depo oluşturup dosyaları push ettikten sonra:
+
+1. GitHub'da deponun **Actions** sekmesine git → iş akışı **Piyasa Radari**'yi aç →
+   **Run workflow** ile ilk taramayı elle başlat (ilk tarama ~1–2 dk).
+2. İş akışı `engine/selftest.py` → `engine/main.py` → durumu commit → `engine/diagnose.py`
+   sırasıyla çalışır. Hata varsa iş kırmızı görünür ve `state/diagnostics.json` içinde neden yazar.
+3. Varsayılan zamanlama **her 30 dakika**dır (`*/30 * * * *`).
+   - **Public depo**: Actions dakikaları ücretsizdir → `*/15 * * * *` yapabilirsin (daha hızlı yenileme).
+   - **Private depo**: aylık 2.000 ücretsiz dakika var; 30 dk'lık cron ~1.440 dk/ay yer → güvenli.
+4. Durum commit'leri her taramada `state/` altına yazılır (`state: tarama <zaman>` mesajıyla).
+   `state/history.jsonl` sinyal geçmişinin kalıcı kaydıdır.
+5. İlk taramadan sonra dashboard'da "motor çalışıyor" görünür; A+ sinyaller geldikçe
+   "Aktif Sinyaller" bölümü dolar.
+
+> Depo **public** olmalı ki dashboard tarayıcıdan token'sız veri okuyabilsin. Özel tutmak istersen
+> dashboard'un veri kaynağını kendi sunucunla değiştirmen gerekir.
+
+---
+
+## 8. Kendini geliştirme
+
+Motor her kapanan sinyalde sonucu (R) `state/history.jsonl`'a ve `state/performance.json`'a işler:
+
+- **İstatistik**: genel, enstrüman, kurgu tipi ve not bazında n, kazanma oranı, ortalama R, kâr faktörü.
+- **R eğrisi**: kümülatif R (equity) — dashboard canvas'ta çizilir.
+- **Ağırlık öğrenimi**: her faktörün katkı payı (`factor_shares`) ve sonuç R'ye göre
+  `w ← w · exp(lr · R · (pay − ortalama pay))`, [0.55, 1.7] aralığında sınırlı.
+  İyi sonuç veren faktörün ağırlığı artar, kötü sonuç verenin düşer.
+- **Eşik uyarlaması**: genel kazanma oranı %40 altına düşerse skor eşiği 1 artır (daha seçici),
+  %62 üzerine çıkarsa 1 azalt (80–92 arasında). Enstrüman başına da 8+ kapanıştan sonra aynı mantık.
+- **Günlük**: her güncelleme `performance.json → log` altına Türkçe özet düşer (dashboard'da
+  "Öğrenme günlüğü").
+- **Not**: istatistikler ancak sinyaller kapanmaya başladıkça anlamlanır; ilk günlerde
+  "henüz kapanış yok" görmen normaldir. Öğrenme, gerçek sonuçlara göre kademeli çalışır.
+
+---
+
+## 9. Ayarlar
+
+### `watchlist.json` — enstrümanlar (ekle/çıkar/değiştir)
+
+Her satır bir enstrümandır:
+
+| Alan | Anlamı |
+|---|---|
+| `id` | Kısa kod (XAUUSD, US100...) |
+| `name_tr` | Görünen ad |
+| `tv` | TradingView sembolü (grafikte açılır) |
+| `yahoo` | Yahoo sembolü (ana veri) — vadeli/endeks/FX kodu |
+| `alt` | Yedek kaynak: `goldapi` (XAU/XAG, spot baz), `coinbase` (BTC-USD), `frankfurter` (FX), `stooq` |
+| `point_value` | 1 lotta 1.00 fiyat hareketinin USD karşılığı (broker'ına göre düzelt) |
+| `decimals` | Fiyat ondalığı |
+| `group` | `metal` / `index` / `fx` / `crypto` / `energy` / `dollar` (korelasyon ve rejim için) |
+| `usd_inverse` | Dolar ters korelasyonu (altın, gümüş, EURUSD, GBPUSD, AUDUSD, kripto, petrol) |
+| `news_ccy` | Haber penceresinde dikkate alınacak para birimleri |
+
+Örnek ekleme: `{"id":"SILVER...", ...}` — mevcut satırı kopyala, alanları değiştir.
+`point_value` / `decimals` broker'ının sözleşme büyüklüğüne göre ayarlanmalıdır (lot hesabı buna bağlı).
+
+### `config.json` — motor ayarları
+
+| Alan | Varsayılan | Anlamı |
+|---|---|---|
+| `account_size` | 10000 | Varsayılan hesap ($) — lot hesabı |
+| `risk_percent` | 1.0 | İşlem başı risk (%) |
+| `notify_min_grade` | "A+" | Bildirim için en düşük not ("A+" önerilir) |
+| `max_active_signals` | 6 | Aynı anda en fazla aktif sinyal |
+| `signal_valid_hours` | 12 | Sinyal geçerlilik süresi (saat) |
+| `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
+| `news_warn_hours` | 3 | "Yaklaşan haber" uyarısı (saat) |
+| `learning_rate` | 0.06 | Ağırlık öğrenme hızı |
+| `min_score_a_plus` | 85 | A+ puan eşiği başlangıcı |
+| `ntfy_topic` | `piyasa-radari-...` | Push konusu (ntfy uygulamasında buna abone ol) |
+| `telegram_bot_token` / `telegram_chat_id` | boş | Opsiyonel Telegram |
+
+---
+
+## 10. Tani ve sorun giderme
+
+- `state/diagnostics.json`: son taramanın hataları, selftest sonuçları, enstrüman başına kaynak ve
+  uyarılar, bildirim sonuçları.
+- `engine/diagnose.py`: bu dosyayı okur; hata varsa iş akışını kırmızı yapar.
+- `engine/selftest.py`: ağ olmadan motoru sentetik veriyle test eder (gösterge aralıkları, plan
+  yönleri, TP sıralaması, simülasyon).
+- Sık görülen durumlar:
+  - **"ilk tarama bekleniyor"**: Actions → Run workflow ile başlat.
+  - **"veri alınamadı"**: kaynak geçici olarak yanıt vermemiştir; sonraki taramada düzelir;
+    diagnostics'te hangi kaynağın hata verdiği yazar.
+  - **"A+ sinyal yok"**: piyasa koşulları A+ kriterlerini karşılamıyordur; tarayıcıda en yakın
+    kurulumların eksikleri (`needs`) yazar.
+  - **Grafik yüklenmedi**: TradingView script'i engellenmiş olabilir; sayfadaki "TradingView'da aç"
+    bağlantısı yeni sekmede açar.
+  - **Bildirim gelmiyor**: ntfy uygulamasında konu adının birebir aynı olduğundan emin ol; dashboard'da
+    "Bildirim testi" ile kontrol et.
+
+---
+
+## 11. Dosya yapısı
+
+```
+config.json                  motor + dashboard ayarları
+watchlist.json               enstrüman listesi (düzenlenebilir)
+engine/
+  util.py                    HTTP/JSON, kapanmış mum, sayı biçimi
+  indicators.py              EMA, RSI, ATR, ADX, MACD, Stochastic, Bollinger, yüzdelik
+  structure.py               swing'ler, BOS, S/R kümeleri, fibonacci, mum formasyonları, ayrışma
+  sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi
+  scoring.py                 faktörler, A+ kapıları, plan, iptal, ters tepme, tavsiye
+  state.py                   sinyal simülasyonu, performans, ağırlık/eşik öğrenimi
+  notify.py                  ntfy + Telegram, sinyal/olay raporu (Türkçe)
+  main.py                    orkestrasyon (tek tarama)
+  selftest.py                ağsız kendi kendini test
+  diagnose.py                tani raporu
+.github/workflows/radar.yml  cron + tarama + durum commit + tani
+web/
+  index.html, app.css, app.js, config.js   dashboard (TradingView + ntfy SSE)
+state/
+  signals.json               aktif sinyaller + tarayıcı + haber/rejim (dashboard kaynağı)
+  performance.json           istatistik + R eğrisi + ağırlıklar + öğrenme günlüğü
+  history.jsonl              kapanmış sinyaller (kalıcı geçmiş)
+  diagnostics.json           son taramanın tanısı
+index.html                   kök yönlendirme → web/index.html
+```
+
+---
+
+## 12. Fikirler (sonraki adımlar)
+
+- Bildirim mesajına grafik görseli ekleme (TradingView snapshot).
+- Çoklu sinyal portföy riski hesaplayıcı (toplam açık risk takibi).
+- Kâr faktörü / drawdown'a göre otomatik pozisyon boyutu küçültme.
+- Telegram botu ile "stop taşı", "erken kapat" komutları.
+- Ekonomik takvimi genişletme (orta etkili haberleri de sinyal notuna ekleme).
