@@ -212,27 +212,28 @@ def update_performance(perf, sig, cfg):
             if abs(nw - cur) > 0.004:
                 changed.append(f"{k} {cur:.2f}→{nw:.2f}")
             weights[k] = round(nw, 4)
-    # --- eşik uyarlaması ---
+    # --- eşik uyarlaması (gürültüyü azaltmak için: yeterli örnek + seyrek adım) ---
     thr = perf.setdefault("thresholds", {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}})
     st = perf["stats"]
-    if st.get("n", 0) >= 12:
+    n_all = int(st.get("n", 0))
+    if n_all >= 25 and n_all % 25 == 0:
         g = int(thr.get("global", 70))
         wr = st.get("win_rate", 0.5)
-        if wr < 0.40 and g < 85:
+        if wr < 0.42 and g < 85:
             thr["global"] = g + 1
             changed.append(f"eşik {g}→{g + 1}")
-        elif wr > 0.62 and g > 60:
+        elif wr > 0.65 and g > 62:
             thr["global"] = g - 1
             changed.append(f"eşik {g}→{g - 1}")
     bi = perf.get("by_instrument", {}).get(sig.get("instrument", "?"), {})
     per = thr.setdefault("per_instrument", {})
-    if bi.get("n", 0) >= 8:
+    if int(bi.get("n", 0)) >= 20 and int(bi.get("n", 0)) % 20 == 0:
         cur = int(per.get(sig.get("instrument"), thr.get("global", 70)))
         wr = bi.get("win_rate", 0.5)
-        if wr < 0.40 and cur < 88:
+        if wr < 0.40 and cur < 90:
             per[sig.get("instrument")] = cur + 1
             changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur + 1}")
-        elif wr > 0.62 and cur > 60:
+        elif wr > 0.65 and cur > 62:
             per[sig.get("instrument")] = cur - 1
             changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur - 1}")
     # --- geçmiş kaydı (sonuç ekranı için) ---

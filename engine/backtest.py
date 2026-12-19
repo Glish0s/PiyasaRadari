@@ -25,7 +25,7 @@ from sources import yahoo_bars, resample
 from indicators import ema
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
 from state import simulate_signal, counted_signal, update_performance
-from main import build_signal
+from main import build_signal, creation_filter
 
 H1_WIN = 900
 H4_H1 = 1400
@@ -216,6 +216,15 @@ def run(cfg, watchlist, root, verbose=True):
         if GRADE_ORDER.get(res["grade"], 0) < min_ord:
             continue
         if res.get("stale") or res.get("blackout") or res.get("confirm") == "wait":
+            continue
+        ok_q, why_q = creation_filter(res, cfg)
+        if not ok_q:
+            try:
+                nm = why_q.split("(")[1].split(")")[0]
+            except Exception:  # noqa: BLE001
+                nm = "?"
+            flt = out.setdefault("filtered", {})
+            flt[nm] = int(flt.get(nm, 0)) + 1
             continue
         opens = all_open(t_now)
         if any(s.get("instrument") == iid and int(s.get("dir") or 0) == int(res["dir"]) for s in opens):

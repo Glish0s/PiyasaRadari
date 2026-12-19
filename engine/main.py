@@ -19,6 +19,25 @@ import selftest
 VERSION = "1.0.0"
 
 
+def creation_filter(res, cfg):
+    """Kalite kapıları: geçmiş testte negatif çıkan kurguları eler (canlı ve backtest ortak).
+
+    config: quality.skip_setups (liste) — bu kurgular yalnızca skip_setups_except_grade
+    notu ve üzeriyse açılır (varsayılan: yalnızca A+)."""
+    q = cfg.get("quality") or {}
+    skip = q.get("skip_setups") or []
+    if not skip:
+        return True, None
+    setup = (res.get("plan") or {}).get("setup") or res.get("setup")
+    if setup not in skip:
+        return True, None
+    min_g = q.get("skip_setups_except_grade") or "A+"
+    grade = res.get("grade")
+    if GRADE_ORDER.get(min_g, 9) <= GRADE_ORDER.get(grade, 0):
+        return True, None
+    return False, f"zayıf kurgu ({setup}) — geçmiş testte negatif; yalnızca {min_g} ile açılır"
+
+
 def build_signal(res, cfg, now):
     d = int(res["dir"])
     p = res["plan"]
@@ -175,6 +194,10 @@ def main():
             continue
         key = (res["id"], res["dir"])
         if key in active_keys:
+            continue
+        ok_q, why_q = creation_filter(res, cfg)
+        if not ok_q:
+            diag.setdefault("skipped", []).append(f"{res['id']}: {why_q}")
             continue
         gkey = (res.get("group"), res["dir"])
         if res.get("group") in ("metal", "index", "fx") and gkey in active_groups:
