@@ -1,26 +1,141 @@
 {
-  "updated": 0,
-  "version": "1.0.0",
-  "engine": "waiting",
-  "market_regime": null,
-  "active_signals": [],
-  "watch": [],
-  "news": [],
-  "sources": null,
-  "account": 10000,
-  "risk_percent": 1.0,
-  "ntfy": {"server": "https://ntfy.sh", "topic": "piyasa-radari-g7x2m9q4"},
-  "config": {"max_active_signals": 6, "notify_min_grade": "A+", "signal_valid_hours": 12},
-  "disclaimer": "Yatırım tavsiyesi değildir; sistem kural bazlı olasılık analizi üretir.",
-  "status_text": {
-    "ACTIVE": "Giriş bekleniyor",
-    "FILLED": "Pozisyon açık",
-    "TP1": "TP1 alındı — kalan sürüyor",
-    "TP2": "TP2 alındı — kalan sürüyor",
-    "TP3": "TP3 alındı — kapatıldı",
-    "SL": "Stop oldu",
-    "EXPIRED": "Süresi doldu",
-    "MISSED": "Kaçırıldı (giriş dolmadan TP1 görüldü)",
-    "INVALID": "Geçersiz oldu (kurgu bozuldu)"
+ "updated": 1797678756,
+ "version": "1.0.0",
+ "engine": "degraded",
+ "market_regime": {
+  "dxy": null,
+  "dxy_dir": 0,
+  "dxy_ema20": null,
+  "dxy_ema50": null,
+  "vix": null,
+  "vix_chg": null,
+  "tnx": null,
+  "risk": "karışık"
+ },
+ "active_signals": [],
+ "watch": [
+  {
+   "id": "BTCUSD",
+   "name": "Bitcoin / Dolar",
+   "tv": "BINANCE:BTCUSDT",
+   "price": 47128.8,
+   "decimals": 1,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 54.3,
+   "grade": "C",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "tf": {
+    "D1": -1,
+    "H4": 0,
+    "H1": 1
+   },
+   "rsi": 61.5,
+   "adx": 19.3,
+   "atr_pct": 26.0,
+   "supports": [
+    46257.6,
+    45695.9
+   ],
+   "resistance": [
+    47242.5,
+    48157.4
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (85) aşıldı",
+    "Mum onayı (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "coinbase",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 85,
+   "plan_brief": {
+    "entry": 47242.5,
+    "entry_type": "limit",
+    "sl": 47667.7,
+    "tp2": 46257.6,
+    "rr2": 2.32
+   }
+  },
+  {
+   "id": "ETHUSD",
+   "name": "Ethereum / Dolar",
+   "tv": "BINANCE:ETHUSDT",
+   "price": 1567.18,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 47.6,
+   "grade": "C",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1
+   },
+   "rsi": 69.0,
+   "adx": 27.1,
+   "atr_pct": 81.0,
+   "supports": [
+    1540.21,
+    1510.67
+   ],
+   "resistance": [
+    1603.68,
+    1716.96
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (85) aşıldı",
+    "Trend uyumu (D1/H4/H1) (10/24)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "coinbase",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 85,
+   "plan_brief": {
+    "entry": 1540.21,
+    "entry_type": "limit",
+    "sl": 1505.49,
+    "tp2": 1603.68,
+    "rr2": 1.83
+   }
   }
+ ],
+ "news": [],
+ "sources": {
+  "yahoo": true,
+  "dxy": false,
+  "vix": false,
+  "tnx": false,
+  "news": 0
+ },
+ "account": 10000,
+ "risk_percent": 1.0,
+ "ntfy": {
+  "server": "https://ntfy.sh",
+  "topic": "piyasa-radari-g7x2m9q4"
+ },
+ "config": {
+  "max_active_signals": 6,
+  "notify_min_grade": "A+",
+  "signal_valid_hours": 12
+ },
+ "disclaimer": "Yatırım tavsiyesi değildir; sistem kural bazlı olasılık analizi üretir.",
+ "status_text": {
+  "ACTIVE": "Giriş bekleniyor",
+  "FILLED": "Pozisyon açık",
+  "TP1": "TP1 alındı — kalan sürüyor",
+  "TP2": "TP2 alındı — kalan sürüyor",
+  "TP3": "TP3 alındı — kapatıldı",
+  "SL": "Stop oldu",
+  "EXPIRED": "Süresi doldu",
+  "MISSED": "Kaçırıldı (giriş dolmadan TP1 görüldü)",
+  "INVALID": "Geçersiz oldu (kurgu bozuldu)"
+ }
 }
