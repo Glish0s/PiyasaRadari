@@ -1,57 +1,89 @@
 {
  "ok": false,
  "version": "1.0.0",
- "started": 1797678756,
+ "started": 1797679224,
  "errors": [
-  "selftest: imp",
-  "bağlam dxy: <HTTPError 429: 'Too Many Requests'>",
-  "bağlam vix: <HTTPError 429: 'Too Many Requests'>",
-  "bağlam tnx: <HTTPError 429: 'Too Many Requests'>",
-  "haber: <HTTPError 404: 'Not Found'>",
-  "XAUUSD veri: veri alınamadı: yahoo: HTTP Error 429: Too Many Requests",
-  "XAGUSD veri: veri alınamadı: yahoo: HTTP Error 429: Too Many Requests",
-  "US100 veri: veri alınamadı: yahoo: HTTP Error 429: Too Many Requests",
-  "US500 veri: veri alınamadı: yahoo: HTTP Error 429: Too Many Requests",
-  "US30 veri: veri alınamadı: yahoo: HTTP Error 429: Too Many Requests",
-  "USOIL veri: veri alınamadı: yahoo: HTTP Error 429: Too Many Requests",
-  "DXY veri: veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+  "bağlam dxy: SourceError('yahoo: HTTP 429 (rate limit)')",
+  "bağlam vix: SourceError('yahoo: HTTP 429 (rate limit)')",
+  "bağlam tnx: SourceError('yahoo: HTTP 429 (rate limit)')",
+  "XAGUSD veri: veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (xagusd)",
+  "US100 veri: veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (^ndx)",
+  "US500 veri: veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (^spx)",
+  "US30 veri: veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (^dji)",
+  "USOIL veri: veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (cl.f)",
+  "DXY veri: veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı)"
  ],
  "instruments": {
   "XAUUSD": {
-   "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+   "ok": true,
+   "source": "coinbase-paxg",
+   "score": 44.8,
+   "grade": "C",
+   "dir": -1,
+   "warnings": [
+    "yahoo: yahoo: art arda 429 (bu taramada atlandı)",
+    "Spot baz düzeltmesi uygulandı: +24.20 (kaynak → canlı spot)"
+   ]
   },
   "XAGUSD": {
    "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+   "error": "veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (xagusd)"
   },
   "US100": {
    "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+   "error": "veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (^ndx)"
   },
   "US500": {
    "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+   "error": "veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (^spx)"
   },
   "US30": {
    "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+   "error": "veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (^dji)"
   },
   "EURUSD": {
-   "ok": false,
-   "error": "analiz boş (yetersiz veri)"
+   "ok": true,
+   "source": "frankfurter",
+   "score": 70.5,
+   "grade": "B",
+   "dir": -1,
+   "warnings": [
+    "yahoo: yahoo: art arda 429 (bu taramada atlandı)",
+    "H1 verisi yok: günlük veriyle düşük çözünürlük modu (A+ verilmez)"
+   ]
   },
   "GBPUSD": {
-   "ok": false,
-   "error": "analiz boş (yetersiz veri)"
+   "ok": true,
+   "source": "frankfurter",
+   "score": 65.7,
+   "grade": "B",
+   "dir": -1,
+   "warnings": [
+    "yahoo: yahoo: art arda 429 (bu taramada atlandı)",
+    "H1 verisi yok: günlük veriyle düşük çözünürlük modu (A+ verilmez)"
+   ]
   },
   "USDJPY": {
-   "ok": false,
-   "error": "analiz boş (yetersiz veri)"
+   "ok": true,
+   "source": "frankfurter",
+   "score": 65.7,
+   "grade": "B",
+   "dir": 1,
+   "warnings": [
+    "yahoo: yahoo: art arda 429 (bu taramada atlandı)",
+    "H1 verisi yok: günlük veriyle düşük çözünürlük modu (A+ verilmez)"
+   ]
   },
   "AUDUSD": {
-   "ok": false,
-   "error": "analiz boş (yetersiz veri)"
+   "ok": true,
+   "source": "frankfurter",
+   "score": 67.6,
+   "grade": "B",
+   "dir": -1,
+   "warnings": [
+    "yahoo: yahoo: art arda 429 (bu taramada atlandı)",
+    "H1 verisi yok: günlük veriyle düşük çözünürlük modu (A+ verilmez)"
+   ]
   },
   "BTCUSD": {
    "ok": true,
@@ -60,7 +92,7 @@
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "yahoo: HTTP Error 429: Too Many Requests"
+    "yahoo: yahoo: art arda 429 (bu taramada atlandı)"
    ]
   },
   "ETHUSD": {
@@ -70,22 +102,22 @@
    "grade": "C",
    "dir": 1,
    "warnings": [
-    "yahoo: HTTP Error 429: Too Many Requests"
+    "yahoo: yahoo: art arda 429 (bu taramada atlandı)"
    ]
   },
   "USOIL": {
    "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+   "error": "veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı); stooq: stooq: beklenmeyen yanıt (cl.f)"
   },
   "DXY": {
    "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP Error 429: Too Many Requests"
+   "error": "veri alınamadı: yahoo: yahoo: art arda 429 (bu taramada atlandı)"
   }
  },
  "notifications": [],
- "duration": 41.4,
+ "duration": 59.0,
  "selftest": {
-  "ok": false,
+  "ok": true,
   "checks": [
    {
     "name": "ema uzunluk",
@@ -125,7 +157,7 @@
    {
     "name": "swing bulundu",
     "ok": true,
-    "extra": "5/5"
+    "extra": "49/53"
    },
    {
     "name": "swing bias gecerli",
@@ -134,7 +166,7 @@
    },
    {
     "name": "impuls bacagi",
-    "ok": false,
+    "ok": true,
     "extra": ""
    },
    {
@@ -150,12 +182,12 @@
    {
     "name": "analiz sonucu",
     "ok": true,
-    "extra": "54.3"
+    "extra": "47.6"
    },
    {
     "name": "SL dogru tarafta",
     "ok": true,
-    "extra": "174.2/186.29"
+    "extra": "104.5/105.79"
    },
    {
     "name": "TP sirali",
@@ -165,17 +197,17 @@
    {
     "name": "RR makul",
     "ok": true,
-    "extra": "2.0"
+    "extra": "2.25"
    },
    {
     "name": "lot pozitif",
     "ok": true,
-    "extra": "0.08"
+    "extra": "0.77"
    },
    {
     "name": "AV/TP sirali",
-    "ok": false,
-    "extra": "invalid 216.17 sl 186.29"
+    "ok": true,
+    "extra": "invalid 105.46 sl 105.79"
    },
    {
     "name": "gerekce var",
@@ -190,15 +222,12 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797678756), ('TP1', 1797678756), ('TP2', 1797682356), ('TP3', 1797685956)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797679224), ('TP1', 1797679224), ('TP2', 1797682824), ('TP3', 1797686424)]"
    }
   ],
-  "errors": [
-   "impuls bacagi ",
-   "AV/TP sirali invalid 216.17 sl 186.29"
-  ]
+  "errors": []
  },
- "finished": 1797678797,
+ "finished": 1797679283,
  "signals": {
   "active": 0,
   "created": 0,
