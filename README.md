@@ -182,8 +182,15 @@ Her sinyal için motor şunları üretir:
 
 **Nasıl açılır:**
 1. Bu sohbetin projesinde **Run (▶)** düğmesine bas → önizleme açılır (web/index.html).
-2. İnternette her yerden açmak için: `https://cdn.jsdelivr.net/gh/Glish0s/PiyasaRadari@main/web/index.html`
+2. İnternette her yerden açmak için (telefon tarayıcısı dahil):
+   **https://raw.githack.com/Glish0s/PiyasaRadari/main/web/index.html**
    (depo adın farklıysa `web/config.js` içindeki `owner/repo` alanını güncelle).
+3. İstersen kalıcı kısa adres: GitHub → **Settings → Pages → Source: Deploy from a branch →
+   main / (root) → Save** → birkaç dakika sonra **https://glish0s.github.io/PiyasaRadari/**
+   (kök `index.html` otomatik olarak `web/index.html`'e yönlendirir). Bu adres bildirimlerdeki
+   "aç" bağlantısı için de kullanılabilir (`config.json → dashboard_url`).
+4. Not: `cdn.jsdelivr.net` HTML dosyalarını `text/plain` olarak servis eder (kaynak kodu görünür);
+   bu yüzden dashboard için raw.githack veya GitHub Pages kullan.
 
 ---
 
