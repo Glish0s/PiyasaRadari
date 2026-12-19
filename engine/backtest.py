@@ -112,6 +112,7 @@ def run(cfg, watchlist, root, verbose=True):
     min_grade = cfg.get("notify_min_grade", "A")
     min_ord = GRADE_ORDER.get(min_grade, 3)
     base_rp = float(cfg.get("risk_percent", 1.0) or 1.0)
+    cost_r = float(cfg.get("cost_r", 0.03) or 0.0)  # işlem başına spread+komisyon (R cinsinden)
     max_active = int(cfg.get("max_active_signals", 6) or 6)
     out = {
         "updated": now, "version": 1, "engine": "backtest", "ok": True,
@@ -125,6 +126,8 @@ def run(cfg, watchlist, root, verbose=True):
             "Sinyal başına risk %1 sabit; portföy risk kalkanı kapalı.",
             "İlk %70 eğitim (ağırlık/eşik güncellenir), son %30 test (kurallar dondurulmuş).",
             "Sinyaller 1 günlük adımlarla değerlendirilir (canlıda 30 dakikada bir taranır).",
+            "`tp1_sweep` içindeki `win_rate_net` / `avg_r_net`: işlem başına `cost_r` (varsayılan 0.03R) spread+komisyon düşülmüş hâli; ana istatistik brüttür.",
+            "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
         ],
         "errors": [],
     }
@@ -239,15 +242,20 @@ def run(cfg, watchlist, root, verbose=True):
         if res["tf_dirs"]["D1"] == res["dir"] and float(res["plan"]["rr2"]) >= 1.8:
             bk = str(int(float(res["score"]) // 5) * 5)
             score_hist[bk] = int(score_hist.get(bk, 0)) + 1
-        if GRADE_ORDER.get(res["grade"], 0) < min_ord:
-            continue
+        # haber kapıları: haber penceresi / haber sonrası teyit sinyali bekletir (A+ yerine B
+        # notuna düşürmeden önce say → kaç sinyalin haber yüzünden kaçtığı görünür)
+        score_ok = float(res.get("score") or 0) >= float(res.get("threshold") or 0)
         if res.get("stale"):
             continue
         if res.get("blackout"):
-            news_skips["blackout"] = int(news_skips.get("blackout", 0)) + 1
+            if score_ok:
+                news_skips["blackout"] = int(news_skips.get("blackout", 0)) + 1
             continue
         if res.get("confirm") == "wait":
-            news_skips["confirm_wait"] = int(news_skips.get("confirm_wait", 0)) + 1
+            if score_ok:
+                news_skips["confirm_wait"] = int(news_skips.get("confirm_wait", 0)) + 1
+            continue
+        if GRADE_ORDER.get(res["grade"], 0) < min_ord:
             continue
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:
@@ -308,10 +316,13 @@ def run(cfg, watchlist, root, verbose=True):
                 if not counted_signal(alt):
                     continue
                 sb = sweep.setdefault(str(k), {}).setdefault(
-                    sphase, {"n": 0, "wins": 0, "losses": 0, "be": 0, "r_sum": 0.0, "gw": 0.0, "gl": 0.0})
+                    sphase, {"n": 0, "wins": 0, "losses": 0, "be": 0, "r_sum": 0.0, "gw": 0.0, "gl": 0.0,
+                             "wins_net": 0, "r_sum_net": 0.0})
                 rr_ = float(alt.get("r") or 0.0)
+                rn_ = rr_ - cost_r
                 sb["n"] += 1
                 sb["r_sum"] = round(sb["r_sum"] + rr_, 4)
+                sb["r_sum_net"] = round(sb["r_sum_net"] + rn_, 4)
                 if rr_ > 0.05:
                     sb["wins"] += 1
                     sb["gw"] = round(sb["gw"] + rr_, 4)
@@ -320,6 +331,8 @@ def run(cfg, watchlist, root, verbose=True):
                     sb["gl"] = round(sb["gl"] + abs(rr_), 4)
                 else:
                     sb["be"] += 1
+                if rn_ > 0.05:
+                    sb["wins_net"] += 1
             if t_now < d["T"]:
                 train_sigs.append(sig)
                 try:
@@ -420,6 +433,7 @@ def run(cfg, watchlist, root, verbose=True):
         "losers": losers,
     }
     out["news_skips"] = news_skips
+    out["cost_r"] = cost_r
     out["tp1_sweep"] = {}
     for k, b in sweep.items():
         row = {}
@@ -429,7 +443,9 @@ def run(cfg, watchlist, root, verbose=True):
                 continue
             row[phase] = {"n": v["n"], "win_rate": round(v["wins"] / v["n"], 3),
                           "avg_r": round(v["r_sum"] / v["n"], 3),
-                          "profit_factor": round(v["gw"] / v["gl"], 2) if v["gl"] > 0 else None}
+                          "profit_factor": round(v["gw"] / v["gl"], 2) if v["gl"] > 0 else None,
+                          "win_rate_net": round(v["wins_net"] / v["n"], 3),
+                          "avg_r_net": round(v["r_sum_net"] / v["n"], 3)}
         out["tp1_sweep"][k] = row
     out["coverage"]["_sweep"] = {"steps": sum(d["j"] for d in datas.values())}
     out["duration"] = round(time.time() - t0, 1)
@@ -450,9 +466,9 @@ def run(cfg, watchlist, root, verbose=True):
             a = row.get("train") or {}
             b = row.get("test") or {}
             print(f"TP1 {k}R: egitim n={a.get('n')} kazanma %{100 * (a.get('win_rate') or 0):.0f} "
-                  f"ort {a.get('avg_r')} PF {a.get('profit_factor')} | "
+                  f"net %{100 * (a.get('win_rate_net') or 0):.0f} ort {a.get('avg_r')} PF {a.get('profit_factor')} | "
                   f"test n={b.get('n')} kazanma %{100 * (b.get('win_rate') or 0):.0f} "
-                  f"ort {b.get('avg_r')} PF {b.get('profit_factor')}")
+                  f"net %{100 * (b.get('win_rate_net') or 0):.0f} ort {b.get('avg_r')} PF {b.get('profit_factor')}")
         print(f"sure: {out['duration']}s | hata: {len(out['errors'])}")
         for e in out["errors"][:8]:
             print("HATA:", e)
