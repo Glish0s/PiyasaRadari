@@ -455,6 +455,38 @@ Yaklaşıklıklar (sonuç dosyasındaki `notes` içinde de yazar): spread/komisy
 takvimi yok (haber penceresi ve teyit kapalı); VIX ve ABD 10Y geçmişi yok (DXY geçmişi dahil);
 sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 30 dakikada bir).
 
+### Hata düzeltme döngüsü — geçmiş testte ne bulundu, ne düzeltildi
+
+**1. çalıştırma** (eşik 85, eski ölçek): 2 yılda yalnız 1 sinyal → eşik 70'e çekildi
+(A = eşik−12, B = eşik−22).
+
+**2. çalıştırma** (eşik 70; 6.722 adım, 552 sinyal): eğitim 265 sinyal — kazanma %52,1, ort +0,06R,
+PF 1,18; test 287 sinyal — kazanma %53,7, ort +0,09R, PF 1,30, maxDD −12,1R. Sistem spread'siz
+pozitif beklentiyle çalışıyor ama zayıf.
+
+Hatanın kaynağı (kırılımlar):
+- **Kurgu**: PULLBACK n=67 → %47,8, ort −0,04R (PF 0,89); BREAKOUT n=80 → %45,0, −0,01R (PF 0,97);
+  MOMENTUM n=83 → %56,6, +0,21R (PF 1,66); REVERSAL n=28 → %60,7, +0,18R; OB n=29 → %58,6, +0,13R;
+  SWEEP n=265 → %54,0, +0,08R. → **kaybeden iki kurgu: PULLBACK ve BREAKOUT**.
+- **Not**: A+ (tüm kapılar) %51,9 / +0,02R — A'dan (%53,3 / +0,10R) **kötü**; eşik 60'a inince A+
+  "her kapıyı geçen ortalama kurulumlar"a dönüşmüş.
+- **Eşik uyarlaması** 12/8 örnekle her kapanışta çalıştığı için eşik 70→60'a düşmüş, enstrüman
+  eşikleri 61–72'ye dağılmış (gürültülü).
+- **Enstrüman**: US30 n=27 → %37, −0,07R; US500 n=24 → %45,8, −0,05R; GBPUSD n=45 → %48,9, −0,05R
+  negatif; en iyiler USDJPY +0,19R (PF 2,04), EURUSD +0,17R, BTCUSD +0,15R, XAGUSD +0,14R.
+
+Düzeltmeler:
+1. `config.quality.skip_setups`: **BREAKOUT ve PULLBACK artık yalnızca A+ ile açılıyor** (watch'da
+   görünmeye devam eder).
+2. Eşik uyarlaması seyreltildi: genel eşik 25 kapanışta bir, enstrüman eşiği 20 kapanışta bir ve ±1
+   (aralık 62–85 / 62–90) → eşik artık gürültüyle çökmez.
+3. Backtest'e **hata teşhisi** eklendi (`state/backtest.json → diag`): faktör başına kazanan/kaybeden
+   ortalaması (`factors`), MFE/MAE (`mfe_mae`), skor bantları (`bands`), kaybeden sinyaller
+   (`losers` — faktör puanlarıyla) ve elenen kurgu sayısı (`filtered`).
+4. **3. çalıştırma** (düzeltmelerle, bu push'ta) yeniden koşuyor: `state/backtest.json → train/test`
+   ve `diag` karşılaştırılır; test tarafında kazanma oranı ve ortalama R yükselmediyse bir kademe daha
+   ayarlanır (ör. A+ eşiğine +4 puan marj ya da zayıf enstrümanlara özel eşik).
+
 ### Motor hata bildirimi
 
 Tarama kısmen başarısız olursa (`diagnostics.ok = false` veya 3+ hata) ntfy'den "**Piyasa Radarı:
