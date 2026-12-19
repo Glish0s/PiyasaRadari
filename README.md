@@ -130,8 +130,8 @@ daha yakın bir direnç varsa TP2'yi gerçek dirence taşır ve R:R buna göre h
 ### Notlar
 
 - **A+**: puan ≥ eşik (varsayılan 70) **ve** yukarıdaki kapıların tamamı
-- **A**: puan ≥ eşik − 12 (varsayılan 58) ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok + haber sonrası teyit tamam
-- **B**: puan ≥ eşik − 22 (varsayılan 48)
+- **A**: puan ≥ eşik − 22 (varsayılan 48) ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok + haber sonrası teyit tamam
+- **B**: puan ≥ eşik − 30 (varsayılan 40)
 - **C**: diğer (dashboard'da "NÖTR" gösterilir)
 
 **Bildirim** hem **A+** hem **A** sinyalde gider (config `notify_min_grade`: `"A"`). A+ bildirimi
@@ -150,9 +150,12 @@ Her sinyal için motor şunları üretir:
 - **Kurgu tipi**: BREAKOUT (H4 BOS), PULLBACK (değer bölgesi), MOMENTUM, REVERSAL,
   **SWEEP** (likidite süpürmesi / stop avı sonrası geri dönüş), **OB** (order block geri testi).
 - **SL**: son swing dip/zirve ± 0.35 ATR (en az 0.9 ATR, en fazla 2.6 ATR H1).
-- **TP1/TP2/TP3**: 1R / 2R (veya gerçek direnç 1.6–2.9R arasındaysa orası) / 3.2R (veya 4.2R'ye
+- **TP1/TP2/TP3**: 0,8R / 2R (veya gerçek direnç 1.6–2.9R arasındaysa orası) / 3.2R (veya 4.2R'ye
   kadar bir sonraki direnç). Order flow seviyeleri (POC/VAH/VAL, FVG/OB orta çizgileri) de direnç
-  adayıdır. Sıralama zorlanır (TP1 < TP2 < TP3).
+  adayıdır. Sıralama zorlanır (TP1 < TP2 < TP3). TP1 bilerek 0,8R: geçmiş testte sinyallerin
+  %54'ü süresi dolmadan hedefe ulaşmıyor ve kaybedenlerin en iyi anı ortalama yalnız +0,21R
+  kalıyordu; TP1'i yakına alıp SL'yi başabaşa çekmek, kâğıt üstünde kalan hareketleri kısmi kâra
+  ve başabaş stopa çevirir.
 - **İptal koşulu**: `invalidate_text` — "H1 kapanış [invalid] altında/üzerinde olursa kurgu iptal".
   Iptal seviyesi son swing ± 0.10 ATR'dır; SL'den önce gelir (SL %0.35 ATR, iptal %0.10 ATR).
 - **Pozisyon**: `risk% × hesap / (risk × point_value)` lot (2 ondalık, min 0.01). Kartta hesap/risk
@@ -311,7 +314,7 @@ Her satır bir enstrümandır:
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
 | `news_warn_hours` | 3 | "Yaklaşan haber" uyarısı (saat) |
 | `learning_rate` | 0.06 | Ağırlık öğrenme hızı |
-| `min_score_a_plus` | 70 | A+ puan eşiği (geçmiş testle kalibre edildi; A = eşik−12, B = eşik−22) |
+| `min_score_a_plus` | 70 | A+ puan eşiği (geçmiş testle kalibre edildi; A = eşik−22, B = eşik−30) |
 | `snapshots` | true | Sinyal anı grafiğini (PNG) üret (`state/snaps/`) |
 | `snap_base` | raw.githubusercontent... | Görsel/bağlantı tabanı (repo adın değişirse güncelle) |
 | `ntfy_topic` | `piyasa-radari-...` | Push konusu (ntfy uygulamasında buna abone ol) |
@@ -457,8 +460,7 @@ sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 30 dakikada bir).
 
 ### Hata düzeltme döngüsü — geçmiş testte ne bulundu, ne düzeltildi
 
-**1. çalıştırma** (eşik 85, eski ölçek): 2 yılda yalnız 1 sinyal → eşik 70'e çekildi
-(A = eşik−12, B = eşik−22).
+**1. çalıştırma** (eşik 85, eski ölçek): 2 yılda yalnız 1 sinyal → eşik 70'e çekildi.
 
 **2. çalıştırma** (eşik 70; 6.722 adım, 552 sinyal): eğitim 265 sinyal — kazanma %52,1, ort +0,06R,
 PF 1,18; test 287 sinyal — kazanma %53,7, ort +0,09R, PF 1,30, maxDD −12,1R. Sistem spread'siz
@@ -468,14 +470,13 @@ Hatanın kaynağı (kırılımlar):
 - **Kurgu**: PULLBACK n=67 → %47,8, ort −0,04R (PF 0,89); BREAKOUT n=80 → %45,0, −0,01R (PF 0,97);
   MOMENTUM n=83 → %56,6, +0,21R (PF 1,66); REVERSAL n=28 → %60,7, +0,18R; OB n=29 → %58,6, +0,13R;
   SWEEP n=265 → %54,0, +0,08R. → **kaybeden iki kurgu: PULLBACK ve BREAKOUT**.
-- **Not**: A+ (tüm kapılar) %51,9 / +0,02R — A'dan (%53,3 / +0,10R) **kötü**; eşik 60'a inince A+
-  "her kapıyı geçen ortalama kurulumlar"a dönüşmüş.
+- **Not**: A+ (tüm kapılar) %51,9 / +0,02R — A'dan (%53,3 / +0,10R) **kötü**.
 - **Eşik uyarlaması** 12/8 örnekle her kapanışta çalıştığı için eşik 70→60'a düşmüş, enstrüman
   eşikleri 61–72'ye dağılmış (gürültülü).
 - **Enstrüman**: US30 n=27 → %37, −0,07R; US500 n=24 → %45,8, −0,05R; GBPUSD n=45 → %48,9, −0,05R
   negatif; en iyiler USDJPY +0,19R (PF 2,04), EURUSD +0,17R, BTCUSD +0,15R, XAGUSD +0,14R.
 
-Düzeltmeler:
+Düzeltmeler (2. → 3. çalıştırma):
 1. `config.quality.skip_setups`: **BREAKOUT ve PULLBACK artık yalnızca A+ ile açılıyor** (watch'da
    görünmeye devam eder).
 2. Eşik uyarlaması seyreltildi: genel eşik 25 kapanışta bir, enstrüman eşiği 20 kapanışta bir ve ±1
@@ -483,9 +484,59 @@ Düzeltmeler:
 3. Backtest'e **hata teşhisi** eklendi (`state/backtest.json → diag`): faktör başına kazanan/kaybeden
    ortalaması (`factors`), MFE/MAE (`mfe_mae`), skor bantları (`bands`), kaybeden sinyaller
    (`losers` — faktör puanlarıyla) ve elenen kurgu sayısı (`filtered`).
-4. **3. çalıştırma** (düzeltmelerle, bu push'ta) yeniden koşuyor: `state/backtest.json → train/test`
-   ve `diag` karşılaştırılır; test tarafında kazanma oranı ve ortalama R yükselmediyse bir kademe daha
-   ayarlanır (ör. A+ eşiğine +4 puan marj ya da zayıf enstrümanlara özel eşik).
+
+**3. çalıştırma** (filtre açık, eşik 70; 475 sinyal açıldı, 300'ü sayıldı): eğitim 140 sinyal — kazanma
+%50,0, ort +0,01R, PF 1,04, maxDD −6,8R; test 160 sinyal — kazanma %50,0, ort +0,05R, PF 1,14,
+maxDD −16,1R. **Kurgu filtresi tek başına sonucu iyileştirmedi, test tarafı 2. çalıştırmadan kötüleşti.**
+Teşhisin gösterdikleri:
+- **Puan, kapılardan sonra çok az ayırt edici**: bantlar 55 → %50,6 / +0,05R; 60 → %50,0 / +0,02R;
+  65 → %48,5 / +0,03R; 70 → %56,2 / +0,19R (n=16). Skor yükseldikçe kazanma oranı tekdüze artmıyor.
+- **A+ artık nadir ve iyi**: n=11 → %54,5 / +0,15R (PF 1,65); A n=289 → %49,8 / +0,03R. 2. çalıştırmada
+  A+ kötüydü çünkü eşik 60'a düşünce "her kapıyı geçen ortalama kurulum" olmuştu — sıkı eşik doğru.
+- **Sorunlu faktörler** (kazanan–kaybeden ortalaması farkı): trend +0,42, structure +0,71, momentum
+  +0,19, volatility +0,34 iyi; **level −0,36, flow −0,41, liquidity −0,27, regime −0,12** negatif —
+  flow/liquidity/level puanı yüksek olan sinyal daha çok kaybediyor.
+- **Zaman aşımı**: 300 sinyalin 179'u EXPIRED, 114'ü SL, yalnız 7'si TP3. Kaybedenlerin en iyi anı
+  ortalama yalnız +0,21R (kazananlarda +1,09R) → sinyaller geç kalıyor / yön doğru ama hedefe
+  ulaşmadan sönüyor; SL çok dar değil.
+- **Kurgu filtresi küçük örnekli**: filtreden sonra BREAKOUT n=4, PULLBACK n=1, REVERSAL n=10 (%30,
+  −0,33R) → REVERSAL da güvenilmez; MOMENTUM n=47 → −0,10R (2. çalıştırmadaki +0,21R ile çelişiyor).
+
+Düzeltmeler (3. → 4. çalıştırma):
+4. Faktör ağırlıkları veriye göre ayarlandı (`DEFAULT_WEIGHTS`): structure 1,10 · volatility 1,10 ·
+   trend 1,05 · momentum 1,05 · level 0,80 · liquidity 0,80 · flow 0,75 · regime 0,90 (diğerleri 1,0).
+   Öğrenme bu ağırlıklardan başlar; `flow`/`liquidity`/`level` puanı artık toplamı daha az şişirir
+   (seviyeler plan/teyit için kullanılmaya devam eder).
+5. A/B barları geri çekildi: **A = eşik−22 (48), B = eşik−30 (40)** → A sınıfı yine bol sinyal alır,
+   A+ yalnızca tüm kapılar + eşik üstü olarak seçici kalır.
+6. **4. çalıştırma** (ağırlıklar + A = eşik−22; 748 sinyal sayıldı, 380 kurgu elendi): eğitim 371 —
+   kazanma %53,4, ort +0,09R, PF 1,27, maxDD −11,8R; test 377 — kazanma %52,3, ort +0,094R, PF 1,28,
+   maxDD −17,5R. **Beklenti 2. çalıştırmayla aynı seviyeye döndü (test ort +0,094R en yüksek), eğitim
+   tarafı iyileşti; ama kazanma oranı 2. çalıştırmanın %53,7'sinin altında kaldı ve test çekilmesi
+   büyük.** Teşhis:
+   - **A+ artık gerçekten seçici ve işe yarıyor**: n=18 → %61,1 / +0,28R (PF 2,19, maxDD −1R);
+     A n=730 → %52,6 / +0,09R (PF 1,26). 3. çalıştırmanın bulgusu doğrulandı.
+   - **Faktör farkları küçüldü** (ağırlık düzeltmesi sonrası): structure +0,40, trend +0,19,
+     volatility +0,17, session +0,15, rr +0,09, liquidity +0,05, momentum +0,05; **negative kalanlar**:
+     candle −0,40, flow −0,16, level −0,14, regime −0,11, div −0,04. Hiçbir faktör artık güçlü ayırt
+     edici değil → skor bantları da tekdüze değil (45→%57/+0,17R, 50→%51/+0,06R, 55→%56/+0,15R,
+     60→%47/−0,03R, 65→%53/+0,11R, 70→%64/+0,25R). **Skor eşiğiyle oynamak gürültüyle oynamak.**
+   - **Asıl kayıp kaynağı**: 748 sinyalin 404'ü EXPIRED, 323'ü SL, yalnız 21'i TP3. Kaybedenlerin en
+     iyi anı (MFE) ortalama **+0,21R** — yani fiyat kaybeden işlemlerde neredeyse hiç kâra geçmiyor;
+     TP1 (1R) neredeyse hiç görülmeden SL geliyor. Kazananlarda MAE −0,27R → SL dar değil, **TP1 uzak**.
+   - Kurgu kırılımı (n küçük): REVERSAL n=79 → %57 / +0,24R (PF 1,76); MOMENTUM n=163 → %51,5 /
+     +0,08R; OB n=65 → %57 / +0,09R; SWEEP n=434 → %51,6 / +0,06R; BREAKOUT n=6, PULLBACK n=1.
+7. **Çıkış geometrisi düzeltildi (5. çalıştırma)**: TP1 artık **0,8R** (`plan_for`), TP2/TP3 aynı.
+   TP1 %30 kısmi kâr + SL başabaşa çekilir (mevcut kural), yani 0,8R'ye değen işlem artık kâğıt
+   üstünde +0,24R ile kapanır ve kalan %70 başabaş stopla bedava koşar. Beklenen etki: kazanma oranı
+   yukarı, tam SL kayıplarında ve test çekilmesinde belirgin düşüş. Skor eşiği/ağırlıklara bu turda
+   **dokunulmadı** (gürültü); sonuç `state/backtest.json → train/test`, `by_grade`, `by_setup`,
+   `diag.by_status` (durum başına n/kazanma/ort R — yeni) ve `diag.sl_stage` (SL kaçıncı kademede
+   geldi — yeni) ile 4. çalıştırmayla karşılaştırılır.
+8. **Sıradaki kademe** (5. çalıştırma test kazanma oranı %55+ / ort R ≥ +0,10R vermezse): zayıf
+   enstrümanlara özel eşik (US30, US500, GBPUSD), REVERSAL'ı da A+ dışında eleme, `entry_type`
+   limit/market ayrımı için ayrı kazanma istatistiği ve `signal_valid_hours` uzatma (vadelerin
+   %54'ü zaman aşımına uğruyor).
 
 ### Motor hata bildirimi
 

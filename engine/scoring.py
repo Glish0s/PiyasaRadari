@@ -615,7 +615,7 @@ def plan_for(C, d):
     # iptal seviyesi her zaman giriş ile SL arasında (anlamlı yakınlıkta) olmalı
     if (entry - invalid) * s < 0.25 * risk or (entry - invalid) * s > 1.25 * risk:
         invalid = entry - s * 0.75 * risk
-    tp1 = entry + s * 1.0 * risk
+    tp1 = entry + s * 0.8 * risk
     tp2 = entry + s * 2.0 * risk
     for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
         p = lv_["price"]
@@ -684,7 +684,7 @@ def plan_for(C, d):
         "sl": rnd(sl), "invalid": rnd(invalid),
         "risk": round(risk, 6),
         "tps": [
-            {"label": "TP1", "price": rnd(tp1), "r": 1.0, "portion": 0.30},
+            {"label": "TP1", "price": rnd(tp1), "r": 0.8, "portion": 0.30},
             {"label": "TP2", "price": rnd(tp2), "r": rr2, "portion": 0.40},
             {"label": "TP3", "price": rnd(tp3), "r": rr3, "portion": 0.30},
         ],

@@ -286,6 +286,8 @@ def run(cfg, watchlist, root, verbose=True):
     wn = 0
     ln = 0
     status_counts = {}
+    status_r = {}
+    sl_stage = {}
     mfe_w = []
     mae_w = []
     mfe_l = []
@@ -296,6 +298,14 @@ def run(cfg, watchlist, root, verbose=True):
         r = float(s.get("r") or 0.0)
         st = s.get("status")
         status_counts[st] = int(status_counts.get(st, 0)) + 1
+        sb = status_r.setdefault(st, {"n": 0, "wins": 0, "r_sum": 0.0})
+        sb["n"] += 1
+        sb["r_sum"] = round(sb["r_sum"] + r, 3)
+        if r > 0.05:
+            sb["wins"] += 1
+        if st == "SL":
+            k2 = str(int(s.get("stage", 0)))
+            sl_stage[k2] = int(sl_stage.get(k2, 0)) + 1
         fmap = {f["key"]: float(f.get("points") or 0) for f in (s.get("factors") or [])}
         bk = str(int(float(s.get("score") or 0) // 5) * 5)
         bb = bands.setdefault(bk, {"n": 0, "wins": 0, "r_sum": 0.0})
@@ -339,6 +349,10 @@ def run(cfg, watchlist, root, verbose=True):
         "mfe_mae": {"wins": {"mfe": _avg(mfe_w), "mae": _avg(mae_w)},
                     "losses": {"mfe": _avg(mfe_l), "mae": _avg(mae_l)}},
         "status_counts": status_counts,
+        "by_status": {k: {"n": v["n"], "wins": v["wins"],
+                          "avg_r": round(v["r_sum"] / v["n"], 3) if v["n"] else 0}
+                      for k, v in sorted(status_r.items())},
+        "sl_stage": sl_stage,
         "bands": {k: {"n": v["n"], "win_rate": round(v["wins"] / v["n"], 3) if v["n"] else 0,
                       "r_sum": v["r_sum"], "avg_r": round(v["r_sum"] / v["n"], 3) if v["n"] else 0}
                   for k, v in sorted(bands.items(), key=lambda kv: int(kv[0]))},
