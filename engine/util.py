@@ -7,6 +7,11 @@ import time
 import urllib.error
 import urllib.request
 
+try:  # isteğe bağlı: Yahoo'nun bot korumasını (429) aşmak için Chrome TLS parmak izi
+    from curl_cffi import requests as _creq  # type: ignore
+except Exception:  # noqa: BLE001
+    _creq = None
+
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
@@ -48,6 +53,12 @@ def http_get(url, timeout=18, retries=2, headers=None, pause=0.35):
     last = None
     for attempt in range(retries + 1):
         try:
+            if _creq is not None:
+                r = _creq.get(url, headers=h, timeout=timeout, impersonate="chrome")
+                if r.status_code >= 400:
+                    raise urllib.error.HTTPError(url, r.status_code,
+                                                 getattr(r, "reason", "") or "", None, None)
+                return r.text
             req = urllib.request.Request(url, headers=h)
             with _opener().open(req, timeout=timeout) as r:
                 data = r.read()

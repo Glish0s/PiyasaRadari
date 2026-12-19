@@ -23,7 +23,7 @@ _YH = {"fails": 0, "opened": False, "last": 0.0}
 def _yh_request(path):
     """Yahoo chart isteği: query1 → query2, tempo + 429 bekleme + devre kesici."""
     if _YH["fails"] >= 3:
-        raise SourceError("yahoo: art arda 429 (bu taramada atlandı)")
+        raise SourceError("art arda 429 (bu taramada atlandı)")
     if not _YH["opened"]:
         _YH["opened"] = True
         warm_cookies()
@@ -45,14 +45,14 @@ def _yh_request(path):
                 if getattr(e, "code", 0) == 429:
                     time.sleep(2.5 + 2.5 * a)
                     continue
-                raise SourceError(f"yahoo: HTTP {getattr(e, 'code', '?')}")
+                raise SourceError(f"HTTP {getattr(e, 'code', '?')}")
             except Exception as e:  # noqa: BLE001
                 last = e
                 time.sleep(0.6)
     _YH["fails"] += 1
     if getattr(last, "code", None) == 429:
-        raise SourceError("yahoo: HTTP 429 (rate limit)")
-    raise SourceError("yahoo: " + str(last)[:110])
+        raise SourceError("HTTP 429 (rate limit)")
+    raise SourceError(str(last)[:110])
 
 
 def yahoo_bars(symbol, interval, rng):
@@ -61,7 +61,7 @@ def yahoo_bars(symbol, interval, rng):
     data = _yh_request(path)
     res = (data.get("chart") or {}).get("result") or []
     if not res:
-        raise SourceError(f"yahoo: sonuç yok ({symbol})")
+        raise SourceError(f"sonuç yok ({symbol})")
     r = res[0]
     meta = r.get("meta") or {}
     ts = r.get("timestamp") or []
@@ -81,7 +81,7 @@ def yahoo_bars(symbol, interval, rng):
         v = vols[i] if i < len(vols) and vols[i] is not None else 0.0
         bars.append({"t": int(t), "o": float(o), "h": float(h), "l": float(l), "c": float(c), "v": float(v)})
     if len(bars) < 30:
-        raise SourceError(f"yahoo: az bar ({symbol}, {len(bars)})")
+        raise SourceError(f"az bar ({symbol}, {len(bars)})")
     price = meta.get("regularMarketPrice")
     if price is None:
         price = bars[-1]["c"]

@@ -217,9 +217,9 @@ def main():
     diag["finished"] = int(time.time())
     diag["duration"] = round(time.time() - t0, 1)
     diag["signals"] = {"active": len(active), "created": len(created), "events": len(events_all)}
-    diag["ok"] = bool(diag["selftest"].get("ok")) and len(results) >= max(1, len(watchlist) // 2)
-    if diag["errors"]:
-        diag["ok"] = diag["ok"] and len(results) >= max(1, len(watchlist) * 3 // 4)
+    ok_selftest = bool(diag["selftest"].get("ok"))
+    ok_data = len(results) >= max(1, int(len(watchlist) * 0.6))
+    diag["ok"] = ok_selftest and ok_data
     write_json(diag_path, diag)
 
     print(f"== Piyasa Radari {VERSION} ==")

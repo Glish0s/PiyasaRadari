@@ -71,10 +71,16 @@ moduna** geçer: günlük barlardan yön/plan üretir, `warnings` içine "H1 ver
 - Hafta sonu piyasa kapalıyken (kripto hariç) yeni sinyal üretilmez; "piyasa kapalı" uyarısı düşülür.
 - Haber takvimi FairEconomy'den (Forex Factory verisi, bu hafta) gelir; ±15 dk yüksek etkili haber
   penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır.
-- **Yahoo, GitHub sunucusu (Azure) IP'lerinden zaman zaman 429 "Too Many Requests" döndürür.** Motor
-  bunu bekler: çerez ısıtma, istekler arası ~1,1 sn tempo, 429'da bekleme, query2 yedek host'u ve
-  art arda 3 hatada devre kesici. O anda diğer kaynaklar devreye girer. `state/diagnostics.json`
-  içindeki `instruments → warnings` hangi kaynağın kullanıldığını ve nedenini gösterir.
+- **Yahoo'nun bot koruması, GitHub sunucusu (Azure) IP'lerinden `urllib` isteklerine 429
+  "Too Many Requests" döndürebilir.** İş akışı bu yüzden taramadan önce `curl_cffi` adlı küçük
+  yardımcı paketi kurmayı dener (`pip install curl_cffi`; kurulamazsa motor yine `urllib` ile
+  çalışır). curl_cffi, istekleri Chrome tarayıcısı gibi (TLS parmak izi + çerez) gönderir ve
+  Yahoo 429'unu büyük ölçüde çözer. Ayrıca motor her zaman çerez ısıtma, istekler arası ~1,1 sn
+  tempo, 429'da bekleme, query2 yedek host'u ve art arda 3 hatada devre kesici uygular; o anda
+  diğer kaynaklar devreye girer. `state/diagnostics.json` içindeki `instruments → warnings`
+  hangi kaynağın kullanıldığını ve nedenini gösterir.
+- **Stooq** GitHub IP'lerinden sık sık CSV yerine başka bir yanıt döndürür ("beklenmeyen yanıt");
+  bu yüzden yalnızca son çare yedeğidir.
 - Twelve Data'da **10 saniyede ücretsiz anahtar** alıp `config.json → twelvedata_key` alanına
   yazarsan Yahoo'nun 429 yediği anlarda bile tüm enstrümanlar için gerçek H1 verisi gelir. Anahtar
   opsiyoneldir; sistem anahtarsız da çalışır.
