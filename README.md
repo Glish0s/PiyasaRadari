@@ -204,6 +204,9 @@ Depo oluşturup dosyaları push ettikten sonra:
    `state/history.jsonl` sinyal geçmişinin kalıcı kaydıdır.
 5. İlk taramadan sonra dashboard'da "motor çalışıyor" görünür; A+ sinyaller geldikçe
    "Aktif Sinyaller" bölümü dolar.
+6. Her tarama `state/` içine küçük bir commit ekler (dashboard'un taze veri okuyabilmesi için).
+   Depo boyutu zamanla büyürse cron'u seyreltebilirsin (`*/60 * * * *`) — sinyaller 12 saat
+   geçerli olduğundan saatlik tarama da yeterlidir.
 
 > Depo **public** olmalı ki dashboard tarayıcıdan token'sız veri okuyabilsin. Özel tutmak istersen
 > dashboard'un veri kaynağını kendi sunucunla değiştirmen gerekir.
