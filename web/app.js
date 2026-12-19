@@ -11,6 +11,7 @@
     signals: null,
     perf: null,
     backtest: null,
+    paper: null,
     resFilter: "",
     selected: null,
     chartSymbol: null,
@@ -108,10 +109,12 @@
       fetchState("signals.json"),
       fetchState("performance.json").catch(function () { return null; }),
       fetchState("backtest.json").catch(function () { return null; }),
+      fetchState("paper.json").catch(function () { return null; }),
     ]).then(function (arr) {
       state.signals = arr[0];
       if (arr[1]) state.perf = arr[1];
       if (arr[2]) state.backtest = arr[2];
+      if (arr[3]) state.paper = arr[3];
       render();
       if (manual) toast("Yenilendi", "Son tarama: " + clockTR(arr[0].updated), "ok");
     }).catch(function (e) {
@@ -546,6 +549,122 @@
     }
   }
 
+  function money(x) {
+    if (x === null || x === undefined || isNaN(Number(x))) return "—";
+    return fmt(x, 2) + " $";
+  }
+  function signedMoney(x) {
+    var n = Number(x) || 0;
+    return (n > 0 ? "+" : "") + fmt(n, 2) + " $";
+  }
+
+  /* ---------- kâğıt hesap (5000$ · 0.01 lot) ---------- */
+  function renderPaper() {
+    var pp = state.paper || {};
+    var a = pp.account || null;
+    var stt = pp.stats || {};
+    var hintEl = qs("#paper-hint");
+    var statsEl = qs("#paper-stats");
+    var openEl = qs("#paper-open");
+    var evEl = qs("#paper-events");
+    var trEl = qs("#paper-trades");
+    if (!statsEl) return;
+    if (!a) {
+      statsEl.innerHTML = '<div class="empty">Kâğıt hesap henüz yok. Motor bir kez çalıştığında ' +
+        '5000$ · 0.01 lot XAUUSD hesabı burada başlar (Actions → <b>Piyasa Radari</b>).</div>';
+      if (openEl) openEl.innerHTML = "";
+      if (evEl) evEl.innerHTML = "";
+      if (trEl) trEl.innerHTML = "";
+      return;
+    }
+    var start = Number(a.start) || 0;
+    var bal = Number(a.balance) || 0;
+    var eq = Number(a.equity) || 0;
+    var pnl = Number(stt.pnl) || 0;
+    var flt = Number(a.float) || 0;
+    var n = Number(stt.n) || 0;
+    var pct = start ? (pnl / start * 100) : 0;
+    if (hintEl) {
+      hintEl.textContent = "başlangıç " + money(start) + " · " + fmt(a.lots, 2) + " lot · " +
+        (a.symbols || []).join(", ") + " · güncelleme " + relTime(pp.updated);
+    }
+    statsEl.innerHTML = [
+      statCard("Bakiye", money(bal), "kâğıt hesap", pnl >= 0 ? "pos" : "neg"),
+      statCard("Özkaynak", money(eq), "yüzen " + signedMoney(flt), flt >= 0 ? "pos" : "neg"),
+      statCard("Kâr / zarar", signedMoney(pnl), "başlangıca göre %" + fmt(pct, 2), pnl >= 0 ? "pos" : "neg"),
+      statCard("Kapanan işlem", n, (Number(stt.wins) || 0) + "K / " + (Number(stt.losses) || 0) +
+        "L / " + (Number(stt.be) || 0) + "BE", pnl >= 0 ? "pos" : "neg"),
+    ].join("");
+
+    var open = pp.open || [];
+    if (openEl) {
+      openEl.innerHTML = open.length ? open.map(function (t) {
+        var dec = Number(t.decimals) || 2;
+        var f = Number(t.float_usd) || 0;
+        var g = ['<div class="pg"><div class="k">Giriş</div><div class="v">' + fmt(t.entry, dec) + '</div></div>'];
+        g.push('<div class="pg sl"><div class="k">SL</div><div class="v">' + fmt(t.sl, dec) + '</div></div>');
+        (t.tps || []).forEach(function (tp) {
+          g.push('<div class="pg tp"><div class="k">' + esc(tp.label) + ' · %' +
+            Math.round((Number(tp.portion) || 0) * 100) + ' · ' + fmtR(tp.r) + '</div><div class="v">' +
+            fmt(tp.price, dec) + '</div></div>');
+        });
+        g.push('<div class="pg"><div class="k">Son fiyat</div><div class="v">' +
+          (t.cur_price != null ? fmt(t.cur_price, dec) : "—") + '</div></div>');
+        g.push('<div class="pg"><div class="k">Yüzen</div><div class="v ' + (f >= 0 ? "pos" : "neg") + '">' +
+          signedMoney(f) + '</div></div>');
+        return '<div class="card">' +
+          '<div class="card-head"><div><div class="card-meta">' + esc(t.grade || "") + ' · ' +
+          esc(t.setup || "") + ' · skor ' + Math.round(Number(t.score) || 0) + '/100</div>' +
+          '<div class="card-id">' + esc(t.instrument) + ' · ' + esc(t.dir_label) + ' · ' +
+          fmt(t.lots, 2) + ' lot · açılış ' + clockTR(t.created_at) + '</div></div>' +
+          '<span class="dir-pill ' + (Number(t.dir) > 0 ? "long" : "short") + '">' +
+          (Number(t.dir) > 0 ? "▲ AL" : "▼ SAT") + '</span></div>' +
+          '<div class="plan-grid">' + g.join("") + '</div>' +
+          '<div class="card-notes"><div class="muted small">Durum: ' + esc(t.status || "") +
+          ' · risk ' + money(t.risk_usd) + ' · 1 lot = ' + fmt(t.point_value, 0) +
+          ' ons · kısmi paylar sanal (%30/%40/%30)</div></div>' +
+          '</div>';
+      }).join("") : '<div class="empty">Açık kâğıt işlem yok — motor kâğıt hesap için yeni bir ' +
+        (a.symbols || []).join(", ") + ' sinyali bekliyor (not: piyasa kapalıyken sinyal üretilmez).</div>';
+    }
+
+    var evs = (pp.events || []).slice().reverse();
+    if (evEl) {
+      evEl.innerHTML = evs.length ? evs.map(function (e) {
+        var pn = Number(e.pnl) || 0;
+        var cls = e.kind === "SL" ? "bad" : (e.kind === "TP1" || e.kind === "TP2" || e.kind === "TP3" ||
+          e.kind === "FILLED" ? "good" : "");
+        return '<div class="log-item"><b>' + clockTR(e.t) + '</b> · <span class="chip ' + cls + '">' +
+          esc(e.kind || "") + '</span>' +
+          (e.instrument ? ' <span class="chip">' + esc(e.instrument) + '</span>' : "") +
+          (e.price != null ? ' @ ' + fmt(e.price, 2) : "") +
+          (pn ? ' · <span class="' + (pn >= 0 ? "pos" : "neg") + '">' + signedMoney(pn) + '</span>' : "") +
+          '<div class="muted small">' + esc(e.text || "") + '</div></div>';
+      }).join("") : '<div class="empty">Henüz kâğıt işlem olayı yok. İlk sinyal geldiğinde giriş dolumu, ' +
+        'TP1/TP2/TP3 ve SL olayları burada ve push bildiriminde görünür.</div>';
+    }
+
+    var tr = (pp.trades || []).slice().reverse();
+    if (trEl) {
+      trEl.innerHTML = tr.length ? tr.map(function (t) {
+        var dec = Number(t.decimals) || 2;
+        var pn = Number(t.pnl) || 0;
+        var r = Number(t.r) || 0;
+        return '<div class="res-item ' + (pn > 0 ? "win" : (pn < 0 ? "loss" : "be")) + '">' +
+          '<span class="dir-pill ' + (Number(t.dir) > 0 ? "long" : "short") + '">' +
+          (Number(t.dir) > 0 ? "▲" : "▼") + '</span>' +
+          '<span class="res-name">' + esc(t.instrument) + ' · ' + esc(t.dir_label) + '</span>' +
+          '<span class="chip">' + esc(t.grade || "") + '</span>' +
+          '<span class="res-px">' + fmt(t.entry, dec) + ' → ' +
+          fmt(t.exit != null ? t.exit : t.sl, dec) + '</span>' +
+          '<span class="chip ' + (t.status === "SL" ? "bad" : "good") + '">' + esc(t.status || "") + '</span>' +
+          '<span class="res-r ' + (pn > 0 ? "pos" : (pn < 0 ? "neg" : "")) + '">' + signedMoney(pn) + '</span>' +
+          '<span class="muted small">' + fmtR(r) + ' · ' + fmt(t.duration_h, 1) + ' sa</span>' +
+          '</div>';
+      }).join("") : '<div class="empty">Henüz kapanan kâğıt işlem yok.</div>';
+    }
+  }
+
   function renderBacktest() {
     var bt = state.backtest;
     var el = qs("#backtest");
@@ -671,6 +790,7 @@
     renderSignals();
     renderScanner();
     renderPerf();
+    renderPaper();
     renderRegime();
     renderNews();
     renderBacktest();

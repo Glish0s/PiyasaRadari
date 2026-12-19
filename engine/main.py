@@ -15,6 +15,7 @@ from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
 from notify import notify_new, notify_event, notify_failure
 import snapshot
 import selftest
+import paper
 
 VERSION = "1.0.0"
 
@@ -252,6 +253,25 @@ def main():
         except Exception as e:  # noqa: BLE001
             diag["errors"].append(f"{sig.get('id')} olay bildirimi: {repr(e)[:160]}")
 
+    # --- 3.5) kâğıt hesap (5000$ · 0.01 lot): olaylar canlı sinyalden birebir ---
+    pp_path = os.path.join(root, "state", "paper.json")
+    paper_out = None
+    if (cfg.get("paper") or {}).get("enabled"):
+        try:
+            pp = read_json(pp_path, None) or paper.default(cfg)
+            live_map = {}
+            for _s in active:
+                live_map[_s["id"]] = _s
+            for _s, _k, _t in events_all:
+                live_map[_s["id"]] = _s
+            for _s in created:
+                live_map[_s["id"]] = _s
+            paper.sync(pp, cfg, live_map, markets, now, diag)
+            write_json(pp_path, pp)
+            paper_out = pp
+        except Exception as e:  # noqa: BLE001
+            diag["errors"].append("kagit hesap: " + repr(e)[:160])
+
     # --- 4) çıktılar ---
     watch_rows = [watch_row(r) for r in results]
     watch_rows.sort(key=lambda x: -x["score"])
@@ -292,6 +312,10 @@ def main():
     print(f"== Piyasa Radari {VERSION} ==")
     print(f"taranan {len(results)}/{len(watchlist)} | aktif {len(active)} | yeni {len(created)} | "
           f"olay {len(events_all)} | portfoy risk %{open_risk}/{max_pr} | sure {diag['duration']}s")
+    if paper_out:
+        _pa = paper_out.get("account") or {}
+        print(f"kagit hesap: bakiye {_pa.get('balance')}$ | ozkaynak {_pa.get('equity')}$ | "
+              f"acik {_pa.get('open_count')} | islem {len(paper_out.get('trades') or [])}")
     for r in results:
         side = "AL" if r["dir"] > 0 else "SAT"
         print(f"{r['id']:<7} {r['grade']:<2} skor {r['score']:>5.1f} {side:<3} {r['plan']['setup']:<9} "

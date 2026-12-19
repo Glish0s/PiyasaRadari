@@ -154,6 +154,31 @@ def run():
             tmp = os.path.join(tempfile.gettempdir(), "radar_selftest.png")
             okpng = render_signal(sig, bars[-120:], tmp)
             chk("gorsel png", bool(okpng and os.path.getsize(tmp) > 300))
+            # --- kagit hesap testi: 5000$, 0.01 lot, P&L birebir ---
+            import paper as paper_mod
+            pcfg = {"paper": {"enabled": True, "account_size": 5000, "lots": 0.01,
+                              "symbols": ["XAUUSD"]}}
+            pp = paper_mod.default(pcfg)
+            psig = {"id": "PT1", "instrument": "XAUUSD", "name": "Altin", "dir": 1,
+                    "entry": 2000.0, "sl": 1990.0, "invalid": 1985.0, "point_value": 100,
+                    "decimals": 2, "grade": "A", "status": "FILLED", "stage": 1,
+                    "filled": True, "filled_at": now - 3600, "created_at": now - 3600,
+                    "expires_at": now + 3600, "exit": 2000.0,
+                    "tps": [{"label": "TP1", "price": 2002.0, "r": 0.2},
+                            {"label": "TP2", "price": 2020.0, "r": 2.0},
+                            {"label": "TP3", "price": 2032.0, "r": 3.2}],
+                    "mf_r": 0.25, "ma_r": -0.1}
+            paper_mod.sync(pp, pcfg, {"PT1": dict(psig)}, {"XAUUSD": {"price": 2001.0}},
+                           now, None, send=False)
+            chk("kagit tp1 pnl", bool(pp["open"]) and abs(float(pp["open"][0]["pnl"]) - 0.6) < 0.02,
+                pp["open"][0]["pnl"] if pp["open"] else None)
+            psig2 = dict(psig)
+            psig2.update({"status": "SL", "exit": 2000.0, "closed_at": now + 60})
+            paper_mod.sync(pp, pcfg, {"PT1": psig2}, {"XAUUSD": {"price": 2000.0}},
+                           now + 60, None, send=False)
+            chk("kagit kapanis", pp["stats"].get("n") == 1
+                and abs(float(pp["account"]["balance"]) - 5000.6) < 0.05,
+                f"bakiye {pp['account']['balance']} n {pp['stats'].get('n')}")
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])
