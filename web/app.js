@@ -10,6 +10,8 @@
   var state = {
     signals: null,
     perf: null,
+    backtest: null,
+    resFilter: "",
     selected: null,
     chartSymbol: null,
     sseKey: null,
@@ -105,9 +107,11 @@
     Promise.all([
       fetchState("signals.json"),
       fetchState("performance.json").catch(function () { return null; }),
+      fetchState("backtest.json").catch(function () { return null; }),
     ]).then(function (arr) {
       state.signals = arr[0];
       if (arr[1]) state.perf = arr[1];
+      if (arr[2]) state.backtest = arr[2];
       render();
       if (manual) toast("Yenilendi", "Son tarama: " + clockTR(arr[0].updated), "ok");
     }).catch(function (e) {
@@ -172,6 +176,7 @@
     var dec = Number(sig.decimals) || 2;
     var side = d > 0 ? "AL" : "SAT";
     var isPlus = sig.grade === "A+";
+    var isA = sig.grade === "A";
     var tps = Array.isArray(sig.tps) ? sig.tps : [];
     var ls = localSettings();
     var pv = Number(sig.point_value) || 1;
@@ -213,7 +218,7 @@
     var scen = (sig.scenarios || []).slice(1).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("");
     var warns = (sig.warnings || []).length
       ? '<div class="note warn" style="margin-top:8px"><div class="note-title">Uyarılar</div>' + (sig.warnings || []).map(esc).join(" · ") + '</div>' : "";
-    return '<article class="card ' + (isPlus ? "plus" : "") + '">' +
+    return '<article class="card ' + (isPlus ? "plus" : (isA ? "a" : "")) + '">' +
       '<div class="card-head"><div class="card-title">' +
       '<div class="card-name">' + esc(sig.name || sig.instrument) +
       ' <span class="dir-pill ' + (d > 0 ? "long" : "short") + '">' + (d > 0 ? "▲" : "▼") + ' ' + side + '</span> ' + statusChip + '</div>' +
@@ -223,14 +228,41 @@
       ladderHTML(sig) +
       '<div class="plan-grid">' + grid.join("") + '</div>' +
       '<div class="card-notes">' +
+      (sig.snap_url ? '<div class="snap-wrap"><img class="snap" src="' + esc(sig.snap_url) + '" alt="Sinyal anı grafiği" loading="lazy">' +
+        '<div class="snap-legend"><span class="lg lg-e">▲ Giriş</span><span class="lg lg-s">✕ SL</span><span class="lg lg-t">● TP1/2/3</span><span class="muted small">son 120 H1 mumu</span></div></div>' : "") +
+      (sig.flow && sig.flow.vol_ok ? '<div class="note flow"><div class="note-title">Order flow</div>' +
+        'VWAP ' + fmt(sig.flow.vwap, dec) + ' · POC ' + fmt(sig.flow.poc, dec) + ' · VAH ' + fmt(sig.flow.vah, dec) + ' · VAL ' + fmt(sig.flow.val, dec) +
+        (sig.flow.rvol != null ? ' · RVOL ' + Number(sig.flow.rvol).toFixed(1) : "") +
+        (sig.flow.sweep_bull ? ' · <b>dip süpürmesi (stop avı)</b>' : (sig.flow.sweep_bear ? ' · <b>zirve süpürmesi (stop avı)</b>' : "")) +
+        '</div>' : "") +
       '<div class="note cancel"><div class="note-title">İptal koşulu</div>' + esc(sig.invalidate_text || "—") + '</div>' +
       (advice ? '<div class="note advice"><div class="note-title">Tavsiyeler</div><ul>' + advice + '</ul></div>' : "") +
       (scen ? '<div class="note warn"><div class="note-title">Olası ters tepme senaryoları</div><ul>' + scen + '</ul></div>' : "") +
       (reasons ? '<div class="note"><div class="note-title">Gerekçeler (konfluens)</div><div class="chips">' + reasons + '</div></div>' : "") +
       '</div>' + warns +
       '<div class="card-foot"><span class="countdown" data-until="' + (Number(sig.expires_at) || 0) + '">kalan: ' + countdown(sig.expires_at) + '</span>' +
+      '<span class="riskline">Toplam açık risk: %' + fmt(portfolioTotal(), 1) + ' / limit %' + fmt(portfolioLimit(), 1) + '</span>' +
       '<button class="btn" data-tv="' + esc(sig.tv || "") + '">Grafiği aç</button></div>' +
       '</article>';
+  }
+
+  function portfolioSigPct(sig) {
+    var rp = Number(sig && sig.risk_pct);
+    if (rp > 0) return rp;
+    var st = state.signals || {};
+    var p = st.portfolio || {};
+    return Number(p.risk_percent) || Number(st.risk_percent) || 1;
+  }
+  function portfolioTotal() {
+    var st = state.signals || {};
+    var p = st.portfolio || {};
+    if (p.open_risk != null) return Number(p.open_risk);
+    return (st.active_signals || []).reduce(function (a, s) { return a + portfolioSigPct(s); }, 0);
+  }
+  function portfolioLimit() {
+    var st = state.signals || {};
+    var p = st.portfolio || {};
+    return Number(p.limit != null ? p.limit : 3);
   }
 
   /* ---------- render ---------- */
@@ -280,11 +312,11 @@
     var watch = st.watch || [];
     var perf = state.perf || {};
     var stats = perf.stats || {};
-    var aplus = watch.filter(function (w) { return w.grade === "A+"; }).length;
+    var aplus = watch.filter(function (w) { return w.grade === "A+" || w.grade === "A"; }).length;
     var n = Number(stats.n) || 0;
     qs("#stats").innerHTML = [
       statCard("Aktif sinyal", active.length, "izlemde", ""),
-      statCard("A+ kurulum", aplus, "tarayıcıda", aplus ? "gold" : ""),
+      statCard("A+/A kurulum", aplus, "tarayıcıda", aplus ? "gold" : ""),
       statCard("Kazanma oranı", n ? fmtPct(Number(stats.win_rate) * 100, 0) : "—", n + " kapanış", n ? (Number(stats.win_rate) >= 0.5 ? "pos" : "neg") : ""),
       statCard("Toplam R", n ? fmtR(stats.r_sum) : "—", "ort " + (n ? fmtR(stats.avg_r) : "—"), n ? (Number(stats.r_sum) >= 0 ? "pos" : "neg") : ""),
     ].join("");
@@ -323,7 +355,8 @@
       return '<tr class="' + sel + '" data-tv="' + esc(r.tv) + '" data-id="' + esc(r.id) + '">' +
         '<td><span class="t-name">' + esc(r.name) + '</span>' +
         (r.stale ? ' <span class="chip">kapalı</span>' : "") +
-        (r.blackout ? ' <span class="chip bad">haber</span>' : "") + '</td>' +
+        (r.blackout ? ' <span class="chip bad">haber</span>' : "") +
+        (r.news_wait ? ' <span class="chip">teyit bekliyor</span>' : "") + '</td>' +
         '<td>' + fmt(r.price, dec) + '</td>' +
         '<td><b>' + Math.round(Number(r.score) || 0) + '</b> ' + esc(r.grade) + '</td>' +
         '<td>' + dirTxt + '</td>' +
@@ -444,13 +477,112 @@
       thrTxt += " · özel: " + perKeys.map(function (k) { return esc(k) + " " + esc(per[k]); }).join(", ");
     }
     var log = (perf.log || []).slice(-25).reverse();
+    if (state.resFilter) {
+      log = (perf.log || []).filter(function (l) { return l.instrument === state.resFilter; }).slice(-25).reverse();
+    }
     var logHTML = log.length
-      ? log.map(function (l) { return '<div class="log-item"><b>' + relTime(l.t) + '</b> · ' + esc(l.text) + '</div>'; }).join("")
+      ? log.map(function (l) {
+        return '<div class="log-item" title="' + esc(l.id || "") + '"><b>' + relTime(l.t) + '</b>' +
+          (l.instrument ? ' · <span class="chip">' + esc(l.instrument) + '</span>' : "") +
+          ' · ' + esc(l.text) + '</div>';
+      }).join("")
       : '<div class="empty">Henüz öğrenme kaydı yok. İlk sinyal kapandığında motor ağırlıkları günceller.</div>';
     if (wchips) {
       logHTML += '<div class="log-item"><b>' + thrTxt + '</b><div class="wbar">' + wchips + '</div></div>';
     }
     qs("#perf-log").innerHTML = logHTML;
+    renderResults(perf);
+  }
+
+  function resSeries(perf) {
+    var list = (perf.history || []).slice();
+    if (state.resFilter) list = list.filter(function (h) { return h.instrument === state.resFilter; });
+    return list;
+  }
+
+  function renderResults(perf) {
+    perf = perf || state.perf || {};
+    var sel = qs("#res-filter");
+    if (!sel) return;
+    var hist = perf.history || [];
+    var keys = {};
+    hist.forEach(function (h) { if (h.instrument) keys[h.instrument] = true; });
+    var cur = state.resFilter || "";
+    sel.innerHTML = '<option value="">Tümü</option>' + Object.keys(keys).sort().map(function (k) {
+      return '<option value="' + esc(k) + '"' + (k === cur ? " selected" : "") + '>' + esc(k) + '</option>';
+    }).join("");
+    var list = resSeries(perf).slice().reverse();
+    var el = qs("#res-list");
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">Henüz kapanmış sinyal yok. İlk sonuçta burada görünür (yön, giriş → çıkış, R, MFE/MAE, süre).</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (h) {
+      var dec = Number(h.decimals) || 2;
+      var r = Number(h.r) || 0;
+      var dur = Math.max(0, (Number(h.closed_at) || 0) - (Number(h.created_at) || 0)) / 3600;
+      return '<div class="res-item ' + (r > 0 ? "win" : (r < 0 ? "loss" : "be")) + '">' +
+        '<span class="dir-pill ' + (Number(h.dir) > 0 ? "long" : "short") + '">' + (Number(h.dir) > 0 ? "▲" : "▼") + '</span>' +
+        '<span class="res-name">' + esc(h.name || h.instrument) + '</span>' +
+        '<span class="chip">' + esc(h.grade || "") + '</span>' +
+        '<span class="res-px">' + fmt(h.entry, dec) + ' → ' + fmt(h.exit != null ? h.exit : h.sl, dec) + '</span>' +
+        '<span class="chip ' + (h.status === "SL" ? "bad" : "good") + '">' + esc(h.status || "") + '</span>' +
+        '<span class="res-r ' + (r > 0 ? "pos" : (r < 0 ? "neg" : "")) + '">' + fmtR(r) + '</span>' +
+        '<span class="res-mfe muted">MFE ' + fmtR(h.mf_r) + ' · MAE ' + fmtR(h.ma_r) + '</span>' +
+        '<span class="muted">' + dur.toFixed(1) + ' sa</span>' +
+        '</div>';
+    }).join("");
+    if (state.resFilter) {
+      var eq = [];
+      var cum = 0;
+      resSeries(perf).forEach(function (h) {
+        cum += Number(h.r) || 0;
+        eq.push({ t: h.closed_at, cum_r: cum });
+      });
+      drawEquity(eq);
+      var eh = qs("#equity-hint");
+      if (eh) eh.textContent = "filtre: " + state.resFilter + " · " + eq.length + " kapanış";
+    }
+  }
+
+  function renderBacktest() {
+    var bt = state.backtest;
+    var el = qs("#backtest");
+    if (!el) return;
+    if (!bt) {
+      el.innerHTML = '<div class="empty">Geçmiş test henüz çalışmadı. Actions → <b>Piyasa Radari Backtest</b> → Run workflow ile başlat.</div>';
+      return;
+    }
+    function card(title, s) {
+      if (!s || !s.n) {
+        return '<div class="bt-card"><div class="k">' + esc(title) + '</div><div class="v muted">sinyal yok</div></div>';
+      }
+      return '<div class="bt-card"><div class="k">' + esc(title) + ' · ' + s.n + ' sinyal</div>' +
+        '<div class="v ' + (Number(s.r_sum) >= 0 ? "pos" : "neg") + '">' + fmtR(s.r_sum) +
+        ' <small>ort ' + fmtR(s.avg_r) + '</small></div>' +
+        '<div class="bt-sub">Kazanma %' + Math.round((Number(s.win_rate) || 0) * 100) + ' · ' + s.wins + 'K/' + s.losses + 'L' +
+        ' · PF ' + (s.profit_factor != null ? Number(s.profit_factor).toFixed(2) : "—") +
+        ' · maxDD ' + fmtR(s.max_dd_r) + '</div></div>';
+    }
+    var notes = (bt.notes || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("");
+    var errs = (bt.errors || []).slice(0, 6).map(function (e) { return '<li class="neg">' + esc(e) + '</li>'; }).join("");
+    var per = bt.by_instrument || {};
+    var rows = Object.keys(per).sort(function (a, b) { return (Number((per[b] || {}).r_sum) || 0) - (Number((per[a] || {}).r_sum) || 0); }).map(function (k) {
+      var s = per[k] || {};
+      var nr = Number(s.n) || 0;
+      return '<tr><td>' + esc(k) + '</td><td>' + nr + '</td>' +
+        '<td class="' + (Number(s.win_rate) >= 0.5 ? "pos" : "neg") + '">' + (nr ? fmtPct(Number(s.win_rate) * 100, 0) : "—") + '</td>' +
+        '<td class="' + (Number(s.r_sum) >= 0 ? "pos" : "neg") + '">' + fmtR(s.r_sum) + '</td>' +
+        '<td>' + fmtR(s.avg_r) + '</td>' +
+        '<td>' + (s.profit_factor != null ? Number(s.profit_factor).toFixed(2) : "—") + '</td></tr>';
+    }).join("");
+    el.innerHTML = '<div class="bt-grid">' + card("Eğitim (ilk %70)", bt.train) + card("Test (son %30)", bt.test) + '</div>' +
+      '<div class="panel"><div class="panel-head">Enstrümana göre <span class="muted">tüm dönem</span></div>' +
+      (rows ? '<div class="table-wrap" style="border:0"><table class="mini-table"><thead><tr><th>Enstrüman</th><th>N</th><th>Kazanma</th><th>R</th><th>Ort R</th><th>PF</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+            : '<div class="empty">Sinyal yok</div>') + '</div>' +
+      '<div class="panel"><div class="panel-head">Notlar</div><ul class="bt-notes">' + notes + errs + '</ul>' +
+      '<div class="muted small">Son test: ' + relTime(bt.updated) + ' · süre ' + (bt.duration != null ? bt.duration + " sn" : "—") + '</div></div>';
   }
 
   function renderRegime() {
@@ -482,11 +614,22 @@
     var st = state.signals || {};
     var news = st.news || [];
     var el = qs("#news");
+    var nowS = Date.now() / 1000;
+    var next = null;
+    for (var i = 0; i < news.length; i++) {
+      if (Number(news[i].t) > nowS) { next = news[i]; break; }
+    }
+    var top = "";
+    if (next) {
+      top = '<div class="news-next"><span class="ccy">SONRAKİ</span>' +
+        '<span class="ttl">' + esc(next.title) + ' (' + esc(next.country || "") + ')</span>' +
+        '<span class="when" data-until="' + Number(next.t) + '">' + clockTR(next.t) + '</span></div>';
+    }
     if (!news.length) {
-      el.innerHTML = '<div class="empty">24 saat içinde yüksek etkili haber yok ya da takvim henüz alınamadı.</div>';
+      el.innerHTML = top + '<div class="empty">24 saat içinde yüksek etkili haber yok ya da takvim henüz alınamadı.</div>';
       return;
     }
-    el.innerHTML = news.map(function (e) {
+    el.innerHTML = top + news.map(function (e) {
       var dt = Number(e.t) - Date.now() / 1000;
       var soon = dt <= 3600 && dt >= -900;
       var high = e.impact === "high";
@@ -530,6 +673,7 @@
     renderPerf();
     renderRegime();
     renderNews();
+    renderBacktest();
     if (!state.selected) {
       var rows = st.watch || [];
       var xau = rows.filter(function (r) { return r.id === "XAUUSD"; })[0];
@@ -766,6 +910,13 @@
       if (!b) return;
       showChart(b.getAttribute("data-tv"));
     });
+    var rf = qs("#res-filter");
+    if (rf) {
+      rf.addEventListener("change", function () {
+        state.resFilter = rf.value || "";
+        renderPerf();
+      });
+    }
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) refresh();
     });

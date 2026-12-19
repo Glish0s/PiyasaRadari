@@ -1,11 +1,15 @@
 """Motor kendi kendini test eder (ağ olmadan, sentetik veriyle)."""
 import math
+import os
 import random
+import tempfile
 import time
 
 from indicators import ema, rsi, atr, adx, stoch, bollinger, macd
-from scoring import analyze, DEFAULT_WEIGHTS
+from scoring import analyze, DEFAULT_WEIGHTS, post_news_state
 from structure import swings, swing_bias, impulse_leg, fib_price, cluster_levels, nearest_levels
+import orderflow
+from snapshot import render_signal
 
 
 def synth(n=700, start=100.0, seed=7, trend=0.002):
@@ -129,6 +133,27 @@ def run():
             ev = simulate_signal(sig, bs, 106.5, now + 7200)
             chk("simulasyon TP3", sig["status"] == "TP3" and sig["r"] > 2.0,
                 f"{sig['status']} r={sig.get('r')} ev={ev}")
+            # --- order flow testleri ---
+            of = orderflow.build(bars)
+            chk("order flow paketi", of is not None and "cvd" in of and len(of["cvd"]) == len(of["bars"]))
+            if of:
+                vp = of.get("vp")
+                chk("hacim profili", vp is not None and vp["val"] <= vp["poc"] <= vp["vah"],
+                    f"{vp['val']:.2f}/{vp['poc']:.2f}/{vp['vah']:.2f}" if vp else None)
+                lo_all = min(b["l"] for b in bars)
+                hi_all = max(b["h"] for b in bars)
+                chk("vwap aralik", of.get("vwap") is not None and lo_all <= of["vwap"] <= hi_all)
+                chk("fvg/ob calisti", isinstance(of.get("fvg"), list) and isinstance(of.get("ob"), list))
+                chk("sweep calisti", isinstance(of.get("sweep"), dict) and "bull" in of["sweep"])
+            # --- haber sonrası teyit ---
+            stt, _ = post_news_state(
+                [{"t": now - 7200, "title": "test", "impact": "high", "country": "USD"}],
+                bs, now + 7200, 1)
+            chk("haber sonrasi teyit", stt in ("ok", "wait"), stt)
+            # --- görsel (PNG) üretimi ---
+            tmp = os.path.join(tempfile.gettempdir(), "radar_selftest.png")
+            okpng = render_signal(sig, bars[-120:], tmp)
+            chk("gorsel png", bool(okpng and os.path.getsize(tmp) > 300))
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])

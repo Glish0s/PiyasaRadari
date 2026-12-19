@@ -4,7 +4,7 @@ import json
 from util import post_json, http_post_text, fmt_num
 
 
-def ntfy_publish(cfg, title, message, priority=3, tags=None, click=None):
+def ntfy_publish(cfg, title, message, priority=3, tags=None, click=None, actions=None):
     server = (cfg.get("ntfy_server") or "https://ntfy.sh").rstrip("/")
     topic = cfg.get("ntfy_topic")
     if not topic:
@@ -13,6 +13,8 @@ def ntfy_publish(cfg, title, message, priority=3, tags=None, click=None):
                "priority": int(priority), "tags": tags or [], "markdown": False}
     if click:
         payload["click"] = click
+    if actions:
+        payload["actions"] = actions
     status, text = post_json(server + "/", payload, timeout=15)
     return {"ok": 200 <= status < 300, "status": status, "text": text[:200]}
 
@@ -51,6 +53,17 @@ def format_signal(sig):
     ]
     for a in (sig.get("advice") or [])[:2]:
         lines.append("Tavsiye: " + a)
+    fl = sig.get("flow") or {}
+    if fl.get("vol_ok") and (fl.get("vwap") is not None or fl.get("poc") is not None):
+        bits = []
+        if fl.get("vwap") is not None:
+            bits.append("VWAP " + fmt_num(fl["vwap"], dec))
+        if fl.get("poc") is not None:
+            bits.append("POC " + fmt_num(fl["poc"], dec))
+        if fl.get("rvol") is not None:
+            bits.append(f"RVOL {fl['rvol']:.1f}")
+        if bits:
+            lines.append("Order flow: " + " · ".join(bits))
     if sig.get("reasons"):
         lines.append("Gerekçe: " + "; ".join(sig["reasons"][:4]))
     return "\n".join(lines)
@@ -94,15 +107,42 @@ def notify_new(sig, cfg, diag):
     is_a_plus = sig.get("grade") == "A+"
     title = f"{sig['grade']} SİNYAL · {sig['name']} {side}"
     text = format_signal(sig)
+    acts = []
+    if sig.get("snap_url"):
+        acts.append({"action": "view", "label": "Grafiği gör", "url": sig["snap_url"]})
+        text += "\nGrafik: " + sig["snap_url"]
+    if cfg.get("dashboard_url"):
+        acts.append({"action": "view", "label": "Dashboard", "url": cfg["dashboard_url"]})
     res = ntfy_publish(cfg, title, text, priority=(5 if is_a_plus else 4),
                        tags=["rotating_light"] if is_a_plus else ["bell"],
-                       click=cfg.get("dashboard_url"))
+                       click=cfg.get("dashboard_url"), actions=acts or None)
     diag.setdefault("notifications", []).append(
-        {"kind": "new", "id": sig["id"], "ok": res.get("ok"), "status": res.get("status"),
+        {"kind": "new", "id": sig["id"], "grade": sig.get("grade"), "ok": res.get("ok"),
+         "status": res.get("status"),
          "err": res.get("error") or (res.get("text") if not res.get("ok") else None)})
     if cfg.get("telegram_bot_token") and cfg.get("telegram_chat_id"):
         tr = telegram_send(cfg, f"{title}\n\n{text}")
         diag["notifications"].append({"kind": "telegram", "id": sig["id"], "ok": tr.get("ok")})
+
+
+def notify_failure(cfg, diag):
+    """Motor hata verdiğinde kullanıcıya haber ver (sessiz kalmamak için)."""
+    errs = diag.get("errors") or []
+    st = diag.get("selftest") or {}
+    lines = []
+    if not st.get("ok"):
+        lines.append("Selftest: " + "; ".join(st.get("errors") or [])[:2])
+    for e in errs[:5]:
+        lines.append(str(e)[:180])
+    text = "\n".join(lines) or "Bilinmeyen hata"
+    res = ntfy_publish(cfg, "Piyasa Radarı: motor hatası", text, priority=4,
+                       tags=["warning"], click=cfg.get("dashboard_url"))
+    diag.setdefault("notifications", []).append(
+        {"kind": "failure", "ok": res.get("ok"), "status": res.get("status"),
+         "err": res.get("error") or (res.get("text") if not res.get("ok") else None)})
+    if cfg.get("telegram_bot_token") and cfg.get("telegram_chat_id"):
+        tr = telegram_send(cfg, "Piyasa Radarı: motor hatası\n\n" + text)
+        diag["notifications"].append({"kind": "telegram_failure", "ok": tr.get("ok")})
 
 
 def notify_event(sig, kind, cfg, diag):

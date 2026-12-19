@@ -27,7 +27,7 @@ def default_perf(cfg):
         "equity": [],
         "thresholds": {"global": int(cfg.get("min_score_a_plus", 85)), "per_instrument": {}},
         "weights": {k: 1.0 for k in DEFAULT_WEIGHTS},
-        "log": [], "counts": {"signals_total": 0, "closed": 0},
+        "log": [], "history": [], "counts": {"signals_total": 0, "closed": 0},
     }
 
 
@@ -118,6 +118,7 @@ def simulate_signal(sig, bars, price, now):
             sig["status"] = "SL"
             sig["closed_at"] = b["t"]
             sig["r"] = round(r, 3)
+            sig["exit"] = round(float(cur_sl), 6)
             events.append(("SL", b["t"]))
             return events
         broke = False
@@ -133,6 +134,7 @@ def simulate_signal(sig, bars, price, now):
                 sig["status"] = "TP3"
                 sig["closed_at"] = b["t"]
                 sig["r"] = round(r, 3)
+                sig["exit"] = round(float(tps[2]), 6)
                 return events
             sig["status"] = f"TP{stage}"
             broke = True
@@ -152,6 +154,7 @@ def simulate_signal(sig, bars, price, now):
             sig["status"] = "EXPIRED"
             sig["closed_at"] = now
             sig["r"] = round(r, 3)
+            sig["exit"] = round(float(price), 6)
             events.append(("EXPIRED", now))
     return events
 
@@ -232,6 +235,19 @@ def update_performance(perf, sig, cfg):
         elif wr > 0.62 and cur > 80:
             per[sig.get("instrument")] = cur - 1
             changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur - 1}")
+    # --- geçmiş kaydı (sonuç ekranı için) ---
+    hist = perf.setdefault("history", [])
+    hist.append({
+        "id": sig.get("id"), "instrument": sig.get("instrument"), "name": sig.get("name"),
+        "dir": int(sig.get("dir") or 1), "grade": sig.get("grade"), "setup": sig.get("setup"),
+        "entry": sig.get("entry"), "sl": sig.get("sl"), "exit": sig.get("exit"),
+        "status": sig.get("status"), "r": round(r, 3),
+        "mf_r": sig.get("mf_r"), "ma_r": sig.get("ma_r"),
+        "created_at": sig.get("created_at"), "closed_at": sig.get("closed_at") or int(time.time()),
+        "decimals": sig.get("decimals", 2), "risk_pct": sig.get("risk_pct"),
+    })
+    if len(hist) > 60:
+        del hist[:-60]
     # --- öğrenme günlüğü ---
     log = perf.setdefault("log", [])
     side = "LONG" if int(sig.get("dir", 1)) > 0 else "SHORT"
@@ -240,7 +256,8 @@ def update_performance(perf, sig, cfg):
         parts.append("güncelleme: " + ", ".join(changed[:4]))
     if sig.get("setup"):
         parts.append(f"kurgu: {sig.get('setup')}")
-    log.append({"t": int(time.time()), "r": round(r, 3), "text": " · ".join(parts)})
+    log.append({"t": int(time.time()), "r": round(r, 3), "id": sig.get("id"),
+                "instrument": sig.get("instrument"), "text": " · ".join(parts)})
     if len(log) > 60:
         del log[:-60]
     counts = perf.setdefault("counts", {})

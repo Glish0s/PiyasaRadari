@@ -1,6 +1,8 @@
-"""A+ sinyal motoru: çoklu zaman dilimi konfluens puanlaması, plan, senaryolar."""
+"""A+ / A sinyal motoru: çoklu zaman dilimi konfluens puanlaması, order flow,
+plan, senaryolar."""
 import time
 
+import orderflow
 from indicators import ema, rsi, macd, atr, adx, stoch, bollinger, percentile_rank
 from structure import (swings, swing_bias, cluster_levels, nearest_levels, impulse_leg,
                        fib_price, round_level, candle_patterns, rsi_divergence)
@@ -17,6 +19,8 @@ FACTOR_META = {
     "rr": ("Risk / ödül", 10),
     "regime": ("Kross-piyasa rejimi", 4),
     "div": ("RSI ayrışması", 5),
+    "flow": ("Order flow (hacim/CVD/VWAP)", 12),
+    "liquidity": ("Likidite & dengesizlik", 10),
 }
 
 DEFAULT_WEIGHTS = {k: 1.0 for k in FACTOR_META}
@@ -133,11 +137,18 @@ def session_info(now):
 
 
 def news_context(inst, ctx, now, cfg):
+    """(blackout, upcoming, post) döner.
+
+    blackout: yüksek etkili haber ±15 dk veya orta etkili haber ±5 dk penceresi.
+    upcoming: yaklaşan haberler (uyarı için).
+    post: son 60 dk içinde geçmiş yüksek etkili haberler (haber sonrası teyit için)."""
     curs = inst.get("news_ccy") or ["USD"]
     wind = int(cfg.get("news_blackout_minutes", 15)) * 60
+    mwind = int(cfg.get("news_medium_minutes", 5)) * 60
     warn = int(cfg.get("news_warn_hours", 3)) * 3600
     blackout = False
     upcoming = []
+    post = []
     for e in ctx.get("news") or []:
         c = e.get("country")
         if c != "All" and c not in curs:
@@ -145,11 +156,48 @@ def news_context(inst, ctx, now, cfg):
         if c == "All" and e.get("impact") != "high":
             continue
         dt = e["t"] - now
-        if e.get("impact") == "high" and -wind <= dt <= wind:
-            blackout = True
+        if e.get("impact") == "high":
+            if -wind <= dt <= wind:
+                blackout = True
+            if -3600 <= dt < 0:
+                post.append(e)
+        else:
+            if -mwind <= dt <= mwind:
+                blackout = True
         if -wind <= dt <= warn:
             upcoming.append(e)
-    return blackout, upcoming[:3]
+    post.sort(key=lambda x: -x["t"])
+    return blackout, upcoming[:3], post[:2]
+
+
+def post_news_state(post, h1_bars, now, d):
+    """Haber sonrası teyit: ('none' | 'ok' | 'wait', açıklama metni).
+
+    Yüksek etkili haberden sonra en az 5 dk beklenir; ardından haber anından sonra
+    açılmış ve tamamlanmış son H1 mumunun yönü işlem yönüyle aynı olana kadar
+    sinyal açılmaz ("haber sonrası teyit bekliyor")."""
+    if not post:
+        return "none", None
+    e = post[0]
+    et = int(e["t"])
+    if now < et + 300:
+        return "wait", f"Haber yeni: {e.get('title')} — 5 dk bekleme"
+    after = [b for b in h1_bars if b["t"] >= et and b["t"] + 3600 <= now]
+    if not after:
+        return "wait", "Haber sonrası ilk H1 mumu kapanmadı"
+    b = after[-1]
+    if (b["c"] - b["o"]) * d > 0:
+        return "ok", (f"Haber sonrası H1 mumu ({time.strftime('%H:%M', time.gmtime(b['t']))} UTC) "
+                      f"yönü teyit etti")
+    return "wait", "Haber sonrası H1 mumu yönü ters — teyit bekleniyor"
+
+
+def _zone_dist(z, price):
+    if z is None:
+        return None
+    if z["bottom"] <= price <= z["top"]:
+        return 0.0
+    return min(abs(price - z["bottom"]), abs(price - z["top"]))
 
 
 def _sgn(x):
@@ -399,6 +447,105 @@ def f_div(C, d):
     return 4, []
 
 
+def f_flow(C, d):
+    """Order flow: CVD eğimi/ayrışması, RVOL, absorpsiyon, VWAP kontrolü."""
+    pts = 0
+    det = []
+    of = C.get("of")
+    if not of:
+        return 2, ["Order flow verisi yok (yetersiz hacim serisi)"]
+    bars = of["bars"]
+    last = bars[-1]
+    atr_h1 = C["atr_h1"]
+    price = C["price"]
+    # 1) CVD eğimi — akış işlem yönünde mi (max 4)
+    sl = orderflow.cvd_slope_rel(bars, of["cvd"], 12, of["proxy"])
+    if sl * d >= 0.08:
+        pts += 4
+        det.append("CVD akışı işlem yönünde güçlü (alıcı/satıcı kontrolü)")
+    elif sl * d >= 0.02:
+        pts += 2
+        det.append("CVD akışı hafifçe işlem yönünde")
+    elif sl * d <= -0.08:
+        det.append("CVD akışı işlem yönünün tersinde (dikkat)")
+    # 2) CVD / fiyat ayrışması — birikim/dağıtım izi (max 3)
+    dv = orderflow.cvd_divergence(bars, of["cvd"], d)
+    if dv == "supporting":
+        pts += 3
+        det.append("CVD/fiyat ayrışması: birikim-dağıtım işlem yönünü destekliyor")
+    elif dv == "opposing":
+        det.append("CVD/fiyat ayrışması ters (dağıtım/birikim şüphesi)")
+    # 3) RVOL + yönlü kapanış (max 3)
+    rv = of.get("rvol")
+    if rv is not None and (last["c"] - last["o"]) * d > 0:
+        if rv >= 1.8:
+            pts += 3
+            det.append(f"RVOL {rv:.1f}: kurumsal hacim kapanışı yönü destekliyor")
+        elif rv >= 1.3:
+            pts += 1
+    # 4) absorpsiyon — yüksek hacim + dar gövde + fitil reddi (max 2)
+    ab = orderflow.absorption(bars, d) if of["vol_ok"] else None
+    if ab:
+        pts += 2
+        det.append(f"Absorpsiyon: RVOL {ab['rvol']:.1f} ile yönlü fitil reddi (büyük oyuncu emilimi)")
+    # 5) VWAP kontrolü (max 2) — absorpsiyon/akışla aynı anda sayılmaz
+    vw = of.get("vwap")
+    if vw is not None and not ab:
+        if (price - vw) * d > 0.15 * atr_h1:
+            pts += 2
+            det.append("Fiyat VWAP'ın kontrol tarafında")
+        elif abs(price - vw) <= 0.25 * atr_h1:
+            pts += 1
+    pts = min(pts, 12)
+    if not of["vol_ok"]:
+        pts = min(pts, 6)
+        det.append("Hacim verisi yok (FX): order flow aralık proxy'siyle hesaplandı")
+    return pts, det
+
+
+def f_liquidity(C, d):
+    """Likidite ve dengesizlik: stop avı (sweep), FVG, order block, prim/iskonto."""
+    pts = 0
+    det = []
+    of = C.get("of")
+    if not of:
+        return 2, ["Likidite verisi yok"]
+    atr_h1 = C["atr_h1"]
+    price = C["price"]
+    now = C["now"]
+    # 1) likidite süpürmesi (stop avı) — son 24 saat (max 4)
+    sw = of["sweep"].get("bull" if d > 0 else "bear")
+    if sw and (now - int(sw["t"])) <= 24 * 3600:
+        pts += 4
+        det.append("Likidite süpürmesi (stop avı) " + ("dip tarafında" if d > 0 else "zirve tarafında")
+                   + " — geri dönüş başladı")
+    # 2) FVG (dengesizlik) bölgesi (max 3)
+    fv = orderflow.nearest_fvg(of.get("fvg") or [], d, price)
+    dz = _zone_dist(fv, price)
+    if fv is not None and dz is not None:
+        if dz <= 1.0 * atr_h1:
+            pts += 3
+            det.append("FVG dengesizlik bölgesi fiyatın yanında" + (" (taze)" if fv.get("fresh") else ""))
+        elif dz <= 2.0 * atr_h1:
+            pts += 1
+    # 3) Order block bölgesi (max 2)
+    ob = orderflow.nearest_ob(of.get("ob") or [], d, price)
+    dzo = _zone_dist(ob, price)
+    if ob is not None and dzo is not None and dzo <= 0.8 * atr_h1:
+        pts += 2
+        det.append("Order block bölgesi fiyatın yanında")
+    # 4) prim / iskonto (max 1)
+    rg = of.get("range")
+    if rg:
+        if d > 0 and rg["pos"] <= 0.5:
+            pts += 1
+            det.append("Fiyat işlem aralığının iskonto yarısında (alım için uygun)")
+        if d < 0 and rg["pos"] >= 0.5:
+            pts += 1
+            det.append("Fiyat işlem aralığının prim yarısında (satım için uygun)")
+    return min(pts, 10), det
+
+
 def plan_for(C, d):
     inst = C["inst"]
     cfg = C["cfg"]
@@ -421,6 +568,21 @@ def plan_for(C, d):
     lvl = C["sup"] if s > 0 else C["res"]
     if lvl:
         cands.append(lvl["price"])
+    # order flow seviyeleri (VWAP, POC, değer alanı, FVG, order block) giriş bölgesine katılır
+    of = C.get("of")
+    if of:
+        if of.get("vwap") is not None:
+            cands.append(of["vwap"])
+        vp = of.get("vp")
+        if vp:
+            cands.append(vp["poc"])
+            cands.append(vp["val"] if s > 0 else vp["vah"])
+        fv = orderflow.nearest_fvg(of.get("fvg") or [], s, price)
+        if fv is not None:
+            cands.append(fv["top"] if s > 0 else fv["bottom"])
+        ob = orderflow.nearest_ob(of.get("ob") or [], s, price)
+        if ob is not None:
+            cands.append(ob["top"] if s > 0 else ob["bottom"])
     cands = [c for c in cands if (price - c) * s > 0.05 * atr_h1 and abs(price - c) <= 1.6 * atr_h1]
     if cands:
         trigger = min(cands, key=lambda c: abs(price - c))
@@ -477,7 +639,18 @@ def plan_for(C, d):
         if s < 0 and len(lows) >= 2 and h4["close"] < min(lows[:-1]):
             bos = True
     d1 = C["d1"]
-    if bos and entry_type == "market":
+    sw = None
+    near_ob = False
+    if of:
+        sw = of["sweep"].get("bull" if s > 0 else "bear")
+        ob = orderflow.nearest_ob(of.get("ob") or [], s, price)
+        dzo = _zone_dist(ob, price)
+        near_ob = dzo is not None and dzo <= 1.2 * atr_h1
+    if sw and (C["now"] - int(sw["t"])) <= 24 * 3600 and entry_type == "limit":
+        setup, setup_label = "SWEEP", "Likidite süpürmesi (stop avı) sonrası geri dönüş"
+    elif near_ob and entry_type == "limit":
+        setup, setup_label = "OB", "Order block geri testi"
+    elif bos and entry_type == "market":
         setup, setup_label = "BREAKOUT", "Yapı kırılımı (BOS) devamı"
     elif entry_type == "limit":
         setup, setup_label = "PULLBACK", "Trend geri çekilmesi (değer bölgesi)"
@@ -523,7 +696,8 @@ def _evaluate(C, d):
     det = {}
     for key, fn in (("trend", f_trend), ("structure", f_structure), ("momentum", f_momentum),
                     ("volatility", f_volatility), ("level", f_level), ("candle", f_candle),
-                    ("session", f_session), ("regime", f_regime), ("div", f_div)):
+                    ("session", f_session), ("regime", f_regime), ("div", f_div),
+                    ("flow", f_flow), ("liquidity", f_liquidity)):
         p, ds = fn(C, d)
         f[key] = p
         det[key] = ds
@@ -557,12 +731,16 @@ def _evaluate(C, d):
     vol_ok = C["atr_pct"] is None or C["atr_pct"] < 0.97
     data_ok = C["full_data"]
     live_ok = not C["stale"]
+    conf_state, conf_txt = post_news_state(C.get("post") or [], C["h1"]["bars"], C["now"], d)
+    confirm_ok = conf_state != "wait"
     gates = [
         {"ok": d1_ok, "text": "D1 trendi işlem yönüyle uyumlu"},
         {"ok": h4_ok, "text": "H4 trendi işlem yönüyle uyumlu"},
         {"ok": rr_ok, "text": "R:R (TP2) ≥ 1:1.8"},
         {"ok": div_ok, "text": "H4'te ters RSI ayrışması yok"},
-        {"ok": news_ok, "text": "Yüksek etkili haber penceresinde değil"},
+        {"ok": news_ok, "text": "Haber penceresinde değil"},
+        {"ok": confirm_ok, "text": "Haber sonrası H1 teyidi"
+         + (f" — {conf_txt}" if (not confirm_ok and conf_txt) else "")},
         {"ok": sess_ok, "text": "Rollover penceresinde değil"},
         {"ok": vol_ok, "text": "Oynaklık aşırı zirvede değil"},
         {"ok": data_ok, "text": "Veri kalitesi tam (D1+H4+H1)"},
@@ -572,7 +750,7 @@ def _evaluate(C, d):
     all_ok = all(g["ok"] for g in gates)
     if all_ok:
         grade = "A+"
-    elif score >= 75 and d1_ok and rr_ok and news_ok:
+    elif score >= 75 and d1_ok and rr_ok and news_ok and confirm_ok:
         grade = "A"
     elif score >= 65:
         grade = "B"
@@ -605,7 +783,14 @@ def _evaluate(C, d):
     reasons.append(f"R:R 1:{rr:.2f} (TP2) → TP3 1:{plan['rr3']:.2f}")
     if plan["entry_type"] == "limit":
         reasons.append("Giriş limit: değer bölgesine geri çekilme bekleniyor")
-    reasons = reasons[:8]
+    of = C.get("of")
+    if of:
+        vp = of.get("vp")
+        if vp:
+            reasons.append(f"Değer bölgesi: POC {fmt_num(vp['poc'], C['dec'])} · VAH {fmt_num(vp['vah'], C['dec'])} · VAL {fmt_num(vp['val'], C['dec'])}")
+        if of.get("vwap") is not None:
+            reasons.append(f"VWAP {fmt_num(of['vwap'], C['dec'])} (oturum ortalaması)")
+    reasons = reasons[:9]
     # senaryolar (olası ters tepme)
     dec = C["dec"]
     inv_txt = ("altında" if d > 0 else "üzerinde")
@@ -624,6 +809,8 @@ def _evaluate(C, d):
             f"{C['inst'].get('name_tr')} üzerinde baskı; sinyalden vazgeçin.")
     if C["inst"].get("group") == "index" and ctx.get("vix") is not None:
         scenarios.append(f"Risk iştahı bozulursa (VIX > {max(22.0, ctx['vix'] * 1.3):.0f} veya günlük +%5) → endeks long'larını kapatın.")
+    if of and of.get("vol_ok"):
+        scenarios.append("Hacim/CVD tersine dönerse (fiyat yükselirken CVD düşerse = dağıtım) → TP1'de kısmi kâr alın, kalanı başabaşa çekin.")
     # tavsiyeler
     adv = []
     name = C["inst"].get("name_tr") or C["inst"].get("id")
@@ -640,13 +827,36 @@ def _evaluate(C, d):
         adv.append(f"Yaklaşan haber: {ev['title']} ({ev['country']}, {ev['impact']}) {mins} dk sonra — "
                    f"haber öncesi pozisyonu yarıya indirin veya girişi haber sonrasına bırakın.")
     if C["blackout"]:
-        adv.append("Şu an yüksek etkili haber penceresindesiniz; bu sinyal ancak haber sonrası teyitle alınmalı.")
+        adv.append("Şu an haber penceresindesiniz (yüksek etkili ±15 dk / orta etkili ±5 dk); sinyal haber sonrası teyitle alınmalı.")
+    if conf_state == "wait":
+        adv.append("Haber sonrası teyit bekleniyor: " + str(conf_txt or "H1 mumu yönü teyidi yok")
+                   + " — H1 mumu yönü teyit edene kadar işlem açmayın.")
     adv.append("Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin.")
-    if grade != "A+":
-        adv.append(f"A+ değil ({grade}): skor {score:.0f}/{thr}. Bildirim gönderilmedi, izleme listesinde.")
+    if grade not in ("A+", "A"):
+        adv.append(f"Bildirim eşiği ({C.get('min_grade', 'A')}) altında: {grade} · skor {score:.0f}/{thr}. İzleme listesinde.")
+    flow_out = None
+    if of:
+        vp2 = of.get("vp")
+        swp = of.get("sweep") or {}
+
+        def _fresh(x):
+            return bool(x and (C["now"] - int(x["t"])) <= 24 * 3600)
+
+        flow_out = {
+            "vol_ok": bool(of.get("vol_ok")),
+            "vwap": round(of["vwap"], C["dec"]) if of.get("vwap") is not None else None,
+            "poc": round(vp2["poc"], C["dec"]) if vp2 else None,
+            "vah": round(vp2["vah"], C["dec"]) if vp2 else None,
+            "val": round(vp2["val"], C["dec"]) if vp2 else None,
+            "rvol": of.get("rvol"),
+            "sweep_bull": _fresh(swp.get("bull")),
+            "sweep_bear": _fresh(swp.get("bear")),
+        }
     return {"dir": d, "score": round(score, 1), "grade": grade, "gates": gates,
             "needs": needs[:5], "factors": factor_list, "factor_shares": shares,
             "plan": plan, "reasons": reasons, "advice": adv, "scenarios": scenarios,
+            "confirm": conf_state, "news_wait": (conf_txt if conf_state == "wait" else None),
+            "flow": flow_out,
             "invalidate_text": f"H1 kapanış {fmt_num(plan['invalid'], dec)} {inv_txt} olursa kurgu iptal"}
 
 
@@ -675,11 +885,29 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
             pts.append((x["p"], wgt))
     levels = cluster_levels(pts, tol)
     levels = [l for l in levels if l["touches"] >= 2 or l["strength"] >= 1.5]
+    # order flow seviyeleri (VWAP, POC/VAH/VAL, FVG ve order block orta çizgileri) seviye listesine katılır
+    of = orderflow.build(h1["bars"])
+    if of:
+        flow_lv = []
+        if of.get("vwap") is not None:
+            flow_lv.append((of["vwap"], 1.6))
+        vp0 = of.get("vp")
+        if vp0:
+            flow_lv.append((vp0["poc"], 2.0))
+            flow_lv.append((vp0["vah"], 1.5))
+            flow_lv.append((vp0["val"], 1.5))
+        for z in (of.get("fvg") or [])[-6:]:
+            flow_lv.append(((z["bottom"] + z["top"]) / 2.0, 1.2))
+        for z in (of.get("ob") or [])[-4:]:
+            flow_lv.append(((z["bottom"] + z["top"]) / 2.0, 1.4))
+        for p_, w_ in flow_lv:
+            if p_ and abs(p_ - price) <= 10.0 * atr_h4:
+                levels.append({"price": round(float(p_), 6), "strength": w_, "touches": 2})
     sup, res = nearest_levels(levels, price)
     fib_src = (h4 or h1)["bars"]
     legs = {1: impulse_leg(fib_src, 1), -1: impulse_leg(fib_src, -1)}
     pdh, pdl, wopen = day_levels(h1["bars"])
-    blackout, upcoming = news_context(inst, ctx, now, cfg)
+    blackout, upcoming, post = news_context(inst, ctx, now, cfg)
     sess_pts, sess_label, rollover = session_info(now)
     full = bool(d1 and h4 and h1["n"] >= 100 and h4["n"] >= 50 and d1["n"] >= 180)
     if not full:
@@ -711,6 +939,7 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
         "stale": stale, "blackout": blackout, "upcoming": upcoming, "rollover": rollover,
         "session_pts": sess_pts, "session_label": sess_label,
         "ctx": ctx, "thr": thr, "div_h4": div_h4, "div_h1": div_h1,
+        "of": of, "post": post, "min_grade": cfg.get("notify_min_grade", "A"),
     }
     r_long = _evaluate(C, 1)
     r_short = _evaluate(C, -1)
@@ -732,6 +961,7 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
         },
         "stale": stale, "blackout": blackout,
         "news_soon": [{"t": e["t"], "title": e["title"], "country": e["country"], "impact": e["impact"]} for e in upcoming],
+        "news_wait": best.get("news_wait"), "confirm": best.get("confirm"), "flow": best.get("flow"),
         "warnings": warnings,
         "data_depth": {"H1": h1["n"], "H4": h4["n"] if h4 else 0, "D1": d1["n"] if d1 else 0},
         "generated": now, "threshold": thr,

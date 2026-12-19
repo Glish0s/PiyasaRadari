@@ -1,0 +1,71 @@
+name: Piyasa Radari Backtest
+# Geçmiş test (walk-forward): son ~2 yılın gerçek verisiyle A/A+ kurallarını dener.
+# Elle: Actions → Piyasa Radari Backtest → Run workflow. Haftada bir Pazar 05:20 UTC.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "engine/backtest.py"
+      - "engine/orderflow.py"
+      - "engine/scoring.py"
+      - "engine/structure.py"
+      - "engine/indicators.py"
+      - "engine/sources.py"
+      - "engine/util.py"
+      - "engine/main.py"
+      - "watchlist.json"
+      - "config.json"
+      - ".github/workflows/backtest.yml"
+  schedule:
+    - cron: "20 5 * * 0"
+permissions:
+  contents: write
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: "Bagimlilik (istege bagli, curl_cffi)"
+        run: python3 -m pip install --quiet --disable-pip-version-check curl_cffi || true
+      - name: "Gecmis test"
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python3 engine/backtest.py
+      - name: "Durumu kaydet"
+        if: always()
+        run: |
+          git config user.name "piyasa-radari-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/backtest.json || true
+          if git diff --cached --quiet; then
+            echo "backtest sonucu degismedi"
+          else
+            git commit -m "state: backtest $(date -u +%FT%TZ)"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git push || (sleep 5; git pull --rebase --autostash || true; git push)
+          fi
+      - name: "Tani"
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          try:
+              d = json.load(open("state/backtest.json"))
+          except Exception as e:
+              print("backtest.json okunamadi:", e)
+              sys.exit(1)
+          print("backtest ok:", d.get("ok"), "| sinyal:", d.get("signals_total"),
+                "| hata:", len(d.get("errors") or []))
+          for e in (d.get("errors") or [])[:8]:
+              print(" HATA:", e)
+          sys.exit(0 if d.get("ok") else 1)
+          PY

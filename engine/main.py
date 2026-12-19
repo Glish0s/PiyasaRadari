@@ -12,7 +12,8 @@ from sources import load_market, load_context
 from scoring import analyze, GRADE_ORDER
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
                     default_perf, counted_signal)
-from notify import notify_new, notify_event
+from notify import notify_new, notify_event, notify_failure
+import snapshot
 import selftest
 
 VERSION = "1.0.0"
@@ -39,12 +40,15 @@ def build_signal(res, cfg, now):
         "decimals": dec,
         "invalidate_text": res["invalidate_text"],
         "scenarios": res["scenarios"], "advice": res["advice"], "reasons": res["reasons"],
-        "factors": res["factors"], "factor_shares": res["factor_shares"],
+        "factors": res["factors"], "factor_shares": res.get("factor_shares") or {},
         "status": "ACTIVE", "stage": 0,
         "filled": p["entry_type"] == "market",
         "filled_at": now if p["entry_type"] == "market" else None,
         "last_bar_t": now, "source": res.get("source"),
         "ma_r": 0.0, "mf_r": 0.0,
+        "risk_pct": round(float(cfg.get("risk_percent") or 1.0), 3),
+        "flow": res.get("flow"), "news_wait": res.get("news_wait"),
+        "snap": None, "snap_url": None,
     }
 
 
@@ -58,6 +62,7 @@ def watch_row(r):
         "needs": r["needs"][:3], "stale": r["stale"], "blackout": r["blackout"],
         "source": r.get("source"), "news_soon": r["news_soon"],
         "warnings": r["warnings"][:3], "threshold": r["threshold"],
+        "news_wait": r.get("news_wait"), "flow": r.get("flow"),
         "plan_brief": {
             "entry": r["plan"]["entry"], "entry_type": r["plan"]["entry_type"],
             "sl": r["plan"]["sl"], "tp2": r["plan"]["tps"][1]["price"],
@@ -150,16 +155,23 @@ def main():
             active.append(sig)
 
     # --- 2) yeni sinyaller ---
-    min_grade = cfg.get("notify_min_grade", "A+")
-    min_ord = GRADE_ORDER.get(min_grade, 4)
+    min_grade = cfg.get("notify_min_grade", "A")
+    min_ord = GRADE_ORDER.get(min_grade, 3)
     active_keys = {(s.get("instrument"), s.get("dir")) for s in active}
     active_groups = {(s.get("group"), s.get("dir")) for s in active if s.get("group")}
     created = []
     max_active = int(cfg.get("max_active_signals", 6) or 6)
+    max_pr = float(cfg.get("max_portfolio_risk", 3.0) or 3.0)
+    base_rp = float(cfg.get("risk_percent", 1.0) or 1.0)
+    snap_base = (cfg.get("snap_base")
+                 or "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/")
+    if not snap_base.endswith("/"):
+        snap_base += "/"
+    snap_on = bool(cfg.get("snapshots", True))
     for res in sorted(results, key=lambda x: -x["score"]):
         if GRADE_ORDER.get(res["grade"], 0) < min_ord:
             continue
-        if res.get("stale") or res.get("blackout"):
+        if res.get("stale") or res.get("blackout") or res.get("confirm") == "wait":
             continue
         key = (res["id"], res["dir"])
         if key in active_keys:
@@ -171,7 +183,32 @@ def main():
         if len(active) + len(created) >= max_active:
             diag.setdefault("skipped", []).append(f"{res['id']}: maksimum aktif sinyal ({max_active})")
             continue
+        # portföy risk kalkanı: toplam açık risk sınırı aşılmasın, lot gerekirse küçültülsün
+        total_risk = sum(float(s.get("risk_pct") or base_rp) for s in active)
+        remaining = max(0.0, max_pr - total_risk)
+        if remaining < 0.25 * base_rp:
+            diag.setdefault("skipped", []).append(
+                f"{res['id']}: portföy risk limiti dolu (%{total_risk:.1f}/%{max_pr:.1f}) — izleme")
+            continue
         sig = build_signal(res, cfg, now)
+        if remaining < base_rp:
+            scale = remaining / base_rp
+            sig["lots"] = max(0.01, int(float(sig["lots"]) * scale * 100) / 100.0)
+            sig["risk_usd"] = round(float(sig["risk_usd"]) * scale, 2)
+            sig["risk_pct"] = round(remaining, 3)
+            sig["advice"].insert(0, f"Portföy risk kalkanı: kalan risk %{remaining:.1f} olduğu için lot %{scale * 100:.0f} küçültüldü")
+        else:
+            sig["risk_pct"] = round(base_rp, 3)
+        # sinyal anı grafiği (snapshot) — son 120 H1 mumu, giriş/SL/TP işaretli
+        if snap_on and res["grade"] in ("A+", "A"):
+            try:
+                mk_i = markets.get(res["id"]) or {}
+                rel = f"state/snaps/{sig['id']}.png"
+                if mk_i.get("h1") and snapshot.render_signal(sig, mk_i["h1"], os.path.join(root, rel)):
+                    sig["snap"] = rel
+                    sig["snap_url"] = snap_base + rel
+            except Exception as e:  # noqa: BLE001
+                diag["errors"].append(f"{sig['id']} gorsel: {repr(e)[:120]}")
         created.append(sig)
         active.append(sig)
         active_keys.add(key)
@@ -196,6 +233,7 @@ def main():
     watch_rows = [watch_row(r) for r in results]
     watch_rows.sort(key=lambda x: -x["score"])
     news_out = [e for e in ctx.get("news") or [] if e["impact"] == "high" and e["t"] <= now + 86400][:12]
+    open_risk = round(sum(float(s.get("risk_pct") or base_rp) for s in active), 2)
     signals_out = {
         "updated": now, "version": VERSION,
         "engine": "ok" if not diag["errors"] else "degraded",
@@ -205,6 +243,7 @@ def main():
         "news": news_out,
         "sources": ctx.get("sources_out"),
         "account": cfg.get("account_size"), "risk_percent": cfg.get("risk_percent"),
+        "portfolio": {"open_risk": open_risk, "limit": max_pr, "risk_percent": base_rp},
         "ntfy": {"server": cfg.get("ntfy_server"), "topic": cfg.get("ntfy_topic")},
         "config": {"max_active_signals": max_active, "notify_min_grade": min_grade,
                    "signal_valid_hours": cfg.get("signal_valid_hours", 12)},
@@ -220,11 +259,16 @@ def main():
     ok_selftest = bool(diag["selftest"].get("ok"))
     ok_data = len(results) >= max(1, int(len(watchlist) * 0.6))
     diag["ok"] = ok_selftest and ok_data
+    if not diag["ok"] or len(diag["errors"]) >= 3:
+        try:
+            notify_failure(cfg, diag)
+        except Exception as e:  # noqa: BLE001
+            diag["errors"].append("hata bildirimi: " + repr(e)[:120])
     write_json(diag_path, diag)
 
     print(f"== Piyasa Radari {VERSION} ==")
     print(f"taranan {len(results)}/{len(watchlist)} | aktif {len(active)} | yeni {len(created)} | "
-          f"olay {len(events_all)} | sure {diag['duration']}s")
+          f"olay {len(events_all)} | portfoy risk %{open_risk}/{max_pr} | sure {diag['duration']}s")
     for r in results:
         side = "AL" if r["dir"] > 0 else "SAT"
         print(f"{r['id']:<7} {r['grade']:<2} skor {r['score']:>5.1f} {side:<3} {r['plan']['setup']:<9} "

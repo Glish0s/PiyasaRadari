@@ -106,6 +106,8 @@ Her faktör kendi ağırlığıyla katkı verir; ağırlıklar öğrenmeyle gün
 | Risk/ödül | 10 | TP2'ye R:R ≥ 2.5 → 10; ≥ 2.0 → 8; ≥ 1.6 → 5; ≥ 1.3 → 2 |
 | Kross-piyasa rejimi | 4 | DXY ters korelasyonu (altın, gümüş, FX, kripto, petrol), DXY trendi, endekslerde VIX rejimi, haber penceresi |
 | RSI ayrışması | 5 | H4/H1 ters ayrışma → ceza; destekleyen ayrışma → tam puan |
+| Order flow (hacim/CVD/VWAP) | 12 | CVD eğimi (alıcı/satıcı kontrolü), CVD/fiyat ayrışması (birikim–dağıtım), RVOL + yönlü kapanış, absorpsiyon (yüksek hacim + dar gövde + fitil reddi), VWAP kontrolü. FX'te hacim olmadığından aralık proxy'si kullanılır (faktör en fazla 6/12) |
+| Likidite & dengesizlik | 10 | Likidite süpürmesi (stop avı) son 24 saat, FVG (dengesizlik) bölgesi, order block (kurumsal emir bloğu) bölgesi, işlem aralığında prim/iskonto |
 
 **Not:** R:R faktörü, işlem planı (giriş/SL/TP) hesaplandıktan sonra puanlanır; plan hesaplayıcı SL'den
 daha yakın bir direnç varsa TP2'yi gerçek dirence taşır ve R:R buna göre hesaplanır.
@@ -116,22 +118,25 @@ daha yakın bir direnç varsa TP2'yi gerçek dirence taşır ve R:R buna göre h
 2. H4 trendi işlem yönüyle uyumlu
 3. R:R (TP2) ≥ 1:1.8
 4. H4'te ters RSI ayrışması yok
-5. Yüksek etkili haber penceresinde değil (±15 dk)
-6. Rollover penceresinde değil (21:00–01:00 UTC)
-7. ATR yüzdelik rejimi aşırı zirvede değil (< %97)
-8. Veri kalitesi tam: D1 ≥ 180, H4 ≥ 50, H1 ≥ 100 bar
-9. Piyasa açık / veri taze (H1 son mum 3 saatten eski değil; kripto hariç)
-10. Puan eşiği aşıldı (varsayılan 85/100; öğrenmeyle 80–92 arasında uyarlanır)
+5. Haber penceresinde değil (yüksek etkili ±15 dk, orta etkili ±5 dk)
+6. **Haber sonrası H1 teyidi**: yüksek etkili haberden sonra en az 5 dk geçmiş ve haberden sonra
+   kapanan son H1 mumu işlem yönünde olmalı (değilse "haber sonrası teyit bekliyor")
+7. Rollover penceresinde değil (21:00–01:00 UTC)
+8. ATR yüzdelik rejimi aşırı zirvede değil (< %97)
+9. Veri kalitesi tam: D1 ≥ 180, H4 ≥ 50, H1 ≥ 100 bar
+10. Piyasa açık / veri taze (H1 son mum 3 saatten eski değil; kripto hariç)
+11. Puan eşiği aşıldı (varsayılan 85/100; öğrenmeyle 80–92 arasında uyarlanır)
 
 ### Notlar
 
-- **A+**: puan ≥ eşik **ve** 10 kapının tamamı
-- **A**: puan ≥ 75 ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok
+- **A+**: puan ≥ eşik **ve** yukarıdaki kapıların tamamı
+- **A**: puan ≥ 75 ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok + haber sonrası teyit tamam
 - **B**: puan ≥ 65
 - **C**: diğer (dashboard'da "NÖTR" gösterilir)
 
-**Bildirim** yalnızca **A+** sinyalde gider (config `notify_min_grade`). A sinyaller izleme
-listesinde görünür; A+ olması için eksikler ("Eksikler" / `needs`) tarayıcıda yazar.
+**Bildirim** hem **A+** hem **A** sinyalde gider (config `notify_min_grade`: `"A"`). A+ bildirimi
+acil (yüksek öncelik), A bildirimi normal önceliklidir; B/C yalnızca izleme listesindedir. A+ veya A
+olması için eksikler ("Eksikler" / `needs`) tarayıcıda yazar.
 
 ---
 
@@ -140,11 +145,14 @@ listesinde görünür; A+ olması için eksikler ("Eksikler" / `needs`) tarayıc
 Her sinyal için motor şunları üretir:
 
 - **Giriş**: piyasa (mevcut fiyat) veya **limit** (değer bölgesi: H4 EMA20 / fib 0.382–0.618 /
-  destek-direnç yakını). Limit girişte bölge `entry_zone` olarak verilir; fiyat bölgeden uzaksa
-  "kovalama" tavsiyesi düşülür.
+  destek-direnç yakını / **VWAP, POC, değer alanı kenarı, FVG, order block**). Limit girişte bölge
+  `entry_zone` olarak verilir; fiyat bölgeden uzaksa "kovalama" tavsiyesi düşülür.
+- **Kurgu tipi**: BREAKOUT (H4 BOS), PULLBACK (değer bölgesi), MOMENTUM, REVERSAL,
+  **SWEEP** (likidite süpürmesi / stop avı sonrası geri dönüş), **OB** (order block geri testi).
 - **SL**: son swing dip/zirve ± 0.35 ATR (en az 0.9 ATR, en fazla 2.6 ATR H1).
 - **TP1/TP2/TP3**: 1R / 2R (veya gerçek direnç 1.6–2.9R arasındaysa orası) / 3.2R (veya 4.2R'ye
-  kadar bir sonraki direnç). Sıralama zorlanır (TP1 < TP2 < TP3).
+  kadar bir sonraki direnç). Order flow seviyeleri (POC/VAH/VAL, FVG/OB orta çizgileri) de direnç
+  adayıdır. Sıralama zorlanır (TP1 < TP2 < TP3).
 - **İptal koşulu**: `invalidate_text` — "H1 kapanış [invalid] altında/üzerinde olursa kurgu iptal".
   Iptal seviyesi son swing ± 0.10 ATR'dır; SL'den önce gelir (SL %0.35 ATR, iptal %0.10 ATR).
 - **Pozisyon**: `risk% × hesap / (risk × point_value)` lot (2 ondalık, min 0.01). Kartta hesap/risk
@@ -167,14 +175,21 @@ Her sinyal için motor şunları üretir:
 `web/index.html` — telefon için tasarlanmış koyu temalı terminal:
 
 - **Aktif sinyaller**: skor halkası, yön/not, R-merdiveni (SL → Giriş → TP1/TP2/TP3 görsel
-  yol haritası), giriş/SL/TP/R:R/lot/risk kartları, **iptal koşulu**, **tavsiyeler**,
-  **olası ters tepme senaryoları**, gerekçe çipleri, geçerlilik geri sayımı.
-- **Tarayıcı**: 13 enstrümanın fiyat, skor, yön, D1/H4/H1 trend okları, RSI, ADX, kurgu tipi.
-  Satıra dokun → grafik o enstrümana geçer.
+  yol haritası), giriş/SL/TP/R:R/lot/risk kartları, **sinyal anı grafiği** (son 120 H1 mumu,
+  ▲ giriş · ✕ SL · ● TP1/2/3), **order flow** kutusu (VWAP/POC/VAH/VAL/RVOL/süpürme), **iptal
+  koşulu**, **tavsiyeler**, **olası ters tepme senaryoları**, gerekçe çipleri, toplam açık risk /
+  limit satırı, geçerlilik geri sayımı. A+ kartı altın, A kartı yeşil çerçeveli.
+- **Tarayıcı**: 13 enstrümanın fiyat, skor, yön, D1/H4/H1 trend okları, RSI, ADX, kurgu tipi;
+  "kapalı", "haber", "teyit bekliyor" rozetleri. Satıra dokun → grafik o enstrümana geçer.
 - **Grafik**: TradingView'ın resmî widget'ı (gerçek veri), TR arayüz, saatlik mum, EMA + RSI.
 - **Performans**: kazanma oranı, ortalama R, kâr faktörü, R eğrisi (canvas), enstrümana/kurguya
-  göre tablo, motor ağırlıkları, öğrenme günlüğü.
-- **Haberler & Rejim**: DXY / VIX / ABD 10Y / risk rejimi ve 24 saatteki yüksek etkili haberler.
+  göre tablo, **Sonuçlar** (kapanan her sinyal: yön, giriş → çıkış, durum, R, MFE/MAE, süre;
+  enstrüman filtresi seçilince R eğrisi ve öğrenme günlüğü de filtrelenir), motor ağırlıkları,
+  öğrenme günlüğü.
+- **Geçmiş Test**: walk-forward backtest sonucu — eğitim (ilk %70) ve test (son %30) kartları,
+  enstrümana göre R tablosu ve notlar (bkz. §12).
+- **Haberler & Rejim**: DXY / VIX / ABD 10Y / risk rejimi, **sonraki haber sayacı** ve 24 saatteki
+  yüksek etkili haberler.
 - **Ayarlar**: hesap büyüklüğü ve risk % (cihazda saklanır, lot hesabı anında değişir),
   bildirim testi, ntfy konusuna abone linki.
 - **Bildirim**: zil düğmesi tarayıcı bildirim izni ister; ntfy konusu SSE ile dinlenir, yeni
@@ -288,13 +303,17 @@ Her satır bir enstrümandır:
 |---|---|---|
 | `account_size` | 10000 | Varsayılan hesap ($) — lot hesabı |
 | `risk_percent` | 1.0 | İşlem başı risk (%) |
-| `notify_min_grade` | "A+" | Bildirim için en düşük not ("A+" önerilir) |
+| `notify_min_grade` | "A" | Bildirim için en düşük not — **"A" = hem A+ hem A bildirilir** ("A+" yaparsan yalnızca A+) |
 | `max_active_signals` | 6 | Aynı anda en fazla aktif sinyal |
+| `max_portfolio_risk` | 3.0 | Açık sinyallerin toplam risk üst sınırı (%) — kalkan lotu buna göre küçültür |
 | `signal_valid_hours` | 12 | Sinyal geçerlilik süresi (saat) |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
+| `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
 | `news_warn_hours` | 3 | "Yaklaşan haber" uyarısı (saat) |
 | `learning_rate` | 0.06 | Ağırlık öğrenme hızı |
 | `min_score_a_plus` | 85 | A+ puan eşiği başlangıcı |
+| `snapshots` | true | Sinyal anı grafiğini (PNG) üret (`state/snaps/`) |
+| `snap_base` | raw.githubusercontent... | Görsel/bağlantı tabanı (repo adın değişirse güncelle) |
 | `ntfy_topic` | `piyasa-radari-...` | Push konusu (ntfy uygulamasında buna abone ol) |
 | `twelvedata_key` | boş | Opsiyonel **ücretsiz** Twelve Data anahtarı (Yahoo 429 yediğinde gerçek H1 yedeği) |
 | `telegram_bot_token` / `telegram_chat_id` | boş | Opsiyonel Telegram |
@@ -337,30 +356,122 @@ engine/
   util.py                    HTTP/JSON, kapanmış mum, sayı biçimi
   indicators.py              EMA, RSI, ATR, ADX, MACD, Stochastic, Bollinger, yüzdelik
   structure.py               swing'ler, BOS, S/R kümeleri, fibonacci, mum formasyonları, ayrışma
+  orderflow.py               CVD, VWAP, hacim profili (POC/VAH/VAL), RVOL, absorpsiyon,
+                             likidite süpürmesi, FVG, order block, prim/iskonto
+  snapshot.py                sinyal anı grafiği (PNG, sıfır bağımlılık)
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi
-  scoring.py                 faktörler, A+ kapıları, plan, iptal, ters tepme, tavsiye
-  state.py                   sinyal simülasyonu, performans, ağırlık/eşik öğrenimi
-  notify.py                  ntfy + Telegram, sinyal/olay raporu (Türkçe)
-  main.py                    orkestrasyon (tek tarama)
+  scoring.py                 faktörler (flow + liquidity dahil), A+/A kapıları, plan, iptal,
+                             ters tepme, haber sonrası teyit, tavsiye
+  state.py                   sinyal simülasyonu, performans, sonuç geçmişi, ağırlık/eşik öğrenimi
+  notify.py                  ntfy (eylem düğmeleri) + Telegram, sinyal/olay/hata raporu (Türkçe)
+  main.py                    orkestrasyon (tek tarama) + portföy risk kalkanı + görsel + hata bildirimi
+  backtest.py                walk-forward geçmiş test (son ~2 yıl)
   selftest.py                ağsız kendi kendini test
   diagnose.py                tani raporu
-.github/workflows/radar.yml  cron + tarama + durum commit + tani
+.github/workflows/radar.yml     cron + tarama + durum commit + tani
+.github/workflows/backtest.yml  geçmiş test (elle + haftada bir)
 web/
-  index.html, app.css, app.js, config.js   dashboard (TradingView + ntfy SSE)
+  index.html, app.css, app.js, config.js   dashboard (TradingView + ntfy SSE + sonuçlar + backtest)
 state/
-  signals.json               aktif sinyaller + tarayıcı + haber/rejim (dashboard kaynağı)
-  performance.json           istatistik + R eğrisi + ağırlıklar + öğrenme günlüğü
+  signals.json               aktif sinyaller + tarayıcı + haber/rejim + portföy (dashboard kaynağı)
+  performance.json           istatistik + R eğrisi + ağırlıklar + öğrenme günlüğü + sonuç geçmişi
   history.jsonl              kapanmış sinyaller (kalıcı geçmiş)
   diagnostics.json           son taramanın tanısı
+  backtest.json              walk-forward geçmiş test sonucu
+  snaps/<sinyal>.png         sinyal anı grafiği (son 120 H1 mumu, giriş/SL/TP işaretli)
 index.html                   kök yönlendirme → web/index.html
 ```
 
 ---
 
-## 12. Fikirler (sonraki adımlar)
+## 12. Order flow (büyük oyuncu izi), A bildirimleri, risk kalkanı, haber teyidi, görsel ve geçmiş test
 
-- Bildirim mesajına grafik görseli ekleme (TradingView snapshot).
-- Çoklu sinyal portföy riski hesaplayıcı (toplam açık risk takibi).
+### Order flow — büyük oyuncuların izini sürmek
+
+Gerçek emir defteri (L2) ve footprint verisi ücretsiz/anahtarsız gelmediği için tüm ölçümler
+tamamlanmış H1/H4 mumlarının OHLCV'sinden türetilir (`engine/orderflow.py`) ve puanlamaya iki yeni
+faktör olarak girer:
+
+- **CVD (kümülatif hacim deltası)**: bar delta proxy'si = hacim × (2×kapanış konumu − 1).
+  CVD eğimi işlem yönündeyse alıcı/satıcı kontrolü senin tarafında; CVD fiyatla ayrışırsa
+  (fiyat daha düşük dip ↔ CVD daha yüksek dip) birikim (akümülasyon), tersi dağıtım okunur.
+- **RVOL**: son kapanmış barın hacmi, önceki 20 barın ortalamasına göre → yönlü kapanışla birlikte
+  kurumsal hacim teyidi.
+- **Absorpsiyon**: RVOL ≥ 1.8 + dar gövde + yönlü fitil reddi → büyük oyuncunun seviyeyi emdiği yer.
+- **VWAP (oturum)**: UTC gününe göre sıfırlanır; fiyatın kontrol tarafı ve VWAP'a yakınlık giriş
+  bölgesini belirler.
+- **Hacim profili**: POC (kontrol noktası), VAH / VAL (değer alanı %70) — gerçek "kurumsal" seviyeler;
+  giriş bölgesi ve TP adayları olarak plana girer, watch satırlarında destek/direnç olarak görünür.
+- **Likidite süpürmesi (stop avı)**: fitille swing seviyesini kırıp geri kapanma (son 24 saat).
+- **FVG (dengesizlik)** ve **Order block** (displacement öncesi ters mum) bölgeleri; tazelik ve
+  fiyata uzaklığı puanlanır; kurgu tipi **SWEEP** / **OB** olarak seçilebilir.
+- **Prim / iskonto**: işlem aralığının (120 bar) 50% equilibrium'u; long iskontoda, short primde ek
+  puan alır.
+
+**Dürüstlük:** FX paritelerinde Yahoo hacmi 0'dır → o enstrümanlarda "aralık ağırlıklı proxy"
+kullanılır ve faktör en fazla 6/12 sayılır; watch satırındaki uyarı bunu söyler. Altın, gümüş, endeks,
+petrol (vadeli) ve kriptoda hacim gerçek olduğu için tam puanlanır.
+
+### A ve A+ bildirimleri
+
+`config.json → notify_min_grade` artık **"A"**: A+ kadar **A** sinyaller de bildirim gönderir
+(A+ yüksek öncelik + acil etiketi; A normal öncelik + zil). B/C yalnızca tarayıcıda görünür.
+A sinyalin kapıları: puan ≥ 75, D1 uyumu, R:R ≥ 1.8, haber penceresi yok, haber sonrası teyit tamam.
+
+### Portföy risk kalkanı
+
+`config.json → max_portfolio_risk` (varsayılan %3). Yeni sinyal açılmadan önce açık sinyallerin
+`risk_pct` toplamı hesaplanır:
+
+- kalan risk < işlem riskinin %25'i → sinyal açılmaz, tarayıcıda not düşülür ("portföy risk limiti dolu — izleme"),
+- kalan risk işlem riskinden az → lot otomatik küçültülür (risk_usd de düşer), kartta ve tavsiyede yazar,
+- sinyal kartında "Toplam açık risk: %x / limit %y" satırı, `signals.json → portfolio` içinde özet.
+
+### Haber penceresi ve haber sonrası teyit
+
+- Yüksek etkili haber ±15 dk, **orta etkili haber ±5 dk** penceresinde yeni sinyal açılmaz.
+- Yüksek etkili haberden sonra en az **5 dk** beklenir; ardından **haber anından sonra kapanmış son H1
+  mumunun yönü** işlem yönüyle aynı olana kadar sinyal "**haber sonrası teyit bekliyor**" durumunda
+  kalır (tarayıcıda "teyit bekliyor" rozeti, A+/A kapısı olarak "Haber sonrası H1 teyidi").
+- Dashboard'da "SONRAKİ haber" sayacı ve haber listesi.
+
+### Sinyal anı grafiği (PNG)
+
+A/A+ sinyal açılınca `engine/snapshot.py` son 120 H1 mumunu çizer (sıfır bağımlılık, kendi PNG
+yazıcısı): giriş beyaz çizgi + ▲, SL kırmızı kesik çizgi + ✕, TP1/2/3 yeşil kesik çizgi + 1/2/3 nokta,
+altta hacim çubukları. Görsel `state/snaps/<id>.png` olarak repoya eklenir; bildirimde
+"Grafiği gör" eylem düğmesi ve bağlantı, dashboard kartında da aynı görsel + lejant bulunur.
+
+### Geçmiş test (walk-forward backtest)
+
+`engine/backtest.py` + `.github/workflows/backtest.yml`: son ~2 yılın 1h + 1d gerçek verisiyle motor
+günlük adımlarla baştan sona tekrar oynatılır. Sinyaller canlıdaki gibi (giriş/SL/TP1-3/iptal, kısmi
+çıkışlar, süre dolumu) simüle edilir; ilk **%70 eğitim** (ağırlık/eşik öğrenir), son **%30 test**
+(kurallar dondurulmuş). Sonuç `state/backtest.json` içine yazılır ve dashboard'daki **Geçmiş Test**
+bölümünde eğitim/test kartları, enstrümana göre R tablosu ve notlar olarak görünür. Elle başlatma:
+Actions → **Piyasa Radari Backtest** → Run workflow (haftada bir Pazar 05:20 UTC de çalışır).
+
+Yaklaşıklıklar (sonuç dosyasındaki `notes` içinde de yazar): spread/komisyon/kayma yok; geçmiş haber
+takvimi yok (haber penceresi ve teyit kapalı); VIX ve ABD 10Y geçmişi yok (DXY geçmişi dahil);
+sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 30 dakikada bir).
+
+### Motor hata bildirimi
+
+Tarama kısmen başarısız olursa (`diagnostics.ok = false` veya 3+ hata) ntfy'den "**Piyasa Radarı:
+motor hatası**" bildirimi gider (ilk 5 hata özeti) — motor sessiz kalmaz.
+
+### Sonuç ekranı
+
+Kapanan her sinyal `performance.json → history` içine yazılır (yön, giriş, SL, çıkış, durum, R,
+MFE/MAE, süre, not, kurgu, risk %). Dashboard'daki **Sonuçlar** panelinde liste halinde görünür;
+enstrüman filtresi seçilince liste, R eğrisi (filtrelenmiş R'lerden yeniden çizilir) ve öğrenme
+günlüğü de filtrelenir; günlük kayıtları sinyal `id`'siyle ilişkilendirilir.
+
+---
+
+## 13. Fikirler (sonraki adımlar)
+
+- Sinyal anı grafiğine sayısal seviye etiketleri (fiyat metinleri) eklemek (küçük bitmap font).
+- Geçmiş test sonuçlarını aylık R eğrisi grafiği ve takvim ısı haritasıyla göstermek.
 - Kâr faktörü / drawdown'a göre otomatik pozisyon boyutu küçültme.
 - Telegram botu ile "stop taşı", "erken kapat" komutları.
-- Ekonomik takvimi genişletme (orta etkili haberleri de sinyal notuna ekleme).
