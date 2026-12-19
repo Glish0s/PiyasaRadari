@@ -125,7 +125,7 @@ def run(cfg, watchlist, root, verbose=True):
             "VIX ve ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz; DXY geçmişi dahil.",
             "Sinyal başına risk %1 sabit; portföy risk kalkanı kapalı.",
             "İlk %70 eğitim (ağırlık/eşik güncellenir), son %30 test (kurallar dondurulmuş).",
-            "Sinyaller 1 günlük adımlarla değerlendirilir (canlıda 30 dakikada bir taranır).",
+            "Sinyaller 1 günlük adımlarla değerlendirilir (canlıda 10 dakikada bir taranır).",
             "`tp1_sweep` içindeki `win_rate_net` / `avg_r_net`: işlem başına `cost_r` (varsayılan 0.03R) spread+komisyon düşülmüş hâli; ana istatistik brüttür.",
             "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
         ],

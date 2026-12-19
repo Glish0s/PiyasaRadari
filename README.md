@@ -15,7 +15,7 @@ kural bazlı bir analiz sistemidir.
 ## 1. Nasıl çalışır (büyük resim)
 
 ```
-GitHub Actions (her 30 dk) ──► engine/main.py
+GitHub Actions (her 10 dk) ──► engine/main.py
                                  │
      ┌───────────────────────────┼─────────────────────────────┐
      ▼                           ▼                             ▼
@@ -31,7 +31,7 @@ GitHub Actions (her 30 dk) ──► engine/main.py
                                                          TradingView grafik
 ```
 
-- **Tarama döngüsü** GitHub Actions üzerinde `engine/main.py` çalıştırır (her 30 dakikada bir).
+- **Tarama döngüsü** GitHub Actions üzerinde `engine/main.py` çalıştırır (her 10 dakikada bir).
   Her çalışmada tüm enstrümanlar için yeniden analiz yapılır, aktif sinyaller ilerletilir,
   yeni A+ sinyal varsa bildirim gider ve durum dosyaları depoya geri commit edilir.
 - **Motor** sıfır bağımlılıklıdır (sadece Python standart kütüphanesi). İlk adımda kendi
@@ -248,16 +248,28 @@ Depo oluşturup dosyaları push ettikten sonra:
    **Run workflow** ile ilk taramayı elle başlat (ilk tarama ~1–2 dk).
 2. İş akışı `engine/selftest.py` → `engine/main.py` → durumu commit → `engine/diagnose.py`
    sırasıyla çalışır. Hata varsa iş kırmızı görünür ve `state/diagnostics.json` içinde neden yazar.
-3. Varsayılan zamanlama **her 30 dakika**dır (`*/30 * * * *`).
-   - **Public depo**: Actions dakikaları ücretsizdir → `*/15 * * * *` yapabilirsin (daha hızlı yenileme).
-   - **Private depo**: aylık 2.000 ücretsiz dakika var; 30 dk'lık cron ~1.440 dk/ay yer → güvenli.
+3. Varsayılan zamanlama **her 10 dakika**dır (`*/10 * * * *`).
+   - **Public depo**: Actions dakikaları ücretsizdir → 10 dk güvenle kalır (günde 144 tarama).
+   - **Private depo**: aylık 2.000 ücretsiz dakika var; 10 dk'lık cron ~4.300 dk/ay yer →
+     private depoda `*/30 * * * *` (~1.440 dk/ay) daha güvenli.
+   - GitHub zamanlayıcısı "en iyi çaba"dır: yoğun saatlerde (ör. tam saat başı) birkaç dakika
+     gecikebilir; 5 dakikanın altına inilemez. Piyasa kapalıyken (hafta sonu) sinyal üretilmez.
+   - 10 dk'nın kazancı **gecikme**: H1 mumu kapanır kapanmaz (30 dk'lık düzende ortalama 15 dk
+     sonra) motor cevap verir; haber penceresi (±15 dk), haber sonrası teyit (5 dk) ve kâğıt hesap
+     olayları (giriş doldu / TP1 / SL) çok daha isabetli yakalanır. Analiz yine kapanmış H1
+     mumlarıyla yapıldığı için sinyal *kalitesi* değişmez, sadece zamanında ulaşır.
 4. Durum commit'leri her taramada `state/` altına yazılır (`state: tarama <zaman>` mesajıyla).
    `state/history.jsonl` sinyal geçmişinin kalıcı kaydıdır.
 5. İlk taramadan sonra dashboard'da "motor çalışıyor" görünür; A+ sinyaller geldikçe
    "Aktif Sinyaller" bölümü dolar.
 6. Her tarama `state/` içine küçük bir commit ekler (dashboard'un taze veri okuyabilmesi için).
-   Depo boyutu zamanla büyürse cron'u seyreltebilirsin (`*/60 * * * *`) — sinyaller 12 saat
-   geçerli olduğundan saatlik tarama da yeterlidir.
+   **10 dk'lık düzende bu günde ~144 commit demektir**; dosyalar küçük ve git delta sıkıştırması
+   kullandığı için artış sınırlıdır (tahmini ayda birkaç MB) ama depo boyutu büyürse cron'u
+   seyreltebilir (`*/15` veya `*/30 * * * *`) — sinyaller 12 saat geçerli olduğundan çok seyrek
+   tarama da çalışır.
+7. Kota/rate limit notu: her tarama ~13 enstrüman için Yahoo'dan H1+D1 çeker (aralarında ~1,1 sn
+   tempo, çerez ısıtma, 429 beklemesi, yedek kaynak zinciri var). 10 dk = günde ~144 tarama; Yahoo
+   bir gün 429 vermeye başlarsa motor yedeklere düşer ve gerekirse cron'u `*/15`/`*/30` yapmak yeterli.
 
 > Depo **public** olmalı ki dashboard tarayıcıdan token'sız veri okuyabilsin. Özel tutmak istersen
 > dashboard'un veri kaynağını kendi sunucunla değiştirmen gerekir.
@@ -477,7 +489,7 @@ takvimi vardır** — TradingView ekonomik takvimi (`engine/newscal.py`, 14 gün
 `state/news_calendar.json` önbelleği; yüksek/orta etkili olaylar, yüksek = importance 1, orta = 0).
 Forex Factory'nin geçmiş sayfaları GitHub (Azure) IP'lerine 403 verdiği için geçmiş test bu kaynağı
 kullanır; canlı motor ise FairEconomy haftalık JSON'unu kullanmaya devam eder. VIX ve ABD 10Y geçmişi
-yok (DXY geçmişi dahil); sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 30 dakikada bir).
+yok (DXY geçmişi dahil); sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 10 dakikada bir).
 
 ### Hata düzeltme döngüsü — geçmiş testte ne bulundu, ne düzeltildi
 
