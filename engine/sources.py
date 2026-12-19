@@ -1,20 +1,64 @@
-"""Piyasa verisi kaynakları: Yahoo (birincil), Coinbase, gold-api (spot baz),
-Frankfurter (günlük FX), Stooq (günlük yedek). Tümü anahtarsız gerçek veri."""
+"""Piyasa verisi kaynakları.
+
+Birincil: Yahoo Finance chart API (query1 + query2, çerezli, tempolu, 429'da bekleyip
+yeniden dener; art arda 429 gelirse bu tarama için hızlıca devre dışı kalır).
+Yedekler: Twelve Data (isteğe bağlı ücretsiz anahtar), Coinbase (PAXG altın token, BTC, ETH),
+Frankfurter (günlük FX), Stooq (günlük), gold-api (altın/gümüş canlı spot → baz düzeltmesi).
+H1 verisi hiçbir kaynaktan gelmezse "düşük çözünürlük" moduna düşer (günlük barlar; A+ verilmez)."""
+import time
+import urllib.error
 import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 
-from util import get_json, http_get, closed_bars
-from indicators import ema
+from util import get_json, http_get, closed_bars, warm_cookies
 
 
 class SourceError(Exception):
     pass
 
 
+_YH = {"fails": 0, "opened": False, "last": 0.0}
+
+
+def _yh_request(path):
+    """Yahoo chart isteği: query1 → query2, tempo + 429 bekleme + devre kesici."""
+    if _YH["fails"] >= 3:
+        raise SourceError("yahoo: art arda 429 (bu taramada atlandı)")
+    if not _YH["opened"]:
+        _YH["opened"] = True
+        warm_cookies()
+    last = None
+    for host, att in (("https://query1.finance.yahoo.com", 2),
+                      ("https://query2.finance.yahoo.com", 1)):
+        for a in range(att):
+            gap = time.time() - _YH["last"]
+            if gap < 1.1:
+                time.sleep(1.1 - gap + 0.15 * a)
+            _YH["last"] = time.time()
+            try:
+                data = get_json(host + path, timeout=20, retries=0,
+                                headers={"Referer": "https://finance.yahoo.com/"})
+                _YH["fails"] = 0
+                return data
+            except urllib.error.HTTPError as e:
+                last = e
+                if getattr(e, "code", 0) == 429:
+                    time.sleep(2.5 + 2.5 * a)
+                    continue
+                raise SourceError(f"yahoo: HTTP {getattr(e, 'code', '?')}")
+            except Exception as e:  # noqa: BLE001
+                last = e
+                time.sleep(0.6)
+    _YH["fails"] += 1
+    if getattr(last, "code", None) == 429:
+        raise SourceError("yahoo: HTTP 429 (rate limit)")
+    raise SourceError("yahoo: " + str(last)[:110])
+
+
 def yahoo_bars(symbol, interval, rng):
-    url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
-           + urllib.parse.quote(symbol, safe="") + f"?interval={interval}&range={rng}")
-    data = get_json(url, timeout=20)
+    path = ("/v8/finance/chart/" + urllib.parse.quote(symbol, safe="")
+            + f"?interval={interval}&range={rng}")
+    data = _yh_request(path)
     res = (data.get("chart") or {}).get("result") or []
     if not res:
         raise SourceError(f"yahoo: sonuç yok ({symbol})")
@@ -46,6 +90,32 @@ def yahoo_bars(symbol, interval, rng):
                      "name": meta.get("shortName") or meta.get("longName") or symbol,
                      "currency": meta.get("currency"),
                      "exchange": meta.get("fullExchangeName")}}
+
+
+def twelvedata_bars(symbol, interval, outputsize, key):
+    url = ("https://api.twelvedata.com/time_series?symbol=" + urllib.parse.quote(symbol, safe="")
+           + f"&interval={interval}&outputsize={int(outputsize)}&timezone=UTC&apikey="
+           + urllib.parse.quote(key))
+    data = get_json(url, timeout=25, retries=1)
+    if not isinstance(data, dict) or data.get("status") != "ok" or not data.get("values"):
+        msg = ""
+        if isinstance(data, dict):
+            msg = str(data.get("message") or data.get("status") or "")
+        raise SourceError("twelvedata: " + (msg or "boş yanıt")[:120])
+    bars = []
+    for v in data.get("values") or []:
+        try:
+            ts = int(datetime.strptime(str(v.get("datetime"))[:19], "%Y-%m-%d %H:%M:%S")
+                     .replace(tzinfo=timezone.utc).timestamp())
+            bars.append({"t": ts, "o": float(v["open"]), "h": float(v["high"]),
+                         "l": float(v["low"]), "c": float(v["close"]),
+                         "v": float(v.get("volume") or 0)})
+        except Exception:  # noqa: BLE001
+            continue
+    bars.sort(key=lambda b: b["t"])
+    if len(bars) < 30:
+        raise SourceError(f"twelvedata: az bar ({symbol}, {len(bars)})")
+    return bars
 
 
 def coinbase_bars(product, granularity=3600):
@@ -88,7 +158,7 @@ def frankfurter_bars(base, quote, days=700):
 
 def stooq_daily(symbol):
     url = "https://stooq.com/q/d/l/?s=" + urllib.parse.quote(symbol) + "&i=d"
-    txt = http_get(url, timeout=22)
+    txt = http_get(url, timeout=22, retries=1)
     lines = txt.strip().splitlines()
     if len(lines) < 30 or not lines[0].lower().startswith("date"):
         raise SourceError(f"stooq: beklenmeyen yanıt ({symbol})")
@@ -112,7 +182,7 @@ def stooq_daily(symbol):
 
 
 def goldapi_spot(symbol):
-    d = get_json("https://api.gold-api.com/price/" + symbol, timeout=15)
+    d = get_json("https://api.gold-api.com/price/" + symbol, timeout=15, retries=1)
     return {"price": float(d["price"]), "updated": d.get("updatedAt")}
 
 
@@ -135,12 +205,38 @@ def resample(bars, sec):
     return out
 
 
-def load_market(inst, now, diag):
+def _apply_basis(market, spot_symbol, log):
+    """Vadeli/proxy fiyatları canlı spot fiyata hizala (tüm OHLC kaydırılır)."""
+    try:
+        spot = goldapi_spot(spot_symbol)
+    except Exception as e:  # noqa: BLE001
+        log["warnings"].append("spot baz fiyatı alınamadı: " + str(e)[:100])
+        return
+    last = market["price"]
+    off = spot["price"] - last
+    if 0 < abs(off) < last * 0.03:
+        seen = set()
+        for key in ("d1", "h4", "h1"):
+            for b in market.get(key) or []:
+                if id(b) in seen:
+                    continue
+                seen.add(id(b))
+                for f in ("o", "h", "l", "c"):
+                    b[f] += off
+        market["price"] = spot["price"]
+        log["basis_offset"] = round(off, 4)
+        log["warnings"].append(f"Spot baz düzeltmesi uygulandı: {off:+.2f} (kaynak → canlı spot)")
+    elif abs(off) >= last * 0.03:
+        log["warnings"].append(f"Spot baz farkı çok büyük ({off:+.2f}); düzeltme yapılmadı")
+
+
+def load_market(inst, now, diag, cfg):
     log = {"sources": [], "warnings": []}
     market = None
+    # 1) Yahoo (birincil)
     try:
-        d1 = yahoo_bars(inst["yahoo"], "1d", "2y")
         h1 = yahoo_bars(inst["yahoo"], "1h", "3mo")
+        d1 = yahoo_bars(inst["yahoo"], "1d", "2y")
         log["sources"].append("yahoo")
         market = {"d1": d1["bars"], "h1": h1["bars"], "price": h1["price"],
                   "meta": h1["meta"], "source": "yahoo"}
@@ -148,58 +244,63 @@ def load_market(inst, now, diag):
         log["warnings"].append("yahoo: " + str(e)[:120])
     alt = inst.get("alt") or {}
     kind = alt.get("kind")
-    if market is None:
-        if kind == "coinbase":
-            try:
-                h1b = coinbase_bars(alt["symbol"], 3600)
-                d1b = coinbase_bars(alt["symbol"], 86400)
-                market = {"d1": d1b, "h1": h1b, "price": h1b[-1]["c"],
-                          "meta": {"symbol": alt["symbol"]}, "source": "coinbase"}
-                log["sources"].append("coinbase")
-            except Exception as e:  # noqa: BLE001
-                log["warnings"].append("coinbase: " + str(e)[:120])
-        if market is None and kind == "frankfurter":
-            try:
-                d1b = frankfurter_bars(alt["base"], alt["quote"], 700)
-                market = {"d1": d1b, "h1": None, "price": d1b[-1]["c"],
-                          "meta": {"symbol": alt["base"] + alt["quote"]}, "source": "frankfurter"}
-                log["sources"].append("frankfurter")
-            except Exception as e:  # noqa: BLE001
-                log["warnings"].append("frankfurter: " + str(e)[:120])
-        if market is None and alt.get("stooq"):
-            try:
-                d1b = stooq_daily(alt["stooq"])
-                market = {"d1": d1b, "h1": None, "price": d1b[-1]["c"],
-                          "meta": {"symbol": alt["stooq"]}, "source": "stooq"}
-                log["sources"].append("stooq")
-            except Exception as e:  # noqa: BLE001
-                log["warnings"].append("stooq: " + str(e)[:120])
+    # 2) Twelve Data (isteğe bağlı ücretsiz anahtar)
+    key = (cfg or {}).get("twelvedata_key") or ""
+    if market is None and key and inst.get("td"):
+        try:
+            h1b = twelvedata_bars(inst["td"], "1h", 1500, key)
+            d1b = twelvedata_bars(inst["td"], "1d", 700, key)
+            log["sources"].append("twelvedata")
+            market = {"d1": d1b, "h1": h1b, "price": h1b[-1]["c"],
+                      "meta": {"symbol": inst["td"]}, "source": "twelvedata"}
+        except Exception as e:  # noqa: BLE001
+            log["warnings"].append("twelvedata: " + str(e)[:120])
+    # 3) Coinbase (kripto + PAXG altın tokeni)
+    if market is None and kind == "coinbase":
+        try:
+            h1b = coinbase_bars(alt["symbol"], 3600)
+            d1b = coinbase_bars(alt["symbol"], 86400)
+            src = "coinbase-paxg" if str(alt.get("symbol", "")).startswith("PAXG") else "coinbase"
+            log["sources"].append(src)
+            market = {"d1": d1b, "h1": h1b, "price": h1b[-1]["c"],
+                      "meta": {"symbol": alt["symbol"]}, "source": src}
+        except Exception as e:  # noqa: BLE001
+            log["warnings"].append("coinbase: " + str(e)[:120])
+    # 4) Frankfurter (günlük FX)
+    if market is None and kind == "frankfurter":
+        try:
+            d1b = frankfurter_bars(alt["base"], alt["quote"], 700)
+            log["sources"].append("frankfurter")
+            market = {"d1": d1b, "h1": None, "price": d1b[-1]["c"],
+                      "meta": {"symbol": alt["base"] + alt["quote"]}, "source": "frankfurter"}
+        except Exception as e:  # noqa: BLE001
+            log["warnings"].append("frankfurter: " + str(e)[:120])
+    # 5) Stooq (günlük)
+    if market is None and alt.get("stooq"):
+        try:
+            d1b = stooq_daily(alt["stooq"])
+            log["sources"].append("stooq")
+            market = {"d1": d1b, "h1": None, "price": d1b[-1]["c"],
+                      "meta": {"symbol": alt["stooq"]}, "source": "stooq"}
+        except Exception as e:  # noqa: BLE001
+            log["warnings"].append("stooq: " + str(e)[:120])
     if market is None:
         raise SourceError("veri alınamadı: " + "; ".join(log["warnings"]))
     market["d1"] = closed_bars(market["d1"], 86400, now)
+    market["degraded"] = False
     if market.get("h1"):
         market["h1"] = closed_bars(market["h1"], 3600, now)
         market["h4"] = resample(market["h1"], 4 * 3600)
     else:
-        market["h4"] = None
-    # Altın/gümüş: vadeli veriyi canlı spot fiyata hizala (baz düzeltmesi)
-    if kind == "goldapi" and market.get("h1"):
-        try:
-            spot = goldapi_spot(alt["symbol"])
-            last = market["price"]
-            off = spot["price"] - last
-            if 0 < abs(off) < last * 0.03:
-                for key in ("d1", "h4", "h1"):
-                    for b in market.get(key) or []:
-                        for f in ("o", "h", "l", "c"):
-                            b[f] += off
-                market["price"] = spot["price"]
-                log["basis_offset"] = round(off, 4)
-                log["warnings"].append(f"Spot baz düzeltmesi uygulandı: {off:+.2f} (vadeli → spot)")
-            elif abs(off) >= last * 0.03:
-                log["warnings"].append(f"Spot baz farkı çok büyük ({off:+.2f}); düzeltme yapılmadı")
-        except Exception as e:  # noqa: BLE001
-            log["warnings"].append("spot fiyat alınamadı: " + str(e)[:100])
+        # yalnızca günlük veri: düşük çözünürlük modu (A+ verilmez)
+        market["h1"] = [dict(b) for b in market["d1"]]
+        market["h4"] = [dict(b) for b in market["d1"]]
+        market["degraded"] = True
+        log["warnings"].append("H1 verisi yok: günlük veriyle düşük çözünürlük modu (A+ verilmez)")
+    # 6) Altın/gümüş: canlı spot referansına baz düzeltmesi
+    spot_sym = inst.get("spot")
+    if spot_sym and market.get("h1"):
+        _apply_basis(market, spot_sym, log)
     market["log"] = log
     return market
 
@@ -212,6 +313,7 @@ def load_context(now, diag):
         d = yahoo_bars("DX-Y.NYB", "1d", "6mo")
         bars = closed_bars(d["bars"], 86400, now)
         cs = [b["c"] for b in bars]
+        from indicators import ema
         e20 = ema(cs, 20)[-1] if cs else None
         e50 = ema(cs, 50)[-1] if cs else None
         ctx["dxy"] = round(d["price"], 3)
@@ -236,28 +338,28 @@ def load_context(now, diag):
         ctx["tnx"] = round(t["price"], 2)
     except Exception as e:  # noqa: BLE001
         diag["errors"].append("bağlam tnx: " + repr(e)[:160])
-    # Ekonomik takvim (bu hafta + gelecek hafta, yüksek/orta etkili)
+    # Ekonomik takvim (bu hafta, yüksek/orta etkili)
     events = []
-    for u in ("https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-              "https://nfs.faireconomy.media/ff_calendar_nextweek.json"):
-        try:
-            raw = get_json(u, timeout=22)
-        except Exception as e:  # noqa: BLE001
-            diag["errors"].append("haber: " + repr(e)[:120])
+    try:
+        raw = get_json("https://nfs.faireconomy.media/ff_calendar_thisweek.json", timeout=22, retries=1)
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("haber: " + repr(e)[:120])
+        raw = []
+    for ev in raw or []:
+        if not isinstance(ev, dict):
             continue
-        for ev in raw or []:
-            try:
-                ts = int(datetime.fromisoformat(ev.get("date")).timestamp())
-            except Exception:  # noqa: BLE001
-                continue
-            impact = (ev.get("impact") or "").lower()
-            if impact not in ("high", "medium"):
-                continue
-            if ts < now - 3600 or ts > now + 3 * 86400:
-                continue
-            events.append({"t": ts, "title": ev.get("title"), "country": ev.get("country"),
-                            "impact": impact, "forecast": ev.get("forecast") or "",
-                            "previous": ev.get("previous") or ""})
+        try:
+            ts = int(datetime.fromisoformat(ev.get("date")).timestamp())
+        except Exception:  # noqa: BLE001
+            continue
+        impact = (ev.get("impact") or "").lower()
+        if impact not in ("high", "medium"):
+            continue
+        if ts < now - 3600 or ts > now + 3 * 86400:
+            continue
+        events.append({"t": ts, "title": ev.get("title"), "country": ev.get("country"),
+                       "impact": impact, "forecast": ev.get("forecast") or "",
+                       "previous": ev.get("previous") or ""})
     seen = set()
     dedup = []
     for e in sorted(events, key=lambda x: x["t"]):

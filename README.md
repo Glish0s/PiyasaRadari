@@ -41,31 +41,45 @@ GitHub Actions (her 30 dk) ──► engine/main.py
 
 ---
 
-## 2. Veri kaynakları (hepsi gerçek, anahtarsız)
+## 2. Veri kaynakları (gerçek veri)
 
 | Kaynak | Ne sağlar | Rol |
 |---|---|---|
-| **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) OHLCV, anlık fiyat | Ana veri |
-| **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** |
-| **Coinbase Exchange API** | BTC/ETH saatlik + günlük | Kripto yedeği |
-| **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği |
-| **Stooq** | Günlük OHLC CSV | Son çare yedek |
-| **FairEconomy / Forex Factory takvimi** | Bu hafta + gelecek hafta, yüksek/orta etkili haberler | Haber penceresi |
+| **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) OHLCV, anlık fiyat | **Ana veri** (çerezli oturum, query1 + query2, tempolu + 429 yeniden deneme) |
+| **Twelve Data** (isteğe bağlı ücretsiz anahtar) | XAU/USD, XAG/USD, NDX, SPX, DJI, FX, BTC/USD, ETH/USD, WTI, DXY için H1 + D1 | **Yahoo 429 yediğinde birincil yedek** (`config.json → twelvedata_key`) |
+| **Coinbase Exchange API** | BTC/ETH saatlik + günlük; **PAXG-USD = altın tokeni** (24/7, H1 + günlük) | Kripto yedeği + **altın yedeği** |
+| **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** (tüm altın/gümüş seviyeleri spot referansına hizalanır) |
+| **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği (düşük çözünürlük modu) |
+| **Stooq** | Günlük OHLC CSV | Son çare yedek (düşük çözünürlük modu) |
+| **FairEconomy / Forex Factory takvimi** | Bu haftanın yüksek/orta etkili haberleri | Haber penceresi |
 | **TradingView** (dashboard) | Grafikler | Görsel grafik |
+
+**Yedek zinciri (her enstrüman):** Yahoo → Twelve Data (anahtar varsa) → Coinbase (kripto/PAXG)
+→ Frankfurter (FX) → Stooq (günlük). H1 verisi hiçbir kaynaktan gelmezse motor **düşük çözünürlük
+moduna** geçer: günlük barlardan yön/plan üretir, `warnings` içine "H1 verisi yok" yazar ve
+**A+ verilmez** (en fazla A). Yani veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
 
 **Dürüstlük notları (önemli):**
 - XAUUSD/XAGUSD sinyalleri COMEX vadeli (GC=F / SI=F) serisinden hesaplanır; **canlı spot fiyatla
-  baz farkı otomatik düzeltilir** (gold-api spot − vadeli son fiyat, tüm OHLC'ye eklenir). Baz farkı
-  %3'ten büyükse düzeltme yapılmaz ve uyarı eklenir.
+  baz farkı otomatik düzeltilir** (spot − kaynak son fiyat, tüm OHLC'ye eklenir). Baz farkı %3'ten
+  büyükse düzeltme yapılmaz ve uyarı eklenir. PAXG-USD (Coinbase) yedeğinde de aynı düzeltme
+  gold-api XAU spotuna göre yapılır.
 - US100/US500/US30 sinyalleri vadeli işlemlerden (NQ=F / ES=F / YM=F) gelir. Broker CFD fiyatı ile
   birkaç puan fark olabilir; TP/SL seviyeleri ATR tabanlı olduğu için bu fark tolere edilir.
 - Yahoo verisi genelde ~10–15 dk gecikmelidir. Motor **tamamlanmış mumları** kullanır (repaint yok);
   yeni kapanan H1 mumu ile seviyeler bir sonraki taramada güncellenir.
 - Hafta sonu piyasa kapalıyken (kripto hariç) yeni sinyal üretilmez; "piyasa kapalı" uyarısı düşülür.
-- Haber takvimi FairEconomy'den (Forex Factory verisi) gelir; ±15 dk yüksek etkili haber
+- Haber takvimi FairEconomy'den (Forex Factory verisi, bu hafta) gelir; ±15 dk yüksek etkili haber
   penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır.
-- Hiçbir kaynak %100 kesintisiz değildir: her enstrümanın yedek zinciri vardır; bir kaynak hata
-  verirse diğerine düşülür ve `state/diagnostics.json` içinde neden görünür.
+- **Yahoo, GitHub sunucusu (Azure) IP'lerinden zaman zaman 429 "Too Many Requests" döndürür.** Motor
+  bunu bekler: çerez ısıtma, istekler arası ~1,1 sn tempo, 429'da bekleme, query2 yedek host'u ve
+  art arda 3 hatada devre kesici. O anda diğer kaynaklar devreye girer. `state/diagnostics.json`
+  içindeki `instruments → warnings` hangi kaynağın kullanıldığını ve nedenini gösterir.
+- Twelve Data'da **10 saniyede ücretsiz anahtar** alıp `config.json → twelvedata_key` alanına
+  yazarsan Yahoo'nun 429 yediği anlarda bile tüm enstrümanlar için gerçek H1 verisi gelir. Anahtar
+  opsiyoneldir; sistem anahtarsız da çalışır.
+- Hiçbir kaynak %100 kesintisiz değildir; bir kaynak hata verirse diğerine düşülür ve
+  `state/diagnostics.json` içinde neden görünür.
 
 ---
 
@@ -243,7 +257,9 @@ Her satır bir enstrümandır:
 | `name_tr` | Görünen ad |
 | `tv` | TradingView sembolü (grafikte açılır) |
 | `yahoo` | Yahoo sembolü (ana veri) — vadeli/endeks/FX kodu |
-| `alt` | Yedek kaynak: `goldapi` (XAU/XAG, spot baz), `coinbase` (BTC-USD), `frankfurter` (FX), `stooq` |
+| `td` | Twelve Data sembolü (opsiyonel anahtar varsa H1 yedeği) |
+| `spot` | Baz düzeltmesi için spot sembolü (`XAU` / `XAG` → gold-api) |
+| `alt` | Yedek zinciri: `coinbase` (+ `symbol`), `frankfurter` (`base`/`quote`), `stooq` |
 | `point_value` | 1 lotta 1.00 fiyat hareketinin USD karşılığı (broker'ına göre düzelt) |
 | `decimals` | Fiyat ondalığı |
 | `group` | `metal` / `index` / `fx` / `crypto` / `energy` / `dollar` (korelasyon ve rejim için) |
@@ -267,6 +283,7 @@ Her satır bir enstrümandır:
 | `learning_rate` | 0.06 | Ağırlık öğrenme hızı |
 | `min_score_a_plus` | 85 | A+ puan eşiği başlangıcı |
 | `ntfy_topic` | `piyasa-radari-...` | Push konusu (ntfy uygulamasında buna abone ol) |
+| `twelvedata_key` | boş | Opsiyonel **ücretsiz** Twelve Data anahtarı (Yahoo 429 yediğinde gerçek H1 yedeği) |
 | `telegram_bot_token` / `telegram_chat_id` | boş | Opsiyonel Telegram |
 
 ---
@@ -288,6 +305,13 @@ Her satır bir enstrümandır:
     bağlantısı yeni sekmede açar.
   - **Bildirim gelmiyor**: ntfy uygulamasında konu adının birebir aynı olduğundan emin ol; dashboard'da
     "Bildirim testi" ile kontrol et.
+  - **Yahoo 429 / kaynak yedeği**: `diagnostics → instruments → <sembol> → warnings` içinde
+    "yahoo: HTTP 429" görürsen o taramada Yahoo geçici olarak limitlenmiştir; motor otomatik olarak
+    Twelve Data (anahtar varsa) → Coinbase (kripto/PAXG) → Frankfurter/Stooq → günlük mod sırasıyla
+    devam eder. Kalıcı çözüm için Twelve Data'dan ücretsiz anahtar alıp `twelvedata_key` alanına yaz.
+  - **"Düşük çözünürlük" uyarısı**: H1 verisi yok, günlük barlarla analiz yapıldı; A+ verilmez.
+  - **İş akışı "Motor selftest" adımında kırmızı**: `state/diagnostics.json → selftest` hangi testin
+    düştüğünü söyler.
 
 ---
 

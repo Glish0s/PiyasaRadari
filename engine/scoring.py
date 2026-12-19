@@ -446,8 +446,9 @@ def plan_for(C, d):
         risk = max(atr_h1, price * 0.001)
         sl = entry - s * risk
     invalid = extreme - s * 0.10 * atr_h1
-    if (entry - invalid) * s < 0.4 * risk:
-        invalid = entry - s * 0.5 * risk
+    # iptal seviyesi her zaman giriş ile SL arasında (anlamlı yakınlıkta) olmalı
+    if (entry - invalid) * s < 0.25 * risk or (entry - invalid) * s > 1.25 * risk:
+        invalid = entry - s * 0.75 * risk
     tp1 = entry + s * 1.0 * risk
     tp2 = entry + s * 2.0 * risk
     for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):

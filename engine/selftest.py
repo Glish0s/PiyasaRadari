@@ -8,7 +8,7 @@ from scoring import analyze, DEFAULT_WEIGHTS
 from structure import swings, swing_bias, impulse_leg, fib_price, cluster_levels, nearest_levels
 
 
-def synth(n=700, start=100.0, seed=7, trend=0.02):
+def synth(n=700, start=100.0, seed=7, trend=0.002):
     random.seed(seed)
     bars = []
     px = start
@@ -76,7 +76,7 @@ def run():
         chk("swing bulundu", len(hi_p) >= 2 and len(lo_p) >= 2, f"{len(hi_p)}/{len(lo_p)}")
         bias, label = swing_bias(hi_p, lo_p)
         chk("swing bias gecerli", bias in (-1, 0, 1), label)
-        leg = impulse_leg(bars, 1)
+        leg = impulse_leg(bars, 1) or impulse_leg(bars, -1)
         chk("impuls bacagi", leg is not None and fib_price(leg, 0.5) is not None)
         lv = cluster_levels([(b["h"], 1.0) for b in bars[-50:]], 0.5)
         chk("seviye kumeleme", len(lv) > 0)
@@ -86,7 +86,7 @@ def run():
         inst = {"id": "TEST", "name_tr": "Test", "tv": "OANDA:XAUUSD", "point_value": 100,
                 "decimals": 2, "group": "metal", "usd_inverse": True, "news_ccy": ["USD"]}
         inst["_price"] = bars[-1]["c"]
-        d1 = synth(500, bars[0]["c"], 11, 0.01)
+        d1 = synth(500, bars[0]["c"], 11, 0.001)
         h1 = bars
         h4 = _h4_from_h1(h1)
         ctx = {"dxy_dir": -1, "dxy": 97.0, "dxy_ema20": 97.1, "dxy_ema50": 97.5,

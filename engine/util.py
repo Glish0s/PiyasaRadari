@@ -1,5 +1,6 @@
 """Piyasa Radarı - ortak yardımcılar (sıfır bağımlılık)."""
 import gzip
+import http.cookiejar as cookiejar
 import json
 import os
 import time
@@ -9,20 +10,59 @@ import urllib.request
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
+_HEADERS = {
+    "User-Agent": UA,
+    "Accept": "application/json, text/plain, text/csv, */*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9,tr;q=0.8",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache",
+}
+
+_OPENER = None
+
+
+def _opener():
+    """Çerez saklayan opener (bazı kaynaklar oturum çerezi ister)."""
+    global _OPENER
+    if _OPENER is None:
+        jar = cookiejar.CookieJar()
+        _OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    return _OPENER
+
+
+def warm_cookies(urls=("https://fc.yahoo.com", "https://finance.yahoo.com/")):
+    """Yahoo çerezlerini alınır (bot filtresini / 429'u yumuşatmak için)."""
+    for u in urls:
+        try:
+            req = urllib.request.Request(u, headers=dict(_HEADERS, Referer="https://www.google.com/"))
+            with _opener().open(req, timeout=12) as r:
+                r.read(512)
+        except Exception:  # noqa: BLE001
+            pass
+
 
 def http_get(url, timeout=18, retries=2, headers=None, pause=0.35):
-    h = {"User-Agent": UA, "Accept": "*/*"}
+    h = dict(_HEADERS)
     if headers:
         h.update(headers)
     last = None
     for attempt in range(retries + 1):
         try:
             req = urllib.request.Request(url, headers=h)
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with _opener().open(req, timeout=timeout) as r:
                 data = r.read()
                 if r.headers.get("Content-Encoding") == "gzip":
                     data = gzip.decompress(data)
                 return data.decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            last = e
+            code = getattr(e, "code", 0)
+            if code == 404:
+                break
+            if code == 429:
+                time.sleep(2.5 * (attempt + 1) * (attempt + 1))
+            else:
+                time.sleep(pause * (attempt + 1))
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(pause * (attempt + 1))
@@ -30,7 +70,7 @@ def http_get(url, timeout=18, retries=2, headers=None, pause=0.35):
 
 
 def http_post_text(url, body_bytes, headers=None, timeout=15):
-    h = {"User-Agent": UA}
+    h = dict(_HEADERS)
     if headers:
         h.update(headers)
     req = urllib.request.Request(url, data=body_bytes, headers=h, method="POST")
@@ -104,7 +144,7 @@ def read_jsonl(path, limit=None):
 
 
 def closed_bars(bars, interval_sec, now):
-    """Sadece tamamlanmış mumları dondur (repaint önlemek için)."""
+    """Sadece tamamlanmış mumları döndür (repaint önlemek için)."""
     out = [b for b in bars if b["t"] + interval_sec <= now]
     if len(out) < 20:
         return bars

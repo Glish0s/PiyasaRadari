@@ -96,7 +96,7 @@ def main():
         if not iid:
             continue
         try:
-            mk = load_market(inst, now, diag)
+            mk = load_market(inst, now, diag, cfg)
         except Exception as e:  # noqa: BLE001
             diag["errors"].append(f"{iid} veri: {str(e)[:180]}")
             diag["instruments"][iid] = {"ok": False, "error": str(e)[:220]}
@@ -113,6 +113,10 @@ def main():
         if not res:
             diag["instruments"][iid] = {"ok": False, "error": "analiz boş (yetersiz veri)"}
             continue
+        if mk.get("degraded"):
+            res["warnings"].append("Düşük çözünürlük: H1 verisi yok, günlük veriden analiz (A+ verilmez)")
+            if res.get("grade") == "A+":
+                res["grade"] = "A"
         res["source"] = mk["source"]
         results.append(res)
         diag["instruments"][iid] = {"ok": True, "source": mk["source"], "score": res["score"],
