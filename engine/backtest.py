@@ -10,10 +10,16 @@ Yöntem
   (kurallar dondurulmuş) olarak ayrılır (walk-forward).
 - Yaklaşıklıklar (çıktıya "notes" olarak yazılır):
     * spread/komisyon/kayma yok
-    * geçmiş haber takvimi yok → haber penceresi ve haber sonrası teyit kapalı
+    * haber takvimi: Forex Factory'nin geçmiş aylık takvim sayfaları (newscal.py,
+      state/news_calendar.json önbelleği) — yüksek/orta etkili olaylar; haber öncesi
+      blok + haber sonrası teyit canlıdaki kurallarla aynı işler
     * VIX / ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz (DXY dahil)
     * sinyal başına risk %1 sabit; portföy risk kalkanı kapalı
+    * TP1 seviyesi için ayrı bir tarama (`tp1_sweep`) yapılır: aynı sinyaller farklı
+      TP1 çarpanlarıyla (0.3R–1.0R) yeniden simüle edilir, kazanma oranı/R karşılaştırılır
 """
+import copy
+import bisect
 import os
 import sys
 import time
@@ -26,6 +32,10 @@ from indicators import ema
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
 from state import simulate_signal, counted_signal, update_performance
 from main import build_signal, creation_filter
+import newscal
+
+# TP1 taraması: aynı sinyaller bu TP1 çarpanlarıyla yeniden simüle edilir
+SWEEP_TP1 = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0]
 
 H1_WIN = 900
 H4_H1 = 1400
@@ -110,7 +120,7 @@ def run(cfg, watchlist, root, verbose=True):
         "train_end": None, "weights_train_end": None, "thresholds_train_end": None,
         "notes": [
             "Yaklaşık sonuç: spread/komisyon/kayma yok.",
-            "Geçmiş haber takvimi yok → haber penceresi ve haber sonrası teyit kapalı.",
+            "Haber takvimi: Forex Factory geçmiş aylık sayfaları (newscal.py) — son 2 yılın yüksek/orta etkili olayları; haber öncesi blok ve haber sonrası teyit canlıdaki gibi uygulanır.",
             "VIX ve ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz; DXY geçmişi dahil.",
             "Sinyal başına risk %1 sabit; portföy risk kalkanı kapalı.",
             "İlk %70 eğitim (ağırlık/eşik güncellenir), son %30 test (kurallar dondurulmuş).",
@@ -166,6 +176,20 @@ def run(cfg, watchlist, root, verbose=True):
     t_end = max(d["t1"] for d in datas.values())
     out["train_end"] = min(d["T"] for d in datas.values())
 
+    # --- geçmiş haber takvimi (Forex Factory aylık sayfaları, önbellekli) ---
+    news_errs = []
+    news_ev = newscal.ensure(root, t_start - 3 * 86400, t_end + 2 * 86400, news_errs, verbose=verbose)
+    news_t = [e["t"] for e in news_ev]
+    out["news"] = {
+        "events": len(news_ev),
+        "high": sum(1 for e in news_ev if e["impact"] == "high"),
+        "from": news_ev[0]["t"] if news_ev else None,
+        "to": news_ev[-1]["t"] if news_ev else None,
+        "errors": news_errs,
+    }
+    news_skips = {}
+    sweep = {}
+
     def all_open(t_now):
         res_ = []
         for d in datas.values():
@@ -198,8 +222,10 @@ def run(cfg, watchlist, root, verbose=True):
         # açık sinyalleri buda
         d["open"] = [s for s in d["open"] if (s.get("closed_at") or 0) > t_now]
         dd, e20, e50 = _dxy_bias(dxy_d1, t_now)
+        nlo, nhi = t_now - 2 * 3600, t_now + 5 * 3600
+        news_win = news_ev[bisect.bisect_left(news_t, nlo):bisect.bisect_right(news_t, nhi)]
         ctx = {"dxy": None, "dxy_dir": dd, "dxy_ema20": e20, "dxy_ema50": e50, "dxy_ok": dd != 0,
-               "vix": None, "vix_chg": None, "tnx": None, "news": []}
+               "vix": None, "vix_chg": None, "tnx": None, "news": news_win}
         inst2 = dict(d["inst"])
         inst2["_price"] = h1_slice[-1]["c"]
         try:
@@ -215,7 +241,13 @@ def run(cfg, watchlist, root, verbose=True):
             score_hist[bk] = int(score_hist.get(bk, 0)) + 1
         if GRADE_ORDER.get(res["grade"], 0) < min_ord:
             continue
-        if res.get("stale") or res.get("blackout") or res.get("confirm") == "wait":
+        if res.get("stale"):
+            continue
+        if res.get("blackout"):
+            news_skips["blackout"] = int(news_skips.get("blackout", 0)) + 1
+            continue
+        if res.get("confirm") == "wait":
+            news_skips["confirm_wait"] = int(news_skips.get("confirm_wait", 0)) + 1
             continue
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:
@@ -249,6 +281,7 @@ def run(cfg, watchlist, root, verbose=True):
                 break
             fut.append(b)
         endp = fut[-1]["c"] if fut else h1_slice[-1]["c"]
+        pristine = copy.deepcopy(sig)
         try:
             simulate_signal(sig, fut, endp, exp + 1)
         except Exception as e:  # noqa: BLE001
@@ -259,6 +292,34 @@ def run(cfg, watchlist, root, verbose=True):
         d["open"].append(sig)
         out["coverage"][iid]["signals"] = int(out["coverage"][iid]["signals"]) + 1
         if counted_signal(sig):
+            # --- TP1 taraması: aynı sinyal, farklı TP1 çarpanı (giriş/SL/TP2/TP3 sabit) ---
+            dec_ = int(d["inst"].get("decimals") or 5)
+            sphase = "train" if t_now < d["T"] else "test"
+            for k in SWEEP_TP1:
+                alt = copy.deepcopy(pristine)
+                alt["tps"][0]["price"] = round(float(alt["entry"]) + int(alt["dir"]) * k * float(alt["risk"]), dec_)
+                alt["tps"][0]["r"] = k
+                try:
+                    simulate_signal(alt, fut, endp, exp + 1)
+                except Exception:  # noqa: BLE001
+                    continue
+                if not alt.get("closed_at"):
+                    alt["closed_at"] = exp
+                if not counted_signal(alt):
+                    continue
+                sb = sweep.setdefault(str(k), {}).setdefault(
+                    sphase, {"n": 0, "wins": 0, "losses": 0, "be": 0, "r_sum": 0.0, "gw": 0.0, "gl": 0.0})
+                rr_ = float(alt.get("r") or 0.0)
+                sb["n"] += 1
+                sb["r_sum"] = round(sb["r_sum"] + rr_, 4)
+                if rr_ > 0.05:
+                    sb["wins"] += 1
+                    sb["gw"] = round(sb["gw"] + rr_, 4)
+                elif rr_ < -0.05:
+                    sb["losses"] += 1
+                    sb["gl"] = round(sb["gl"] + abs(rr_), 4)
+                else:
+                    sb["be"] += 1
             if t_now < d["T"]:
                 train_sigs.append(sig)
                 try:
@@ -358,6 +419,18 @@ def run(cfg, watchlist, root, verbose=True):
                   for k, v in sorted(bands.items(), key=lambda kv: int(kv[0]))},
         "losers": losers,
     }
+    out["news_skips"] = news_skips
+    out["tp1_sweep"] = {}
+    for k, b in sweep.items():
+        row = {}
+        for phase in ("train", "test"):
+            v = b.get(phase)
+            if not v or not v["n"]:
+                continue
+            row[phase] = {"n": v["n"], "win_rate": round(v["wins"] / v["n"], 3),
+                          "avg_r": round(v["r_sum"] / v["n"], 3),
+                          "profit_factor": round(v["gw"] / v["gl"], 2) if v["gl"] > 0 else None}
+        out["tp1_sweep"][k] = row
     out["coverage"]["_sweep"] = {"steps": sum(d["j"] for d in datas.values())}
     out["duration"] = round(time.time() - t0, 1)
     out["ok"] = len(out["errors"]) <= 2
@@ -369,8 +442,17 @@ def run(cfg, watchlist, root, verbose=True):
         print(f"donem: {time.strftime('%Y-%m-%d', time.gmtime(t_start))} → "
               f"{time.strftime('%Y-%m-%d', time.gmtime(t_end))} | "
               f"bolme: {time.strftime('%Y-%m-%d', time.gmtime(out['train_end']))}")
+        print(f"haber: {out['news']['events']} olay (yuksek {out['news']['high']}) | "
+              f"atlanan: {news_skips} | hata: {len(news_errs)}")
         print(f"egitim: {tr['n']} sinyal | kazanma %{tr['win_rate'] * 100:.0f} | R {tr['r_sum']} | ort {tr['avg_r']}")
         print(f"test  : {te['n']} sinyal | kazanma %{te['win_rate'] * 100:.0f} | R {te['r_sum']} | ort {te['avg_r']}")
+        for k, row in sorted(out["tp1_sweep"].items(), key=lambda kv: float(kv[0])):
+            a = row.get("train") or {}
+            b = row.get("test") or {}
+            print(f"TP1 {k}R: egitim n={a.get('n')} kazanma %{100 * (a.get('win_rate') or 0):.0f} "
+                  f"ort {a.get('avg_r')} PF {a.get('profit_factor')} | "
+                  f"test n={b.get('n')} kazanma %{100 * (b.get('win_rate') or 0):.0f} "
+                  f"ort {b.get('avg_r')} PF {b.get('profit_factor')}")
         print(f"sure: {out['duration']}s | hata: {len(out['errors'])}")
         for e in out["errors"][:8]:
             print("HATA:", e)

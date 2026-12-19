@@ -143,12 +143,15 @@ def session_info(now):
 def news_context(inst, ctx, now, cfg):
     """(blackout, upcoming, post) döner.
 
-    blackout: yüksek etkili haber ±15 dk veya orta etkili haber ±5 dk penceresi.
+    blackout: yüksek etkili haber ±15 dk, öncesinde `news_pre_minutes` (varsayılan 60 dk)
+    veya orta etkili haber ±5 dk penceresi. Yani yüksek etkili haberden önceki son
+    saatte yeni sinyal açılmaz (haber öncesi giriş yapılmaz).
     upcoming: yaklaşan haberler (uyarı için).
     post: son 60 dk içinde geçmiş yüksek etkili haberler (haber sonrası teyit için)."""
     curs = inst.get("news_ccy") or ["USD"]
     wind = int(cfg.get("news_blackout_minutes", 15)) * 60
     mwind = int(cfg.get("news_medium_minutes", 5)) * 60
+    pre = int(cfg.get("news_pre_minutes", 60)) * 60
     warn = int(cfg.get("news_warn_hours", 3)) * 3600
     blackout = False
     upcoming = []
@@ -161,7 +164,7 @@ def news_context(inst, ctx, now, cfg):
             continue
         dt = e["t"] - now
         if e.get("impact") == "high":
-            if -wind <= dt <= wind:
+            if -wind <= dt <= wind or 0 < dt <= pre:
                 blackout = True
             if -3600 <= dt < 0:
                 post.append(e)
@@ -615,7 +618,8 @@ def plan_for(C, d):
     # iptal seviyesi her zaman giriş ile SL arasında (anlamlı yakınlıkta) olmalı
     if (entry - invalid) * s < 0.25 * risk or (entry - invalid) * s > 1.25 * risk:
         invalid = entry - s * 0.75 * risk
-    tp1 = entry + s * 0.8 * risk
+    tp1_r = float(cfg.get("tp1_r", 0.8) or 0.8)
+    tp1 = entry + s * tp1_r * risk
     tp2 = entry + s * 2.0 * risk
     for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
         p = lv_["price"]
@@ -684,7 +688,7 @@ def plan_for(C, d):
         "sl": rnd(sl), "invalid": rnd(invalid),
         "risk": round(risk, 6),
         "tps": [
-            {"label": "TP1", "price": rnd(tp1), "r": 0.8, "portion": 0.30},
+            {"label": "TP1", "price": rnd(tp1), "r": round(tp1_r, 2), "portion": 0.30},
             {"label": "TP2", "price": rnd(tp2), "r": rr2, "portion": 0.40},
             {"label": "TP3", "price": rnd(tp3), "r": rr3, "portion": 0.30},
         ],
