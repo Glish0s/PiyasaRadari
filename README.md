@@ -528,15 +528,20 @@ Düzeltmeler (3. → 4. çalıştırma):
      +0,08R; OB n=65 → %57 / +0,09R; SWEEP n=434 → %51,6 / +0,06R; BREAKOUT n=6, PULLBACK n=1.
 7. **Çıkış geometrisi düzeltildi (5. çalıştırma)**: TP1 artık **0,8R** (`plan_for`), TP2/TP3 aynı.
    TP1 %30 kısmi kâr + SL başabaşa çekilir (mevcut kural), yani 0,8R'ye değen işlem artık kâğıt
-   üstünde +0,24R ile kapanır ve kalan %70 başabaş stopla bedava koşar. Beklenen etki: kazanma oranı
-   yukarı, tam SL kayıplarında ve test çekilmesinde belirgin düşüş. Skor eşiği/ağırlıklara bu turda
-   **dokunulmadı** (gürültü); sonuç `state/backtest.json → train/test`, `by_grade`, `by_setup`,
-   `diag.by_status` (durum başına n/kazanma/ort R — yeni) ve `diag.sl_stage` (SL kaçıncı kademede
-   geldi — yeni) ile 4. çalıştırmayla karşılaştırılır.
-8. **Sıradaki kademe** (5. çalıştırma test kazanma oranı %55+ / ort R ≥ +0,10R vermezse): zayıf
+   üstünde +0,24R ile kapanır ve kalan %70 başabaş stopla bedava koşar.
+
+   **5. çalıştırma sonucu** (732 sinyal): eğitim 371 — kazanma %55,4 (önce %53,4), ort +0,085R,
+   PF 1,26, maxDD −10,8R; test 377 — **kazanma %57,2 (önce %52,3), ort +0,110R (önce +0,094R),
+   PF 1,37 (önce 1,28), maxDD −12,2R (önce −17,5R)**. Eğitimde de kazanma oranı yükseldi → etki
+   gerçek, test gürültüsü değil. A+ n=20 → %70 / +0,35R (PF 2,64); A n=712 → %55,9 / +0,09R.
+   Durum kırılımı (yeni `diag.by_status`): EXPIRED 369 (245'i kârlı, ort +0,46R), SL 343 (147'si
+   TP1 sonrası başabaş, ort −0,41R), TP3 20 (ort +2,06R). `diag.sl_stage`: SL'lerin 196'sı hiç TP1
+   görmeden, 128'i TP1 sonrası başabaşta, 19'u TP2 sonrası.
+8. **Durum**: hedef (test kazanma oranı %55+, ort R ≥ +0,10R) **tutuldu**; skor eşiği/ağırlıklara
+   dokunulmadı (bantlar hâlâ gürültülü: 60 → %46, −0,04R). Sıradaki kademe, istenirse: zayıf
    enstrümanlara özel eşik (US30, US500, GBPUSD), REVERSAL'ı da A+ dışında eleme, `entry_type`
-   limit/market ayrımı için ayrı kazanma istatistiği ve `signal_valid_hours` uzatma (vadelerin
-   %54'ü zaman aşımına uğruyor).
+   limit/market ayrımı için ayrı kazanma istatistiği ve `signal_valid_hours` uzatma (sinyallerin
+   yarısı hâlâ zaman aşımına uğruyor).
 
 ### Motor hata bildirimi
 
