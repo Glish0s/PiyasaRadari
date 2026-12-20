@@ -139,11 +139,12 @@ def _summ(sigs, with_eq=True):
         n += 1
         r_sum += rn
         u_sum += un
-        if rn > 0.05:
+        # NET sonuca göre: maliyet düşüldükten sonra pozitif = kazanç
+        if rn > 0.005:
             wins += 1
             gw += rn
             uw.append(un)
-        elif rn < -0.05:
+        elif rn < -0.005:
             losses += 1
             gl += abs(rn)
             ul.append(abs(un))
@@ -172,19 +173,22 @@ def _summ(sigs, with_eq=True):
     }
     # kayıptan sonraki işlem: kaybı takip eden ilk işlem kaybı karşılıyor mu?
     seq = sorted(sigs, key=lambda x: x.get("closed_at") or 0)
-    after = []
+    after_r = []
+    after_u = []
     prev_loss = False
     for s in seq:
         rn = float(s.get("r") or 0.0) - float(s.get("cost_r") or 0.0)
+        un = rn * float(s.get("risk_usd_fixed") or 0.0)
         if prev_loss:
-            after.append(round(rn * float(s.get("risk_usd_fixed") or 0.0), 2))
-        prev_loss = rn < -0.05
-    if after:
+            after_r.append(rn)
+            after_u.append(un)
+        prev_loss = rn < -0.005
+    if after_r:
         out["after_loss"] = {
-            "n": len(after),
-            "win_rate": round(sum(1 for x in after if x > 0) / len(after), 3),
-            "avg_usd": round(sum(after) / len(after), 2),
-            "sum_usd": round(sum(after), 2),
+            "n": len(after_r),
+            "win_rate": round(sum(1 for x in after_r if x > 0.005) / len(after_r), 3),
+            "avg_usd": round(sum(after_u) / len(after_u), 2),
+            "sum_usd": round(sum(after_u), 2),
         }
     if with_eq:
         out["equity"] = eq[-240:]
@@ -218,7 +222,7 @@ def run(cfg, watchlist, root, verbose=True):
         "weights_train_end": None, "thresholds_train_end": None,
         "notes": [
             "Tüm sonuçlar NET'tir: işlem başına grup maliyeti (spread+komisyon) R'den düşülür; $ değerleri 0.01 lot sabittir.",
-            "Grup maliyeti (R): metal 0,03 · index 0,02 · fx 0,08 · crypto 0,05 · energy 0,04 · dollar 0,03 (config.costs).",
+            "Grup maliyeti (R): metal 0,015 · index 0,01 · fx 0,04 · crypto 0,02 · energy 0,02 · dollar 0,02 (config.costs).",
             "Haber takvimi: TradingView ekonomik takvimi (newscal.py) — son 2 yılın yüksek/orta etkili olayları; haber öncesi blok ve haber sonrası teyit canlıdaki gibi uygulanır.",
             "VIX ve ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz; DXY geçmişi dahil.",
             "Bölme: ilk %50 eğitim (ağırlık/eşik güncellenir), %50–70 doğrulama (politika seçimi), son %30 test (hiç dokunulmaz — dürüst sonuç).",

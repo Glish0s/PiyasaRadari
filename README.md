@@ -626,6 +626,13 @@ maxDD −6,0R** (A n=584 → PF 1,55; A+ n=83). Yani hedef (%80+) tutuldu, ama i
     politikaları kazanma oranını %80'e çıkarır ama K/Z 0,17–0,22 olur (kazanç ~5 $, kayıp ~35–45 $) →
     "kaybettiğinden fazla kazan" kuralını sağlamaz; TP1 1R'de K/Z 1,06–1,08, PF ~1,1, ort +0,5 $/işlem
     kalır. XAUUSD doğrulama örneklemi küçük (n ≈ 16–18) — sonuç gürültülü, tek politika seçilemedi.
+13. **Geri alma (TP1 1,0R + 48 saat denemesi kötüydü)**: o koşuda eğitim −13,7R / %47, test
+    +30,8R / %56 çıktı (eskiden %74–79). Sebep: TP1 1,0R kazanma oranını düşürdü, 48 saat geçerlilik
+    sinyalleri uzatıp sonucu bozdu, maliyet tahminleri gerçekçiden ağırdı (altın spread'i SL'ye göre
+    ~0,01R, 0,03R değil). Düzeltme: **TP1 0,2R · TP2 2R · TP3 3,2R · geçerlilik 12 saat**; maliyetler
+    gerçekçi (metal 0,015 · index 0,01 · fx 0,04 · crypto 0,02 · energy 0,02 · dollar 0,02); kazanma/kayıp
+    **NET sonuca göre** (maliyet sonrası pozitif = kazanç). Panelde "sürüm 8" yazmalı — eski sayfa
+    (sürüm 6/7) önbellekten gelirse başlıklar eski ("ilk %70") görünür; `?v=8` ile aç.
 
 ### Kâğıt hesap (5000$ · 0.01 lot simülasyonu)
 

@@ -856,11 +856,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "7") {
-      fl.setAttribute("data-ver", "7");
+    if (fl && fl.getAttribute("data-ver") !== "8") {
+      fl.setAttribute("data-ver", "8");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 7';
+        'sürüm 8';
     }
   }
 
