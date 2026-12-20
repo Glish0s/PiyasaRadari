@@ -41,17 +41,19 @@ import newscal
 # kind=usd_split → %30 ilk $ hedefte (sonra SL başabaşa), kalan ikinci $ hedefte
 POLICIES = {
     "plan": {"kind": "plan"},
+    "tp1_0.2": {"kind": "tp1", "tp1_r": 0.2, "tp2_r": 2.0, "tp3_r": 3.2},
+    "tp1_0.3": {"kind": "tp1", "tp1_r": 0.3, "tp2_r": 2.0, "tp3_r": 3.2},
+    "tp1_0.5": {"kind": "tp1", "tp1_r": 0.5, "tp2_r": 2.0, "tp3_r": 3.2},
+    "tp1_0.8": {"kind": "tp1", "tp1_r": 0.8, "tp2_r": 2.0, "tp3_r": 3.2},
+    "tp1_1.0": {"kind": "tp1", "tp1_r": 1.0, "tp2_r": 2.0, "tp3_r": 3.2},
+    "trail_0.2_1.0": {"kind": "trail", "tp1_r": 0.2, "trail_r": 1.0},
     "trail_0.5_1.0": {"kind": "trail", "tp1_r": 0.5, "trail_r": 1.0},
     "trail_1.0_1.0": {"kind": "trail", "tp1_r": 1.0, "trail_r": 1.0},
     "trail_1.0_1.5": {"kind": "trail", "tp1_r": 1.0, "trail_r": 1.5},
-    "trail_1.5_1.5": {"kind": "trail", "tp1_r": 1.5, "trail_r": 1.5},
     "usd5_all": {"kind": "usd_all", "usd": 5.0},
     "usd10_all": {"kind": "usd_all", "usd": 10.0},
     "usd15_all": {"kind": "usd_all", "usd": 15.0},
     "usd20_all": {"kind": "usd_all", "usd": 20.0},
-    "usd5_10": {"kind": "usd_split", "usd1": 5.0, "usd2": 10.0},
-    "usd5_15": {"kind": "usd_split", "usd1": 5.0, "usd2": 15.0},
-    "usd5_20": {"kind": "usd_split", "usd1": 5.0, "usd2": 20.0},
 }
 
 H1_WIN = 900
@@ -82,7 +84,15 @@ def _variant(base, pol, pv, lots, dec):
     d = int(s["dir"])
     risk = float(s["risk"]) or 1e-9
     kind = pol.get("kind")
-    if kind == "trail":
+    if kind == "tp1":
+        tp1r = float(pol.get("tp1_r", 1.0))
+        s["tps"][0]["price"] = round(entry + d * tp1r * risk, dec)
+        s["tps"][0]["r"] = round(tp1r, 2)
+        s["tps"][1]["price"] = round(entry + d * float(pol.get("tp2_r", 2.0)) * risk, dec)
+        s["tps"][2]["price"] = round(entry + d * float(pol.get("tp3_r", 3.2)) * risk, dec)
+        s["trail_r"] = 0.0
+        s["trail_from"] = 99
+    elif kind == "trail":
         tp1r = float(pol.get("tp1_r", 1.0))
         far = entry + d * 50.0 * risk
         s["tps"][0]["price"] = round(entry + d * tp1r * risk, dec)
@@ -282,6 +292,8 @@ def run(cfg, watchlist, root, verbose=True):
     }
     news_skips = {}
     pol_sigs = {}
+    pol_paper = {}
+    paper_syms = set((cfg.get("paper") or {}).get("symbols") or [])
 
     def all_open(t_now):
         res_ = []
@@ -375,7 +387,10 @@ def run(cfg, watchlist, root, verbose=True):
         # sabit 0.01 lot ile bu işlemin dolar riski ve grup maliyeti (R)
         pv_ = float(d["inst"].get("point_value") or 1.0)
         dec_ = int(d["inst"].get("decimals") or 5)
-        sig["risk_usd_fixed"] = round(abs(float(sig["entry"]) - float(sig["sl"])) * pv_ * lots_fixed, 2)
+        div_ = 1.0
+        if d["inst"].get("pnl_div") == "price":
+            div_ = float(h1_slice[-1]["c"]) or 1.0  # JPY kârı → USD (USDJPY)
+        sig["risk_usd_fixed"] = round(abs(float(sig["entry"]) - float(sig["sl"])) * pv_ * lots_fixed / div_, 2)
         sig["cost_r"] = float(cost_by_group.get(res.get("group") or d["inst"].get("group") or "", cost_r))
         exp = int(sig["expires_at"])
         fut = []
@@ -411,6 +426,8 @@ def run(cfg, watchlist, root, verbose=True):
                 if not counted_signal(alt):
                     continue
                 pol_sigs.setdefault(pname, {}).setdefault(sphase, []).append(alt)
+                if iid in paper_syms:
+                    pol_paper.setdefault(pname, {}).setdefault(sphase, []).append(alt)
             if t_now < d["T"]:
                 train_sigs.append(sig)
                 try:
@@ -523,10 +540,18 @@ def run(cfg, watchlist, root, verbose=True):
             if ph.get(phase):
                 row[phase] = _summ(ph[phase], with_eq=False)
         out["policies"][pname] = row
-    # politika seçimi YALNIZ doğrulama (val) kümesine göre: ortalama $ en yüksek,
-    # kazanç > kayıp (wl_ratio > 1) ve kazanma oranı ≥ %50 şartıyla
+    # kâğıt hesap enstrümanı (XAUUSD) için politika sonuçları ayrı: seçim bunun
+    # DOĞRULAMA (val) sonuçlarına göre yapılır → test sonucu dürüst kalır
+    out["policy_paper"] = {}
+    for pname, ph in pol_paper.items():
+        row = {}
+        for phase in ("train", "val", "test"):
+            if ph.get(phase):
+                row[phase] = _summ(ph[phase], with_eq=False)
+        out["policy_paper"][pname] = row
+    src_pol = out["policy_paper"] if out["policy_paper"] else out["policies"]
     best_p, best_v = None, None
-    for pname, row in out["policies"].items():
+    for pname, row in src_pol.items():
         v = row.get("val") or {}
         if not v.get("n"):
             continue
@@ -561,7 +586,7 @@ def run(cfg, watchlist, root, verbose=True):
         print(_line("val   ", out["val"]))
         print(_line("test  ", out["test"]))
         print(f"politika secimi (val): {best_p}")
-        for pname, row in out["policies"].items():
+        for pname, row in src_pol.items():
             v = row.get("val") or {}
             t_ = row.get("test") or {}
             tr_ = row.get("train") or {}
