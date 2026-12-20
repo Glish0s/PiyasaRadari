@@ -3,6 +3,9 @@ name: Piyasa Radari Test Bildirimi
 # bildirimi birkaç saniyede düşer (tarayıcı ntfy.sh'ye yayın yapamaz; motor sunucudan yapar).
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/test_push.yml"
 permissions:
   contents: read
 jobs:
