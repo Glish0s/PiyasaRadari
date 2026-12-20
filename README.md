@@ -235,9 +235,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=5` ile aç ya da sayfayı yenile. Altbilgide "sürüm 5" yazmalı.
+  adresi `…/web/index.html?v=6` ile aç ya da sayfayı yenile. Altbilgide "sürüm 6" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=5` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=6` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
