@@ -619,6 +619,7 @@ def plan_for(C, d):
     if (entry - invalid) * s < 0.25 * risk or (entry - invalid) * s > 1.25 * risk:
         invalid = entry - s * 0.75 * risk
     ex = cfg.get("exits") or {}
+    portions = ex.get("portions") or [0.30, 0.40, 0.30]
     tp1_r = float(ex.get("tp1_r", cfg.get("tp1_r", 0.8)) or 0.8)
     tp1 = entry + s * tp1_r * risk
     if ex.get("tp2_r") is not None:
@@ -695,10 +696,11 @@ def plan_for(C, d):
         "sl": rnd(sl), "invalid": rnd(invalid),
         "risk": round(risk, 6),
         "tps": [
-            {"label": "TP1", "price": rnd(tp1), "r": round(tp1_r, 2), "portion": 0.30},
-            {"label": "TP2", "price": rnd(tp2), "r": rr2, "portion": 0.40},
-            {"label": "TP3", "price": rnd(tp3), "r": rr3, "portion": 0.30},
+            {"label": "TP1", "price": rnd(tp1), "r": round(tp1_r, 2), "portion": portions[0]},
+            {"label": "TP2", "price": rnd(tp2), "r": rr2, "portion": portions[1]},
+            {"label": "TP3", "price": rnd(tp3), "r": rr3, "portion": portions[2]},
         ],
+        "portions": portions,
         "rr2": rr2, "rr3": rr3, "tp1_r": round(tp1_r, 2),
         "trail_r": float(ex.get("trail_r", 0.0) or 0.0),
         "trail_from": int(ex.get("trail_from", 99) or 99),

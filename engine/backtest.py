@@ -88,8 +88,7 @@ def _variant(base, pol, pv, lots, dec):
         tp1r = float(pol.get("tp1_r", 1.0))
         s["tps"][0]["price"] = round(entry + d * tp1r * risk, dec)
         s["tps"][0]["r"] = round(tp1r, 2)
-        s["tps"][1]["price"] = round(entry + d * float(pol.get("tp2_r", 2.0)) * risk, dec)
-        s["tps"][2]["price"] = round(entry + d * float(pol.get("tp3_r", 3.2)) * risk, dec)
+        s["portions"] = [1.0, 0.0, 0.0]
         s["trail_r"] = 0.0
         s["trail_from"] = 99
     elif kind == "trail":
@@ -99,12 +98,14 @@ def _variant(base, pol, pv, lots, dec):
         s["tps"][0]["r"] = round(tp1r, 2)
         s["tps"][1]["price"] = round(far, dec)
         s["tps"][2]["price"] = round(far, dec)
+        s["portions"] = [0.30, 0.40, 0.30]
         s["trail_r"] = float(pol.get("trail_r", 1.0))
         s["trail_from"] = 1
     elif kind == "usd_all":
         px = entry + d * (float(pol["usd"]) / max(1e-9, pv * lots))
         for i in range(3):
             s["tps"][i]["price"] = round(px, dec)
+        s["portions"] = [1.0, 0.0, 0.0]
         s["trail_r"] = 0.0
         s["trail_from"] = 99
     elif kind == "usd_split":
@@ -113,6 +114,7 @@ def _variant(base, pol, pv, lots, dec):
         s["tps"][0]["price"] = round(px1, dec)
         s["tps"][1]["price"] = round(px2, dec)
         s["tps"][2]["price"] = round(px2, dec)
+        s["portions"] = [0.30, 0.70, 0.0]
         s["trail_r"] = 0.0
         s["trail_from"] = 99
     return s

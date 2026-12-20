@@ -55,7 +55,7 @@ def build_signal(res, cfg, now):
         "entry": p["entry"], "entry_type": p["entry_type"], "entry_zone": p["entry_zone"],
         "market_entry": p["market_entry"],
         "sl": p["sl"], "invalid": p["invalid"], "risk": p["risk"],
-        "tps": p["tps"], "rr2": p["rr2"], "rr3": p["rr3"],
+        "tps": p["tps"], "portions": p.get("portions"), "rr2": p["rr2"], "rr3": p["rr3"],
         "trail_r": p.get("trail_r", 0.0), "trail_from": p.get("trail_from", 99),
         "lots": p["lots"], "risk_usd": p["risk_usd"], "point_value": p["point_value"],
         "decimals": dec,

@@ -32,13 +32,13 @@ def default_perf(cfg):
 
 
 def compute_r(sig, stage, close_price):
-    """Kısmi çıkış planına göre R: TP1 %30, TP2 %40, TP3 %30.
-    stage: ulaşılan TP sayısı (0-3). close_price: kapanış/SL fiyatı (None olabilir)."""
+    """Kısmi çıkış planına göre R: TP1 %30, TP2 %40, TP3 %30 (varsayılan).
+    sig["portions"] = [1.0, 0.0, 0.0] ise tüm pozisyon TP1'de kapanır (tek hedef)."""
     entry = float(sig["entry"])
     risk = float(sig["risk"])
     d = int(sig["dir"])
     tps = [float(t["price"]) for t in sig["tps"]]
-    portions = [0.30, 0.40, 0.30]
+    portions = sig.get("portions") or [0.30, 0.40, 0.30]
     if risk <= 0:
         return 0.0
     r = 0.0
@@ -60,6 +60,7 @@ def simulate_signal(sig, bars, price, now):
     sl0 = float(sig["sl"])
     invalid = float(sig["invalid"])
     tps = [float(t["price"]) for t in sig["tps"]]
+    portions = sig.get("portions") or [0.30, 0.40, 0.30]
     risk = float(sig.get("risk") or 0.0)
     trail_r = float(sig.get("trail_r") or 0.0)
     trail_from = int(sig.get("trail_from") or 99)
@@ -151,6 +152,14 @@ def simulate_signal(sig, bars, price, now):
             stage = i + 1
             sig["stage"] = stage
             events.append((f"TP{stage}", b["t"]))
+            if sum(portions[:stage]) >= 0.999:
+                # plan tek hedef: tüm pozisyon bu TP'de kapanır
+                r = compute_r(sig, stage, None)
+                sig["status"] = f"TP{stage}"
+                sig["closed_at"] = b["t"]
+                sig["r"] = round(r, 3)
+                sig["exit"] = round(float(tps[i]), 6)
+                return events
             if stage == 3:
                 r = compute_r(sig, 3, None)
                 sig["status"] = "TP3"
@@ -234,30 +243,31 @@ def update_performance(perf, sig, cfg):
             if abs(nw - cur) > 0.004:
                 changed.append(f"{k} {cur:.2f}→{nw:.2f}")
             weights[k] = round(nw, 4)
-    # --- eşik uyarlaması (gürültüyü azaltmak için: yeterli örnek + seyrek adım) ---
+    # --- eşik uyarlaması: KAZANMA ORANINA göre değil, NET BEKLENTİYE (avg_r) göre ---
+    # (TP1 geometrisi kazanma oranını şişirdiği için oran eşiği düşürüp zayıf sinyal dolduruyordu)
     thr = perf.setdefault("thresholds", {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}})
     st = perf["stats"]
     n_all = int(st.get("n", 0))
     if n_all >= 25 and n_all % 25 == 0:
         g = int(thr.get("global", 70))
-        wr = st.get("win_rate", 0.5)
-        if wr < 0.42 and g < 85:
+        ar = float(st.get("avg_r", 0.0))
+        if ar < 0.0 and g < 85:
             thr["global"] = g + 1
-            changed.append(f"eşik {g}→{g + 1}")
-        elif wr > 0.65 and g > 62:
+            changed.append(f"eşik {g}→{g + 1} (beklenti {ar:+.2f}R)")
+        elif ar > 0.20 and g > 62:
             thr["global"] = g - 1
-            changed.append(f"eşik {g}→{g - 1}")
+            changed.append(f"eşik {g}→{g - 1} (beklenti {ar:+.2f}R)")
     bi = perf.get("by_instrument", {}).get(sig.get("instrument", "?"), {})
     per = thr.setdefault("per_instrument", {})
     if int(bi.get("n", 0)) >= 20 and int(bi.get("n", 0)) % 20 == 0:
         cur = int(per.get(sig.get("instrument"), thr.get("global", 70)))
-        wr = bi.get("win_rate", 0.5)
-        if wr < 0.40 and cur < 90:
+        ar = float(bi.get("avg_r", 0.0))
+        if ar < 0.0 and cur < 90:
             per[sig.get("instrument")] = cur + 1
-            changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur + 1}")
-        elif wr > 0.65 and cur > 62:
+            changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur + 1} (beklenti {ar:+.2f}R)")
+        elif ar > 0.20 and cur > 62:
             per[sig.get("instrument")] = cur - 1
-            changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur - 1}")
+            changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur - 1} (beklenti {ar:+.2f}R)")
     # --- geçmiş kaydı (sonuç ekranı için) ---
     hist = perf.setdefault("history", [])
     hist.append({
