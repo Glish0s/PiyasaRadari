@@ -4,12 +4,13 @@ import time
 
 from scoring import DEFAULT_WEIGHTS
 
-TERMINAL = {"TP3", "SL", "EXPIRED", "MISSED", "INVALID"}
+TERMINAL = {"TP3", "FULL", "SL", "EXPIRED", "MISSED", "INVALID"}
 STATUS_TEXT = {
     "ACTIVE": "Giriş bekleniyor",
     "FILLED": "Pozisyon açık",
     "TP1": "TP1 alındı — kalan sürüyor",
     "TP2": "TP2 alındı — kalan sürüyor",
+    "FULL": "TP1 hedefi — kapatıldı",
     "TP3": "TP3 alındı — kapatıldı",
     "SL": "Stop oldu",
     "EXPIRED": "Süresi doldu",
@@ -155,7 +156,7 @@ def simulate_signal(sig, bars, price, now):
             if sum(portions[:stage]) >= 0.999:
                 # plan tek hedef: tüm pozisyon bu TP'de kapanır
                 r = compute_r(sig, stage, None)
-                sig["status"] = f"TP{stage}"
+                sig["status"] = f"TP{stage}" if stage == 3 else "FULL"
                 sig["closed_at"] = b["t"]
                 sig["r"] = round(r, 3)
                 sig["exit"] = round(float(tps[i]), 6)

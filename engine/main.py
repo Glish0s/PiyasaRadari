@@ -260,7 +260,7 @@ def main():
 
     # --- 3) kapanış bildirimleri ---
     for sig, kind, ts in events_all:
-        if kind not in ("FILLED", "TP1", "TP2", "TP3", "SL", "EXPIRED", "MISSED", "INVALID"):
+        if kind not in ("FILLED", "TP1", "TP2", "TP3", "FULL", "SL", "EXPIRED", "MISSED", "INVALID"):
             continue
         try:
             notify_event(sig, kind, cfg, diag)

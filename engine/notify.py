@@ -74,6 +74,7 @@ EVENT_TITLES = {
     "TP1": ("🎯 TP1 alındı", 4, ["dart"]),
     "TP2": ("🎯 TP2 alındı", 4, ["dart"]),
     "TP3": ("🏁 TP3 alındı — kapatıldı", 4, ["checkered_flag"]),
+    "FULL": ("🏁 TP1 hedefi doldu — kapatıldı", 4, ["checkered_flag"]),
     "SL": ("🛑 STOP oldu", 4, ["octagonal_sign"]),
     "EXPIRED": ("⌛ Süresi doldu", 2, ["hourglass"]),
     "MISSED": ("⏭️ Kaçırıldı (giriş dolmadan TP1)", 2, ["fast_forward"]),
