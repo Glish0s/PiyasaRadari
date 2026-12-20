@@ -704,6 +704,8 @@ def plan_for(C, d):
         "rr2": rr2, "rr3": rr3, "tp1_r": round(tp1_r, 2),
         "trail_r": float(ex.get("trail_r", 0.0) or 0.0),
         "trail_from": int(ex.get("trail_from", 99) or 99),
+        "be_at_r": float(ex.get("be_at_r", 0.0) or 0.0),
+        "be_lock_r": float(ex.get("be_lock_r", 0.0) or 0.0),
         "lots": lots, "risk_usd": round(risk_usd, 2), "point_value": pv,
         "tp2_usd": round(rr2 * risk_usd, 2), "tp3_usd": round(rr3 * risk_usd, 2),
         "dist_to_entry_atr": round(abs(price - entry) / atr_h1, 2) if atr_h1 else 0,

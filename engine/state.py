@@ -65,6 +65,8 @@ def simulate_signal(sig, bars, price, now):
     risk = float(sig.get("risk") or 0.0)
     trail_r = float(sig.get("trail_r") or 0.0)
     trail_from = int(sig.get("trail_from") or 99)
+    be_at = float(sig.get("be_at_r") or 0.0)      # TP1 mesafesinin oranı (0.6 = %60 yaklaşınca)
+    be_lock = float(sig.get("be_lock_r") or 0.0)  # SL girişe çekilince kilitlenen küçük kâr (R)
     best = float(sig.get("best_px") or entry)  # en lehte görülen fiyat (trailing stop için)
     last_t = sig.get("last_bar_t") or sig.get("created_at") or 0
     for b in bars:
@@ -123,6 +125,14 @@ def simulate_signal(sig, bars, price, now):
                 cand = best + trail_r * risk
                 if cand < cur_sl:
                     cur_sl = cand
+        # hedefe yaklaşınca SL'yi girişe (küçük kâr kilidiyle) çek: ters teperse yine kârda
+        if stage == 0 and be_at > 0 and risk > 0:
+            need = be_at * (tps[0] - entry) * d
+            if (best - entry) * d >= need - 1e-12:
+                cand = entry + d * be_lock * risk
+                if (cand - cur_sl) * d > 0:
+                    cur_sl = cand
+                    sig["be_moved"] = True
         if risk > 0:
             fav = (hi - entry) * d / risk
             adv = (lo - entry) * d / risk
