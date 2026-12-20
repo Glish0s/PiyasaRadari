@@ -175,6 +175,17 @@ def main():
             except Exception as e:  # noqa: BLE001
                 diag["errors"].append(f"{sig.get('id')} sim: {repr(e)[:160]}")
                 ev = []
+            # TradingView anlık fiyatı: limit girişe değtiyse dolumu hemen say
+            # (Yahoo H1 kapanışı gecikse bile kullanıcının grafiğinde gördüğü dolum aynı taramada işlenir)
+            tvp = mk.get("tv_price")
+            if tvp and not sig.get("filled") and sig.get("status") not in TERMINAL:
+                d_ = int(sig["dir"])
+                ent = float(sig["entry"])
+                if (d_ < 0 and float(tvp) >= ent) or (d_ > 0 and float(tvp) <= ent):
+                    sig["filled"] = True
+                    sig["filled_at"] = now
+                    sig["status"] = "FILLED"
+                    ev.append(("FILLED", now))
             for kind, ts in ev:
                 events_all.append((sig, kind, ts))
         if sig.get("status") in TERMINAL:
