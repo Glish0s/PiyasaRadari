@@ -134,6 +134,32 @@ def coinbase_bars(product, granularity=3600):
     return bars
 
 
+def binance_bars(symbol, interval="1h", limit=720):
+    """Binance halka açık kline verisi — TradingView'daki BINANCE grafiğiyle aynı borsa.
+    data-api.binance.vision (coğrafi engelsiz, salt piyasa verisi) → api.binance.com."""
+    last = None
+    for host in ("https://data-api.binance.vision", "https://api.binance.com"):
+        try:
+            url = (host + "/api/v3/klines?symbol=" + urllib.parse.quote(str(symbol), safe="")
+                   + "&interval=" + urllib.parse.quote(str(interval), safe="")
+                   + "&limit=" + str(int(limit)))
+            rows = get_json(url, timeout=20, retries=1)
+            bars = []
+            for row in rows or []:
+                try:
+                    bars.append({"t": int(row[0]) // 1000, "o": float(row[1]), "h": float(row[2]),
+                                 "l": float(row[3]), "c": float(row[4]), "v": float(row[5])})
+                except Exception:  # noqa: BLE001
+                    continue
+            bars.sort(key=lambda b: b["t"])
+            if len(bars) < 30:
+                raise SourceError(f"binance: az bar ({symbol}, {len(bars)})")
+            return bars
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise SourceError("binance: " + str(last)[:110])
+
+
 def frankfurter_bars(base, quote, days=700):
     end = date.today()
     start = end - timedelta(days=days)
@@ -250,15 +276,28 @@ def tv_quote(tv_symbol):
 def load_market(inst, now, diag, cfg):
     log = {"sources": [], "warnings": []}
     market = None
-    # 1) Yahoo (birincil)
-    try:
-        h1 = yahoo_bars(inst["yahoo"], "1h", "3mo")
-        d1 = yahoo_bars(inst["yahoo"], "1d", "2y")
-        log["sources"].append("yahoo")
-        market = {"d1": d1["bars"], "h1": h1["bars"], "price": h1["price"],
-                  "meta": h1["meta"], "source": "yahoo"}
-    except Exception as e:  # noqa: BLE001
-        log["warnings"].append("yahoo: " + str(e)[:120])
+    # 0) Kripto: Binance — TradingView'daki BINANCE grafiğiyle aynı borsa ve aynı fitiller
+    tv_sym = str(inst.get("tv") or "")
+    if tv_sym.upper().startswith("BINANCE:"):
+        try:
+            bsym = tv_sym.split(":", 1)[1]
+            h1b = binance_bars(bsym, "1h", 720)
+            d1b = binance_bars(bsym, "1d", 400)
+            log["sources"].append("binance")
+            market = {"d1": d1b, "h1": h1b, "price": h1b[-1]["c"],
+                      "meta": {"symbol": bsym, "exchange": "BINANCE"}, "source": "binance"}
+        except Exception as e:  # noqa: BLE001
+            log["warnings"].append("binance: " + str(e)[:120])
+    # 1) Yahoo (birincil, kripto dışı)
+    if market is None:
+        try:
+            h1 = yahoo_bars(inst["yahoo"], "1h", "3mo")
+            d1 = yahoo_bars(inst["yahoo"], "1d", "2y")
+            log["sources"].append("yahoo")
+            market = {"d1": d1["bars"], "h1": h1["bars"], "price": h1["price"],
+                      "meta": h1["meta"], "source": "yahoo"}
+        except Exception as e:  # noqa: BLE001
+            log["warnings"].append("yahoo: " + str(e)[:120])
     alt = inst.get("alt") or {}
     kind = alt.get("kind")
     # 2) Twelve Data (isteğe bağlı ücretsiz anahtar)

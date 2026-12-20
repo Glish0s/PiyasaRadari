@@ -26,7 +26,7 @@ import xml.etree.ElementTree as ET
 
 from util import read_json, write_json, http_get, fmt_num
 from indicators import ema, atr, rsi, adx
-from sources import resample, yahoo_bars
+from sources import resample, yahoo_bars, binance_bars
 from notify import ntfy_publish, telegram_send
 import newscal
 
@@ -67,7 +67,9 @@ FORUM_SUBS_GROUP = {
 }
 
 SQUEEZE_RX = re.compile(
-    r"short[\s-]?squeez|squeez|short[\s-]?covering|liquidat|tasfiye|sıkışma", re.I)
+    r"short[\s-]?squeez|squeez|short[\s-]?covering|liquidat|tasfiye|sıkışma|"
+    r"(?:shorts?|short positions?)[^.]{0,60}(?:liquidat|wiped|squeez|flush)|"
+    r"(?:wip(?:e|es|ed)|flush(?:es|ed)?)[^.]{0,60}\bshorts?\b", re.I)
 LONGSQ_RX = re.compile(
     r"long[s]? (?:were |got |are )?liquidat|long[\s-]?squeez|longs? flush|uzun (?:pozisyon|tasfiye)", re.I)
 PUMP_RX = re.compile(
@@ -239,17 +241,27 @@ def web_research(inst, since_ts, now, diag=None):
 
 
 def fresh_bars(inst, market, diag=None):
-    """H1 (1 ay) + D1 (1 yıl) taze veri; Yahoo hata verirse taramanın verisi."""
+    """H1 (1 ay) + D1 (1 yıl) taze veri; kriptoda Binance → Yahoo → taramanın verisi."""
     inst = inst or {}
     out = {"h1": None, "d1": None, "src": "tarama", "shift": 0.0, "errors": []}
+    tv_sym = str(inst.get("tv") or "")
+    if tv_sym.upper().startswith("BINANCE:"):
+        try:
+            bsym = tv_sym.split(":", 1)[1]
+            out["h1"] = binance_bars(bsym, "1h", 720)
+            out["d1"] = binance_bars(bsym, "1d", 400)
+            out["src"] = "binance"
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append("binance: " + str(e)[:100])
     ysym = inst.get("yahoo")
-    if ysym:
+    if ysym and out["h1"] is None:
         try:
             h = yahoo_bars(ysym, "1h", "1mo")
             out["h1"] = h["bars"]
             out["src"] = "yahoo"
         except Exception as e:  # noqa: BLE001
             out["errors"].append("h1: " + str(e)[:100])
+    if ysym and out["d1"] is None:
         try:
             d = yahoo_bars(ysym, "1d", "1y")
             out["d1"] = d["bars"]
@@ -731,8 +743,9 @@ def _apply_learn(learn, guards, rep, now, extend=False, count=True):
     keep = []
     for g in guards or []:
         gg = dict(g)
-        gg["id"] = "%s:%s:%s:%d:%s" % (rep.get("id"), gg.get("kind"), gg.get("instrument"),
-                                       int(gg.get("dir") or 0), gg.get("setup") or "")
+        gg["id"] = "%s:%s:%s:%d:%s:%s" % (rep.get("id"), gg.get("kind"), gg.get("instrument"),
+                                         int(gg.get("dir") or 0), gg.get("setup") or "",
+                                         gg.get("bump") or "")
         gg["created"] = int(now)
         gg["source"] = rep.get("id")
         dup = None

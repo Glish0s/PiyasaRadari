@@ -197,19 +197,31 @@ def main():
         mk = markets.get(iid)
         if mk and mk.get("h1"):
             bars_ = mk["h1"]
+            lt_ = max((b["t"] for b in bars_), default=0)
+            # eski sürümdeki sanal bar "now" damgalıydı ve içinde bulunduğu saatin gerçek H1
+            # barını maskeliyordu (bar t=13:00 < last_bar_t=13:42 → hiç işlenmiyordu): düzelt.
+            # Ayrıca sanal barın "en lehte fiyatı" (best_px) gerçek sırayı bozmasın diye
+            # girişe geri alınır: o saatin gerçek barı baştan, kendi fitiliyle işlenir.
+            lb_ = int(sig.get("last_bar_t") or 0)
+            if lb_ and lb_ % 3600 != 0:
+                sig["last_bar_t"] = (lb_ // 3600 - 2) * 3600
+                sig["be_moved"] = False
+                sig["best_px"] = sig.get("entry")
             tvp0 = mk.get("tv_price")
-            if tvp0:
-                lt_ = max((b["t"] for b in bars_), default=0)
-                if now > lt_:
-                    # TradingView anlık fiyatından sanal bar: dolum / TP / SL'yi aynı
-                    # taramada yakalar (Yahoo H1 kapanışını beklemeden)
-                    bars_ = list(bars_) + [{"t": now, "o": float(tvp0), "h": float(tvp0),
-                                             "l": float(tvp0), "c": float(tvp0), "v": 0.0}]
+            if tvp0 and now > lt_:
+                # TradingView anlık fiyatından sanal bar: dolum / TP / SL'yi aynı
+                # taramada yakalar (H1 kapanışını beklemeden)
+                bars_ = list(bars_) + [{"t": now, "o": float(tvp0), "h": float(tvp0),
+                                         "l": float(tvp0), "c": float(tvp0), "v": 0.0}]
             try:
                 ev = simulate_signal(sig, bars_, mk["price"], now)
             except Exception as e:  # noqa: BLE001
                 diag["errors"].append(f"{sig.get('id')} sim: {repr(e)[:160]}")
                 ev = []
+            if tvp0 and now > lt_:
+                # sanal barın zamanı (now) saatin gerçek barından ileri: geri al ki saat
+                # kapanınca o saatin gerçek barı (yüksek/düşük fitiliyle) da işlensin
+                sig["last_bar_t"] = lt_
             # TradingView anlık fiyatı: limit girişe değtiyse dolumu hemen say
             # (Yahoo H1 kapanışı gecikse bile kullanıcının grafiğinde gördüğü dolum aynı taramada işlenir)
             tvp = mk.get("tv_price")
