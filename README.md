@@ -412,7 +412,8 @@ engine/
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi
   newscal.py                 geçmiş haber takvimi (TradingView, 14 günlük parçalar, state/news_calendar.json)
   paper.py                   kâğıt hesap (5000$ · 0.01 lot): sinyal olaylarını birebir işler, $ P&L, bildirim
-  postmortem.py              kayıp otopsisi: o anın barları + haber takvimi + Google News/Reddit
+  postmortem.py              kayıp otopsisi: o anın barları + haber takvimi + Google News +
+                             TradingView Fikirleri (topluluk akışı), geniş SL ölçümü, kural
                              başlıkları, geniş SL ölçümü, sebepler ve öğrenme kuralı (guard)
   scoring.py                 faktörler (flow + liquidity dahil), A+/A kapıları, plan, iptal,
                              ters tepme, haber sonrası teyit, tavsiye
@@ -694,9 +695,11 @@ Bir sinyal **SL** ile kapandığında motor o kaybı kendi başına inceler (`en
 2. **Ölçüm**: stop barı kaç ATR, son 3 saatte kaç R aleyhte gidilmiş, gün başından beri yüzde
    kaç hareket, stop sonrası fiyat kaç barda girişin kâr tarafına döndü, en fazla kaç R daha
    aleyhte gitti.
-3. **İnternet**: Google News RSS (İngilizce + Türkçe, son 2 gün) ve Reddit RSS (r/Bitcoin,
-   r/ethereum, r/Gold, r/Forex...) başlıkları okunur; başlıklarda sıkışma / tasfiye / haber izi
-   aranır. Hiçbir başlık uydurulmaz; raporda kaynağı ve saatiyle yazılır.
+3. **İnternet**: Google News RSS (İngilizce + Türkçe, son 2 gün) ve TradingView Fikirleri akışı
+   (`tradingview.com/feed/?symbol=<sembol>` — aynı sembolde traderların o saatlerdeki fikirleri)
+   okunur; başlıklarda sıkışma / tasfiye / haber izi aranır. Reddit RSS'i GitHub sunucularına
+   kapalı olduğu için (404/403) topluluk akışı TradingView'den alınır. Hiçbir başlık uydurulmaz;
+   raporda kaynağı ve saatiyle yazılır.
 4. **Geniş SL ölçümü**: "SL 1,25R / 1,5R / 2,0R olsaydı ne olurdu?" sorusu **gerçek sonraki
    barlarla** yanıtlanır: hayatta kalıyor mu, TP1'i kaç barda görüyor?
 5. **Rapor + bildirim**: `state/postmortems.json`'a yazılır, ntfy'ye "🩺 Kayıp raporu" gider;

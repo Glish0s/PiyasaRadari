@@ -702,8 +702,8 @@
               (h.source ? ' <span class="chip">' + esc(h.source) + '</span>' : "") + '</div>';
           }).join("");
           var forums = (p.forums || []).map(function (h) {
-            return '<div class="log-item"><b>' + clockTR(h.t) + '</b> · r/' + esc(h.sub || "") +
-              ' · ' + esc(h.title || "") + '</div>';
+            return '<div class="log-item"><b>' + clockTR(h.t) + '</b> · ' +
+              esc(h.sub || "forum") + ' · ' + esc(h.title || "") + '</div>';
           }).join("");
           var guards = (p.guards || []).map(function (g) {
             return '<li>' + esc(g.why || "") + '</li>';

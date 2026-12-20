@@ -49,23 +49,6 @@ NEWS_TERMS = {
     "USOIL": ("oil price wti", "petrol fiyatı"),
     "DXY": ("dollar index", "dolar endeksi"),
 }
-FORUM_SUBS = {
-    "BTCUSD": ["Bitcoin"],
-    "ETHUSD": ["ethereum"],
-    "XAUUSD": ["Gold"],
-    "XAGUSD": ["Silverbugs"],
-    "USOIL": ["oil"],
-    "DXY": ["Forex"],
-}
-FORUM_SUBS_GROUP = {
-    "crypto": ["CryptoCurrency"],
-    "fx": ["Forex"],
-    "index": ["stocks"],
-    "metal": ["Gold"],
-    "energy": ["oil"],
-    "dollar": ["Forex"],
-}
-
 SQUEEZE_RX = re.compile(
     r"short[\s-]?squeez|squeez|short[\s-]?covering|liquidat|tasfiye|sıkışma|"
     r"(?:shorts?|short positions?)[^.]{0,60}(?:liquidat|wiped|squeez|flush)|"
@@ -182,16 +165,19 @@ def news_search(term, lang="en", days=2):
     return parse_feed(_get_text(url), 60)
 
 
-def forum_search(sub):
-    """Reddit RSS (r/<sub> son gönderiler) — forumlarda ne konuşuluyor."""
-    url = "https://www.reddit.com/r/" + urllib.parse.quote(str(sub)) + "/new/.rss?limit=40"
-    txt = _get_text(url, headers={"Accept": "application/atom+xml, application/rss+xml, "
+def forum_search(tv_symbol, limit=40):
+    """TradingView Fikirleri akışı — o sembolde traderlar/forum ne yazıyor (ücretsiz RSS)."""
+    if not tv_symbol:
+        return []
+    url = ("https://www.tradingview.com/feed/?symbol="
+           + urllib.parse.quote(str(tv_symbol), safe=":"))
+    txt = _get_text(url, headers={"Accept": "application/rss+xml, application/xml, "
                                             "text/xml;q=0.9, */*;q=0.8"})
-    return parse_feed(txt, 40)
+    return parse_feed(txt, limit)
 
 
 def web_research(inst, since_ts, now, diag=None):
-    """O saatlerin gerçek internet başlıkları: Google News (EN+TR) + Reddit."""
+    """O saatlerin gerçek internet başlıkları: Google News (EN+TR) + TradingView fikirleri."""
     inst = inst or {}
     out = {"queries": [], "news": [], "forums": [], "ok": False, "forum_ok": False, "errors": []}
     iid = inst.get("id")
@@ -220,18 +206,17 @@ def web_research(inst, since_ts, now, diag=None):
     out["news"].sort(key=lambda x: -int(x.get("t") or 0))
     out["news"] = out["news"][:8]
     out["ok"] = bool(out["news"])
-    subs = FORUM_SUBS.get(iid) or FORUM_SUBS_GROUP.get(inst.get("group")) or []
-    for sub in subs[:1]:
-        items = forum_search(sub)
-        if not items and len(out["errors"]) < 6:
-            out["errors"].append("forum boş: r/" + str(sub))
-        for it in items:
-            t = int(it.get("t") or 0)
-            if t and t < since_ts:
-                continue
-            it2 = dict(it)
-            it2["sub"] = sub
-            out["forums"].append(it2)
+    # topluluk/forum akışı: TradingView fikirleri (aynı sembol)
+    items = forum_search(inst.get("tv"))
+    if not items and len(out["errors"]) < 6:
+        out["errors"].append("forum boş: " + str(inst.get("tv") or "?"))
+    for it in items:
+        t = int(it.get("t") or 0)
+        if t and t < since_ts:
+            continue
+        it2 = dict(it)
+        it2["sub"] = "TradingView Fikirleri"
+        out["forums"].append(it2)
     out["forums"].sort(key=lambda x: -int(x.get("t") or 0))
     out["forums"] = out["forums"][:4]
     out["forum_ok"] = bool(out["forums"])
@@ -380,7 +365,6 @@ def analyze_loss(sig, inst, bars, d1bars, news_events, web, dxy_bars, now):
         "ema20_dist_atr": None, "d1_dir": 0, "h4_dir": 0, "d1_basis": None,
         "continued_r": None, "reverted_bars": None, "favorable_after_r": None,
         "counterfactual": [], "news_cal": [], "news_heads": len((web or {}).get("news") or []),
-        "source_bars": "yahoo",
     }
     b = []
     for x in bars or []:
@@ -624,23 +608,31 @@ def lessons(m, causes, sig, inst):
 
 
 def guards_for(rep, now):
-    """Raporu canlı taramaya uygulanacak korumaya çevirir."""
+    """Raporu canlı taramaya uygulanacak korumaya çevirir (tek skor şartı + gerekirse kurgu kapatma)."""
     codes = {c["code"] for c in (rep.get("causes") or [])}
     iid = rep.get("instrument")
     d = int(rep.get("dir") or 0)
     out = []
+    bump = 0
+    hours = 0
+    why = ""
     if "short_squeeze" in codes or "long_squeeze" in codes:
-        out.append({"kind": "score_bump", "instrument": iid, "dir": d, "bump": 6, "hours": 24,
-                    "until": now + 24 * HOUR,
-                    "why": "sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa)"})
-    if "momentum_burst" in codes and ("dir_against_d1" in codes or "dir_against_h4" in codes):
-        out.append({"kind": "score_bump", "instrument": iid, "dir": d, "bump": 8, "hours": 24,
-                    "until": now + 24 * HOUR,
-                    "why": "trende karşı ani momentum kaybı: skor eşiği +8 (24 sa)"})
-    if "news_shock" in codes:
-        out.append({"kind": "score_bump", "instrument": iid, "dir": d, "bump": 5, "hours": 12,
-                    "until": now + 12 * HOUR,
-                    "why": "haber şoku sonrası aynı yöne sinyal: skor eşiği +5 (12 sa)"})
+        bump, hours = 6, 24
+        why = "sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa)"
+    if "momentum_burst" in codes:
+        if "dir_against_d1" in codes or "dir_against_h4" in codes:
+            if 8 > bump:
+                bump, hours = 8, 24
+                why = "trende karşı ani momentum kaybı: skor eşiği +8 (24 sa)"
+        elif bump < 4:
+            bump, hours = 4, 12
+            why = "ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa)"
+    if "news_shock" in codes and bump < 5:
+        bump, hours = 5, 12
+        why = "haber şoku sonrası aynı yöne sinyal: skor eşiği +5 (12 sa)"
+    if bump:
+        out.append({"kind": "score_bump", "instrument": iid, "dir": d, "bump": bump,
+                    "hours": hours, "until": now + hours * HOUR, "why": why})
     if "dir_against_d1" in codes and rep.get("setup") in ("SWEEP", "REVERSAL"):
         out.append({"kind": "block_setup", "instrument": iid, "dir": d, "setup": rep.get("setup"),
                     "hours": 12, "until": now + 12 * HOUR,
@@ -807,7 +799,7 @@ def report_text(rep):
             lines.append("• %s · %s%s" % (_fmt(h.get("t")), h.get("title"),
                                           (" (%s)" % h["source"]) if h.get("source") else ""))
     for h in (rep.get("forums") or [])[:2]:
-        lines.append("• forum r/%s · %s" % (h.get("sub") or "?", h.get("title")))
+        lines.append("• forum · %s" % h.get("title"))
     les = rep.get("lessons") or []
     if les:
         lines.append("")
@@ -936,6 +928,21 @@ def process(root, cfg, watchlist, loss_sigs, markets, now, diag=None):
         except Exception as e:  # noqa: BLE001
             if diag is not None:
                 diag.setdefault("errors", []).append("otopsi guncelleme: " + repr(e)[:120])
+    # kuralı yazılmamış raporlar (ör. eski sürümle üretilmiş) için korumayı tamamla
+    fixed = 0
+    for rep in (store.get("reports") or [])[:10]:
+        if rep.get("guards") or fixed >= 3:
+            continue
+        try:
+            gs = guards_for(rep, int(rep.get("t_out") or now))
+            gs = [g for g in gs if int(g.get("until") or 0) > int(now)]
+            if not gs:
+                continue
+            _apply_learn(learn, gs, rep, now, count=False)
+            fixed += 1
+            changed = True
+        except Exception:  # noqa: BLE001
+            continue
     if changed:
         store["reports"] = (store.get("reports") or [])[:MAX_REPORTS]
         store["updated"] = int(now)
