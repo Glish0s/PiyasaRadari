@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070a12">
 <title>Piyasa Radarı</title>
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 <div id="app">
   <header class="top">
+    <button id="btn-menu" class="icon-btn menu-btn" title="Menü" aria-label="Menü" aria-expanded="false" aria-controls="drawer">
+      <span class="hbar"></span><span class="hbar"></span><span class="hbar"></span>
+    </button>
     <div class="brand">
       <div class="logo" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="40" height="40">
@@ -32,6 +35,7 @@
     </div>
   </header>
 
+  <div id="view-home">
   <div class="statusline">
     <span id="pill-status" class="pill pill-muted">veri yükleniyor…</span>
     <span id="scan-time" class="muted"></span>
@@ -159,10 +163,37 @@
     <p id="foot-disclaimer">Yatırım tavsiyesi değildir.</p>
     <p class="muted small" id="foot-links"></p>
   </footer>
-</div>
+  </div><!-- /view-home -->
+
+  <div id="view-reports" class="hidden">
+    <section>
+      <div class="section-head">
+        <h2>Günlük Raporlar</h2>
+        <span class="hint" id="reports-hint">her gün 23:50'de</span>
+      </div>
+      <div id="reports-list" class="reports-list"></div>
+    </section>
+  </div><!-- /view-reports -->
+</div><!-- /app -->
+
+<div id="drawer-overlay" class="drawer-overlay hidden"></div>
+<aside id="drawer" class="drawer" aria-label="Menü">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-kicker">PİYASA RADARI</div>
+      <div class="drawer-title">Menü</div>
+    </div>
+    <button id="btn-drawer-close" class="icon-btn" title="Kapat" aria-label="Menüyü kapat">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <button class="drawer-item on" data-view="home" type="button"><span class="di-ic">🏠</span>Anasayfa</button>
+    <button class="drawer-item" data-view="reports" type="button"><span class="di-ic">📊</span>Günlük Raporlar</button>
+  </nav>
+  <div class="drawer-foot">Her gün 23:50'de (TR) o günün raporu burada hazır olur; rapor gelince ntfy'den <b>Günün raporu geldi</b> mesajı düşer.</div>
+</aside>
 
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<script src="config.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

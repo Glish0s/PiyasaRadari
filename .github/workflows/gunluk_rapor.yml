@@ -1,0 +1,58 @@
+name: Gun Sonu Raporu
+# Her gun Turkiye saati 23:50'de (20:50 UTC) gun sonu raporu uretir:
+#   - reports/<YYYY-MM-DD>/ klasorune rapor.html (grafiklerle), rapor.md, rapor.json
+#     ve grafik-gunluk.png / grafik-hesap.png yazar,
+#   - raporu telefonuna mesaj olarak gonderir (ntfy + varsa Telegram),
+#   - reports/index.html arsivini yeniler.
+# Dashboard'dan (web/) tamamen bagimsizdir; yalnizca reports/ klasoruyle ilgilenir.
+# Ilk kez push edince (kod yolu tetikler) bir kez ornek rapor gonderir; elle
+# denemek icin: Actions -> Gun Sonu Raporu -> Run workflow.
+on:
+  schedule:
+    - cron: "50 20 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "engine/daily_report.py"
+      - "engine/report_view.py"
+      - ".github/workflows/gunluk_rapor.yml"
+permissions:
+  contents: write
+concurrency:
+  group: "gunluk-rapor"
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gun sonu raporu
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python3 engine/daily_report.py --schedule
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 engine/daily_report.py --force
+          else
+            python3 engine/daily_report.py
+          fi
+      - name: Raporu kaydet
+        if: always()
+        run: |
+          git config user.name "piyasa-radari-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add reports/ || true
+          if git diff --cached --quiet; then
+            echo "rapor degismedi"
+          else
+            git commit -m "rapor: gun sonu $(date -u +%F)"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git push || (sleep 5; git pull --rebase --autostash || true; git push)
+          fi

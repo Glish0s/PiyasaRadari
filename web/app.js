@@ -20,6 +20,8 @@
     loading: false,
     newCount: 0,
     settingsInit: false,
+    view: "home",
+    reports: null,
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -100,6 +102,98 @@
       });
     });
     return chain;
+  }
+
+  /* ---------- günlük raporlar ---------- */
+  function reportsBase() {
+    return "https://raw.githack.com/" + OWNER + "/" + REPO + "/" + (BRANCHES[0] || "main") + "/reports/";
+  }
+
+  function fetchReports() {
+    var urls = [];
+    var i;
+    for (i = 0; i < BRANCHES.length; i++) {
+      urls.push("https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/" + BRANCHES[i] + "/reports/list.json?t=" + Date.now());
+    }
+    for (i = 0; i < BRANCHES.length; i++) {
+      urls.push("https://cdn.jsdelivr.net/gh/" + OWNER + "/" + REPO + "@" + BRANCHES[i] + "/reports/list.json?t=" + Date.now());
+    }
+    var chain = Promise.reject(new Error("rapor listesi yok"));
+    urls.forEach(function (u) {
+      chain = chain.catch(function () {
+        return fetch(u, { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+      });
+    });
+    return chain;
+  }
+
+  function loadReports() {
+    var el = qs("#reports-list");
+    if (!el) return;
+    if (!state.reports) {
+      el.innerHTML = '<div class="report-empty">Raporlar yükleniyor…</div>';
+    }
+    fetchReports().then(function (data) {
+      var list = Array.isArray(data) ? data : (data && Array.isArray(data.reports) ? data.reports : []);
+      state.reports = list;
+      renderReports();
+    }).catch(function () {
+      if (state.reports && state.reports.length) { renderReports(); return; }
+      el.innerHTML = '<div class="report-empty">Henüz günlük rapor yok.<br>Motor her gün 23:50\'de (TR) raporu hazırlar; rapor gelince ntfy\'den <b>"Günün raporu geldi"</b> mesajı düşer. İlk rapor için Actions → <b>Gun Sonu Raporu</b> → Run workflow.</div>';
+    });
+  }
+
+  function renderReports() {
+    var el = qs("#reports-list");
+    var hint = qs("#reports-hint");
+    if (!el) return;
+    var list = state.reports || [];
+    if (!list.length) {
+      el.innerHTML = '<div class="report-empty">Henüz günlük rapor yok.<br>Motor her gün 23:50\'de (TR) raporu hazırlar; rapor gelince ntfy\'den <b>"Günün raporu geldi"</b> mesajı düşer. İlk rapor için Actions → <b>Gun Sonu Raporu</b> → Run workflow.</div>';
+      if (hint) hint.textContent = "her gün 23:50'de";
+      return;
+    }
+    if (hint) hint.textContent = list.length + " rapor · en yeni üstte";
+    el.innerHTML = list.map(function (r) {
+      var day = String((r && r.day) || "");
+      var tone = String((r && r.tone) || "muted");
+      var url = reportsBase() + encodeURIComponent(day) + "/rapor.html";
+      return '<a class="report-item ' + esc(tone) + '" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+        '<div class="ri-main"><div class="ri-day">' + esc((r && r.day_label) || day) + '</div>' +
+        '<div class="ri-head">' + esc((r && r.headline) || "") + '</div></div>' +
+        '<div class="ri-pnl ' + esc(tone) + '">' + esc((r && r.pnl_txt) || "") + '</div></a>';
+    }).join("");
+  }
+
+  /* ---------- menü (üç çizgi çekmecesi) ---------- */
+  function openDrawer() {
+    var d = qs("#drawer"), o = qs("#drawer-overlay"), b = qs("#btn-menu");
+    if (d) d.classList.add("open");
+    if (o) o.classList.remove("hidden");
+    if (b) { b.classList.add("on"); b.setAttribute("aria-expanded", "true"); }
+  }
+
+  function closeDrawer() {
+    var d = qs("#drawer"), o = qs("#drawer-overlay"), b = qs("#btn-menu");
+    if (d) d.classList.remove("open");
+    if (o) o.classList.add("hidden");
+    if (b) { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); }
+  }
+
+  function setView(name) {
+    state.view = name === "reports" ? "reports" : "home";
+    var home = qs("#view-home"), rep = qs("#view-reports");
+    if (home) home.classList.toggle("hidden", state.view !== "home");
+    if (rep) rep.classList.toggle("hidden", state.view !== "reports");
+    $$(".drawer-item").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-view") === state.view);
+    });
+    closeDrawer();
+    if (state.view === "reports") loadReports();
+    try { window.scrollTo(0, 0); } catch (e) { /* yoksay */ }
   }
 
   function refresh(manual) {
@@ -948,11 +1042,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "10") {
-      fl.setAttribute("data-ver", "10");
+    if (fl && fl.getAttribute("data-ver") !== "11") {
+      fl.setAttribute("data-ver", "11");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 10';
+        'sürüm 11';
     }
   }
 
@@ -1140,8 +1234,26 @@
 
   /* ---------- bağlama ---------- */
   function bind() {
-    qs("#btn-refresh").addEventListener("click", function () { refresh(true); });
+    qs("#btn-refresh").addEventListener("click", function () {
+      refresh(true);
+      if (state.view === "reports") loadReports();
+    });
     qs("#btn-bell").addEventListener("click", askNotif);
+    var mb = qs("#btn-menu");
+    if (mb) mb.addEventListener("click", function () {
+      var d = qs("#drawer");
+      if (d && d.classList.contains("open")) closeDrawer(); else openDrawer();
+    });
+    var dc = qs("#btn-drawer-close");
+    if (dc) dc.addEventListener("click", closeDrawer);
+    var ov = qs("#drawer-overlay");
+    if (ov) ov.addEventListener("click", closeDrawer);
+    $$(".drawer-item").forEach(function (b) {
+      b.addEventListener("click", function () { setView(b.getAttribute("data-view")); });
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") closeDrawer();
+    });
     qs("#btn-save").addEventListener("click", saveSettings);
     qs("#btn-test-push").addEventListener("click", testPush);
     qs("#signals").addEventListener("click", function (ev) {

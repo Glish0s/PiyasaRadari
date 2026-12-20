@@ -181,6 +181,10 @@ Her sinyal için motor şunları üretir:
 
 `web/index.html` — telefon için tasarlanmış koyu temalı terminal:
 
+- **Menü (sol üstteki üç çizgi)**: çekmece açılır → **Anasayfa** ya da **Günlük Raporlar**.
+  Günlük Raporlar `reports/list.json`'u okur, her günün raporunu listeler (kâr/zarar rengiyle);
+  bir güne dokununca o günün raporu (grafiklerle) açılır. Rapor gelince ntfy'den
+  "📊 Günün raporu geldi — incelemek için basın" mesajı düşer.
 - **Kâğıt hesap**: 5000$ · 0.01 lot XAUUSD simülasyonu — bakiye/özkaynak/kâr-zarar kartları, açık
   kâğıt işlem, olay günlüğü (giriş doldu, TP1/2/3, SL, süre doldu) ve kapanan kâğıt işlemler.
 - **Aktif sinyaller**: skor halkası, yön/not, R-merdiveni (SL → Giriş → TP1/TP2/TP3 görsel
@@ -235,9 +239,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=6` ile aç ya da sayfayı yenile. Altbilgide "sürüm 6" yazmalı.
+  adresi `…/web/index.html?v=11` ile aç ya da sayfayı yenile. Altbilgide "sürüm 11" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=6` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=11` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -246,6 +250,40 @@ Kurulum (2 dakika):
 
 Bildirim içeriği: yön, skor, kurgu, giriş (ve bölge), SL, TP1/TP2/TP3, R:R, lot ve risk ($),
 iptal koşulu, geçerlilik süresi, tavsiye ve gerekçeler.
+
+### Gün sonu raporu (dashboard'dan bağımsız)
+
+`engine/daily_report.py` + `engine/report_view.py` + `.github/workflows/gunluk_rapor.yml`:
+her gün Türkiye saati **23:50**'de (20:50 UTC) `state/` verilerinden **aşırı sade** bir gün
+sonu raporu üretir ve telefonuna **mesaj** olarak gönderir (ntfy + varsa Telegram).
+Dashboard'a yazmaz; raporlar kendi klasöründe yaşar (dashboard yalnızca sol üstteki menüden
+**Günlük Raporlar** seçilince `reports/list.json`'u okuyup listeler):
+
+- `reports/<YYYY-MM-DD>/rapor.html` — telefon için sade rapor: büyük özet kartları, "Bugün ne
+  oldu?" maddeleri, **son 14 günün kâr/zarar çubukları**, **hesabın son 30 günü çizgisi**,
+  **sinyal karnesi** (kazanan/kaybeden halkası + enstrümana göre çubuklar), bugün kapanan
+  işlemler ve "Yarın için" notları (geçici korumalar + yaklaşan önemli haberler).
+- `reports/<YYYY-MM-DD>/grafik-gunluk.png`, `grafik-hesap.png` — aynı grafiklerin PNG hali
+  (sıfır bağımlılık, `snapshot.Canvas`).
+- `reports/<YYYY-MM-DD>/rapor.md` — sade yazı özeti; `rapor.json` — veri + gönderim kaydı.
+- `reports/index.html` — tüm günlerin arşivi; `reports/list.json` — dashboard'un
+  **Günlük Raporlar** listesi (gün, başlık, kâr/zarar, renk; en yeni üstte).
+
+Mesaj başlığı **"📊 Günün raporu geldi"** olur; metin "incelemek için basın" diye başlar,
+arkasından aşırı sade özet gelir (dashboard'a bakmadan okunur): "Bugün kâğıt hesap 7,34 $
+kaybetti. 2 işlem kapandı: 2 zararlı...", hesap bakiyesi ve rapordaki grafik bağlantısı.
+**Rapor dosyası (`rapor-<gün>.html`) mesajın ekinde gelir** (ntfy eki PUT ile yüklenir;
+uygulamada bildirimin ekinden açılır/indirilir; ntfy eki ~3 saat sonra silinir — bildirime
+dokununca rapor da açılır). Telegram doldurulduysa aynı dosya `sendDocument` ile belge olarak
+gider. Rapor linki `raw.githack.com/<owner>/<repo>/main/reports/<gün>/rapor.html`, PNG linki
+`raw.githubusercontent.com/.../reports/<gün>/grafik-gunluk.png` olur (`config.json → snap_base`,
+`repo_url`). Ek gönderilemezse otomatik olarak normal metin mesajına düşer.
+
+- Zamanlanmış koşu günde bir kez mesaj atar (`--schedule`); aynı gün ikinci kez göndermez.
+  Elle: Actions → **Gun Sonu Raporu** → Run workflow (`--force`, her zaman gönderir). Kod yolu
+  (push) tetiklendiğinde o gün henüz gönderilmediyse bir örnek rapor gönderir.
+- Deneme: `python3 engine/daily_report.py --day 2026-02-21 --no-send` (yalnız dosya üretir).
+  Rapor klasörü iş akışı tarafından commit'lenir (`rapor: gun sonu <gün>`).
 
 ---
 
@@ -421,6 +459,8 @@ engine/
                              ters tepme, haber sonrası teyit, tavsiye
   state.py                   sinyal simülasyonu, performans, sonuç geçmişi, ağırlık/eşik öğrenimi
   notify.py                  ntfy (eylem düğmeleri) + Telegram, sinyal/olay/hata raporu (Türkçe)
+  report_view.py             gün sonu raporu çizimi (HTML + satır içi SVG, Markdown, PNG)
+  daily_report.py            gün sonu raporu: topla → reports/<gün>/ yaz → mesaj gönder (dashboard'sız)
   main.py                    orkestrasyon (tek tarama) + portföy risk kalkanı + görsel + hata bildirimi
   watch.py                   nöbetçi: ~5,5 saat ayakta kalıp 10 dakikada bir main.py koşar (cron az tetikliyor)
   backtest.py                walk-forward geçmiş test (son ~2 yıl)
@@ -428,6 +468,7 @@ engine/
   diagnose.py                tani raporu
 .github/workflows/radar.yml     cron + nöbetçi döngü + tarama + durum commit + tani
 .github/workflows/backtest.yml  geçmiş test (elle + haftada bir)
+.github/workflows/gunluk_rapor.yml  her gün 23:50 (TR) gün sonu raporu + mesaj + reports/ commit
 web/
   index.html, app.css, app.js, config.js   dashboard (TradingView + ntfy SSE + sonuçlar + backtest)
 state/
@@ -439,6 +480,14 @@ state/
   diagnostics.json           son taramanın tanısı
   backtest.json              walk-forward geçmiş test sonucu
   snaps/<sinyal>.png         sinyal anı grafiği (son 120 H1 mumu, giriş/SL/TP işaretli)
+reports/                       gün sonu raporları (dashboard'dan bağımsız)
+  <YYYY-MM-DD>/rapor.html       sade rapor + grafikler (satır içi SVG)
+  <YYYY-MM-DD>/rapor.md         sade yazı özeti
+  <YYYY-MM-DD>/rapor.json       veri + gönderim kaydı
+  <YYYY-MM-DD>/grafik-gunluk.png son 14 gün kâr/zarar (PNG)
+  <YYYY-MM-DD>/grafik-hesap.png son 30 gün hesap bakiyesi (PNG)
+  index.html                    tüm günlerin arşivi (en yeni üstte)
+  list.json                     dashboard "Günlük Raporlar" listesi (gün/başlık/kâr-zarar/renk)
 index.html                   kök yönlendirme → web/index.html
 ```
 
