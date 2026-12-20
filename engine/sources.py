@@ -230,6 +230,23 @@ def _apply_basis(market, spot_symbol, log):
         log["warnings"].append(f"Spot baz farkı çok büyük ({off:+.2f}); düzeltme yapılmadı")
 
 
+def tv_quote(tv_symbol):
+    """TradingView scanner'dan anlık fiyat (kullanıcının gördüğü grafikle aynı besleme)."""
+    if not tv_symbol:
+        return None
+    url = ("https://scanner.tradingview.com/symbol?symbol=" +
+           urllib.parse.quote(str(tv_symbol), safe="") +
+           "&fields=close,open,high,low,volume")
+    d = get_json(url, timeout=15, retries=1, headers={
+        "Origin": "https://www.tradingview.com",
+        "Referer": "https://www.tradingview.com/",
+    })
+    if not isinstance(d, dict) or d.get("close") is None:
+        return None
+    return {"price": float(d["close"]), "open": d.get("open"), "high": d.get("high"),
+            "low": d.get("low"), "volume": d.get("volume")}
+
+
 def load_market(inst, now, diag, cfg):
     log = {"sources": [], "warnings": []}
     market = None
@@ -286,6 +303,18 @@ def load_market(inst, now, diag, cfg):
             log["warnings"].append("stooq: " + str(e)[:120])
     if market is None:
         raise SourceError("veri alınamadı: " + "; ".join(log["warnings"]))
+    # TradingView fiyatı: kullanıcının grafikle gördüğü anlık fiyat (Yahoo gecikmesi/farkı yerine)
+    try:
+        tq = tv_quote(inst.get("tv"))
+        if tq and tq.get("price"):
+            yp = float(market.get("price") or 0.0)
+            if yp > 0 and abs(tq["price"] - yp) / yp > 0.001:
+                log["warnings"].append(f"tv fiyat farkı: yahoo {yp} → tv {tq['price']}")
+            market["tv_price"] = round(float(tq["price"]), 6)
+            market["price"] = round(float(tq["price"]), 6)
+            log["sources"].append("tv-fiyat")
+    except Exception as e:  # noqa: BLE001
+        log["warnings"].append("tv: " + str(e)[:100])
     market["d1"] = closed_bars(market["d1"], 86400, now)
     market["degraded"] = False
     if market.get("h1"):
