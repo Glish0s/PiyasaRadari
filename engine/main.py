@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from util import read_json, write_json, append_jsonl, fmt_num
 from sources import load_market, load_context
-from scoring import analyze, GRADE_ORDER
+from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
                     default_perf, counted_signal)
 from notify import notify_new, notify_event, notify_failure
@@ -103,6 +103,19 @@ def main():
     hist_path = os.path.join(root, "state", "history.jsonl")
 
     perf = read_json(perf_path, None) or default_perf(cfg)
+    # eski sürümden kalan state/performance.json alanlarını tamamla:
+    # hiç kapanış olmadıysa öğrenme hiç çalışmadı → ağırlık/eşik config ve DEFAULT_WEIGHTS'tır
+    st_n = int((perf.get("stats") or {}).get("n") or 0)
+    if st_n == 0 and not (perf.get("log") or []):
+        perf["weights"] = dict(DEFAULT_WEIGHTS)
+        perf["thresholds"] = {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}}
+    else:
+        wcur = perf.setdefault("weights", {})
+        for k_, v_ in DEFAULT_WEIGHTS.items():
+            wcur.setdefault(k_, v_)
+        thcur = perf.setdefault("thresholds", {})
+        thcur.setdefault("global", int(cfg.get("min_score_a_plus", 70)))
+        thcur.setdefault("per_instrument", {})
     prev = read_json(sig_path, {}) or {}
     prev_active = prev.get("active_signals") or []
     diag = {"ok": True, "version": VERSION, "started": now, "errors": [],

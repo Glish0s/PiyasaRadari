@@ -26,7 +26,7 @@ def default_perf(cfg):
         "by_instrument": {}, "by_setup": {}, "by_grade": {},
         "equity": [],
         "thresholds": {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}},
-        "weights": {k: 1.0 for k in DEFAULT_WEIGHTS},
+        "weights": dict(DEFAULT_WEIGHTS),
         "log": [], "history": [], "counts": {"signals_total": 0, "closed": 0},
     }
 

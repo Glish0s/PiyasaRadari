@@ -781,19 +781,25 @@
     });
   }
 
+  function safe(name, fn) {
+    try { fn(); } catch (e) {
+      if (window.console && console.warn) console.warn(name, e);
+    }
+  }
+
   function render() {
     var st = state.signals;
     if (!st) return;
-    renderStatus();
-    renderBanner();
-    renderStats();
-    renderSignals();
-    renderScanner();
-    renderPerf();
-    renderPaper();
-    renderRegime();
-    renderNews();
-    renderBacktest();
+    safe("durum", renderStatus);
+    safe("uyari", renderBanner);
+    safe("istatistik", renderStats);
+    safe("sinyaller", renderSignals);
+    safe("tarayici", renderScanner);
+    safe("performans", renderPerf);
+    safe("kagit", renderPaper);
+    safe("rejim", renderRegime);
+    safe("haber", renderNews);
+    safe("gecmis test", renderBacktest);
     if (!state.selected) {
       var rows = st.watch || [];
       var xau = rows.filter(function (r) { return r.id === "XAUUSD"; })[0];
@@ -807,6 +813,13 @@
     if (state.selected && !state.chartSymbol) showChart(state.selected);
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
+    var fl = qs("#foot-links");
+    if (fl && fl.getAttribute("data-ver") !== "5") {
+      fl.setAttribute("data-ver", "5");
+      fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
+        '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
+        'sürüm 5';
+    }
   }
 
   /* ---------- TradingView ---------- */
@@ -956,7 +969,8 @@
     box.innerHTML = '<div>Telefondan anında bildirim için <b>ntfy</b> uygulamasında şu konuya abone ol:</div>' +
       '<div class="mono">' + esc(topic) + '</div>' +
       '<div><a href="' + esc(server + "/" + topic) + '" target="_blank" rel="noopener">' + esc(server + "/" + topic) + '</a></div>' +
-      '<div class="muted small">Tarayıcı açıkken bu sayfa konuyu dinler; arka planda bildirim ntfy uygulamasına düşer. Konu herkese açık bir kanaldır; özel tutmak için config.json içinden değiştir.</div>';
+      '<div class="muted small">Bildirimler ntfy uygulamasına düşer; bu tarayıcı sayfası ntfy.sh\'yi doğrudan okuyup yazamaz (ntfy.sh başka sitelerin tarayıcıdan yayınlamasını engelliyor). Konu herkese açık bir kanaldır; özel tutmak için config.json içinden değiştir.</div>' +
+      '<div class="muted small"><b>Bildirim testi:</b> üstteki düğme GitHub Actions\'ta "Piyasa Radari Test Bildirimi" sayfasını açar → <b>Run workflow</b>\'a bas, test push\'u birkaç saniyede gelir.</div>';
   }
 
   function saveSettings() {
@@ -975,32 +989,19 @@
     toast("Kaydedildi", "Lot hesapları " + a + "$ hesap ve %" + r + " riskle güncellendi.", "ok");
   }
 
+  function testWorkflowUrl() {
+    return "https://github.com/" + OWNER + "/" + REPO + "/actions/workflows/test_push.yml";
+  }
+
   function testPush() {
-    var st = state.signals || {};
-    var nt = st.ntfy || {};
-    var server = (nt.server || "https://ntfy.sh").replace(/\/$/, "");
-    var topic = nt.topic || "";
-    if (!topic) { toast("ntfy konusu yok", "config.json içindeki ntfy_topic boş.", "warn"); return; }
-    var body = {
-      topic: topic,
-      title: "Piyasa Radarı test",
-      priority: 3,
-      tags: ["bell"],
-      message: "Bildirim testi başarılı · " + new Date().toLocaleTimeString("tr-TR") +
-        "\nA+ sinyaller bu kanala düşecek. Abone: " + server + "/" + topic,
-    };
-    fetch(server + "/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      toast("Test bildirimi gönderildi", "ntfy uygulamasında " + topic + " konusuna abone olmalısın.", "ok");
-      notify("Piyasa Radarı", "Test bildirimi gönderildi.");
-    }).catch(function (e) {
-      notify("Piyasa Radarı test", "Bildirim testi (tarayıcı)");
-      toast("Test gönderilemedi", String((e && e.message) || e) + " — tarayıcı bildirimi denendi.", "warn");
-    });
+    // ntfy.sh başka sitelerin tarayıcıdan yayınlamasını engeller (403/CORS) →
+    // test bildirimi motorun sunucusundan (GitHub Actions) gönderilir.
+    var url = testWorkflowUrl();
+    try {
+      window.open(url, "_blank", "noopener");
+    } catch (e) { /* yoksay */ }
+    toast("Run workflow'a bas", "GitHub'da 'Run workflow' → test bildirimi birkaç saniyede gelir.", "ok");
+    notify("Piyasa Radarı test", "GitHub'da Run workflow'a bas → test bildirimi gelir.");
   }
 
   /* ---------- bağlama ---------- */

@@ -227,8 +227,17 @@ Kurulum (2 dakika):
 1. Telefonuna **ntfy** uygulamasını kur (App Store'da "ntfy" — ntfy.sh resmî uygulaması).
 2. Uygulamada **+ (Abone ol / Subscribe)** → konu adı: `config.json` içindeki `ntfy_topic`
    (varsayılan: `piyasa-radari-g7x2m9q4`).
-3. Dashboard'daki **Bildirim testi** düğmesine bas → telefonuna test bildirimi düşer.
-4. Motor ilk A+ sinyalini ürettiğinde bildirim otomatik gelir.
+3. **Bildirim testi**: ntfy.sh başka sitelerin tarayıcı sayfalarından yayın yapmasına izin vermez
+   (403/CORS) — bu yüzden dashboard'daki "Bildirim testi" düğmesi GitHub Actions'ta
+   **Piyasa Radari Test Bildirimi** iş akışını açar; **Run workflow**'a basınca test bildirimi birkaç
+   saniyede telefonuna düşer (motorun canlı bildirimleriyle aynı yol). Actions → **Piyasa Radari
+   Test Bildirimi** → Run workflow doğrudan da kullanılabilir.
+4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
+
+- **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
+  adresi `…/web/index.html?v=5` ile aç ya da sayfayı yenile. Altbilgide "sürüm 5" yazmalı.
+- **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=5` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -365,8 +374,9 @@ Her satır bir enstrümandır:
     kurulumların eksikleri (`needs`) yazar.
   - **Grafik yüklenmedi**: TradingView script'i engellenmiş olabilir; sayfadaki "TradingView'da aç"
     bağlantısı yeni sekmede açar.
-  - **Bildirim gelmiyor**: ntfy uygulamasında konu adının birebir aynı olduğundan emin ol; dashboard'da
-    "Bildirim testi" ile kontrol et.
+  - **Bildirim gelmiyor**: ntfy uygulamasında konu adının birebir aynı olduğundan emin ol; dashboard'daki
+    "Bildirim testi" düğmesi Actions'taki **Piyasa Radari Test Bildirimi** sayfasını açar → Run workflow
+    ile test bildirimi motorun sunucusundan gönderilir (tarayıcı ntfy.sh'ye yayın yapamaz).
   - **Yahoo 429 / kaynak yedeği**: `diagnostics → instruments → <sembol> → warnings` içinde
     "yahoo: HTTP 429" görürsen o taramada Yahoo geçici olarak limitlenmiştir; motor otomatik olarak
     Twelve Data (anahtar varsa) → Coinbase (kripto/PAXG) → Frankfurter/Stooq → günlük mod sırasıyla
@@ -601,6 +611,11 @@ maxDD −6,0R** (A n=584 → PF 1,55; A+ n=83). Yani hedef (%80+) tutuldu, ama i
 10. **Not**: haber filtresi tek başına kazanma oranını yükseltmedi (aynı TP1'de haberli koşu
     %59,1'e karşı habersiz %60,8 test; fark gürültü düzeyinde) — asıl etki TP1 geometrisinden geldi;
     haber verisi artık geçmiş testte var ve `news_skips` ile raporlanıyor.
+11. **Canlı eşik hatası düzeltildi**: `state/performance.json` ilk sürümden kalma **eşik 85** ve
+    eksik ağırlık listesiyle (flow/liquidity yok) duruyordu; bu yüzden canlı motor A+ için skor ≥85
+    istiyor, neredeyse hiç sinyal üretmiyordu (geçmiş test eşiği 70'te kalibre edilmişti). Artık hiç
+    kapanış yoksa (`stats.n = 0`, `log` boş) motor ağırlık ve eşiği config.json +
+    `DEFAULT_WEIGHTS`'tan alır (eşik 70), böylece canlı skorlama geçmiş testle aynı olur.
 
 ### Kâğıt hesap (5000$ · 0.01 lot simülasyonu)
 

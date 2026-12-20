@@ -1,0 +1,22 @@
+name: Piyasa Radari Test Bildirimi
+# Dashboard'daki "Bildirim testi" düğmesi bu sayfaya gelir: Run workflow → ntfy'ye test
+# bildirimi birkaç saniyede düşer (tarayıcı ntfy.sh'ye yayın yapamaz; motor sunucudan yapar).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: "Test bildirimi"
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python3 engine/testpush.py
