@@ -260,9 +260,10 @@ Dashboard'a yazmaz; raporlar kendi klasöründe yaşar (dashboard yalnızca sol 
 **Günlük Raporlar** seçilince `reports/list.json`'u okuyup listeler):
 
 - `reports/<YYYY-MM-DD>/rapor.html` — telefon için sade rapor: büyük özet kartları, "Bugün ne
-  oldu?" maddeleri, **son 14 günün kâr/zarar çubukları**, **hesabın son 30 günü çizgisi**,
-  **sinyal karnesi** (kazanan/kaybeden halkası + enstrümana göre çubuklar), bugün kapanan
-  işlemler ve "Yarın için" notları (geçici korumalar + yaklaşan önemli haberler).
+  oldu?" maddeleri, **hatalar ve çözümü** (sorun nerede, nasıl düzeltilir), **son 14 günün
+  kâr/zarar çubukları**, **hesabın son 30 günü çizgisi**, **sinyal karnesi** (kazanan/kaybeden
+  halkası + enstrümana göre çubuklar), bugün kapanan işlemler ve "Yarın için" notları (geçici
+  korumalar + yaklaşan önemli haberler).
 - `reports/<YYYY-MM-DD>/grafik-gunluk.png`, `grafik-hesap.png` — aynı grafiklerin PNG hali
   (sıfır bağımlılık, `snapshot.Canvas`).
 - `reports/<YYYY-MM-DD>/rapor.md` — sade yazı özeti; `rapor.json` — veri + gönderim kaydı.
@@ -278,6 +279,14 @@ dokununca rapor da açılır). Telegram doldurulduysa aynı dosya `sendDocument`
 gider. Rapor linki `raw.githack.com/<owner>/<repo>/main/reports/<gün>/rapor.html`, PNG linki
 `raw.githubusercontent.com/.../reports/<gün>/grafik-gunluk.png` olur (`config.json → snap_base`,
 `repo_url`). Ek gönderilemezse otomatik olarak normal metin mesajına düşer.
+
+- **Hatalar ve çözümü** paneli: `state/diagnostics.json`'daki sorunlar (motor hataları, kendi
+  kendini test, veri kaynağı/eksik veri, bildirim gitmemesi) aşırı sade yazılır; her birinin
+  altında **Çözüm:** satırı ne yapılacağını söyler (ör. "Yahoo 429 → bir şey yapmana gerek yok,
+  sonraki taramada düzelir; sık olursa config.json → twelvedata_key"). Normal notlar (TV fiyat
+  farkı, spot baz düzeltmesi) listeye girmez. Sorun yoksa "✓ Her şey yolunda" yazar. Mesajda
+  sorun varsa kısa bir "Sorun: N tane · ... (çözümü raporda)" satırı da düşer; yalnız küçük
+  uyarı varsa "Not: N küçük uyarı var (çözümü raporda)" yazar.
 
 - Zamanlanmış koşu günde bir kez mesaj atar (`--schedule`); aynı gün ikinci kez göndermez.
   Elle: Actions → **Gun Sonu Raporu** → Run workflow (`--force`, her zaman gönderir). Kod yolu

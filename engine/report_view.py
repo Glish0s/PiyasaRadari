@@ -342,6 +342,14 @@ ul.notes li:first-child{border-top:0;padding-top:0}
 .empty{font-size:13px;color:#8b98b3;margin:4px 0}
 footer{margin-top:20px;font-size:11.5px;color:#6f7d99;line-height:1.55}
 footer p{margin:0 0 6px}
+.fixes{margin:0;padding:0;list-style:none}
+.fixes li{padding:9px 0;border-top:1px solid #162038}
+.fixes li:first-child{border-top:0;padding-top:2px}
+.fx-p{font-size:13.5px;color:#dbe2f0;line-height:1.45}
+.fx-k{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;margin-right:6px;background:rgba(239,68,68,.14);color:#fca5a5;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
+.fx-s{font-size:12.5px;color:#93a0b8;line-height:1.5;margin-top:4px}
+.fx-s b{color:#cbd5e1;font-weight:600}
+.okline{font-size:13px;color:#4ade80;margin:0}
 """
 
 
@@ -426,6 +434,19 @@ def build_html(rep, urls=None):
     body.append(cards_html)
     body.append('<section class="panel"><h2>Bugün ne oldu?</h2>'
                 '<ul class="plain">' + lines_html + '</ul></section>')
+    probs = rep.get("problems") or []
+    if probs:
+        pitems = []
+        for p in probs:
+            pitems.append(
+                '<li><div class="fx-p"><span class="fx-k">' + _se(p.get("kind") or "Sorun") + '</span>'
+                + _se(p.get("what") or "") + '</div>'
+                '<div class="fx-s"><b>Çözüm:</b> ' + _se(p.get("fix") or "") + '</div></li>')
+        probs_html = ('<ul class="fixes">' + "".join(pitems) + '</ul>'
+                      '<div class="caption">Sorunlar son taramanın tanısına (state/diagnostics.json) göre yazılır.</div>')
+    else:
+        probs_html = '<p class="okline">✓ Her şey yolunda — motor, veri ve bildirimlerde sorun yok.</p>'
+    body.append('<section class="panel"><h2>Hatalar ve çözümü</h2>' + probs_html + '</section>')
     body.append('<section class="panel"><h2>Son 14 günün kârı / zararı</h2>'
                 + svg_daily_bars(rep.get("daily") or []) +
                 '<div class="caption">Yeşil çubuk kâr, kırmızı çubuk zarar (dolar).</div></section>')
@@ -465,6 +486,15 @@ def build_md(rep, urls=None):
     out.append("## Bugün ne oldu?")
     for s in rep.get("lines") or []:
         out.append("- " + str(s))
+    out.append("")
+    out.append("## Hatalar ve çözümü")
+    probs = rep.get("problems") or []
+    if probs:
+        for p in probs:
+            out.append("- **" + str(p.get("kind") or "Sorun") + ":** " + str(p.get("what") or ""))
+            out.append("  - Çözüm: " + str(p.get("fix") or ""))
+    else:
+        out.append("- Sorun yok — motor, veri ve bildirimlerde her şey yolunda.")
     out.append("")
     trades = rep.get("today_trades") or []
     out.append("## Bugün kapanan işlemler")

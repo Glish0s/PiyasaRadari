@@ -127,6 +127,50 @@ def _outcome(t):
     return "be"
 
 
+# ---------------------------------------------------------------- hatalar / çözüm
+def _fix_for(text):
+    """Bir hataya göre aşırı sade 'nerede, nasıl düzeltilir' cümlesi döner."""
+    t = str(text).lower()
+    if "429" in t or "too many requests" in t or "istek sınır" in t:
+        return ("Yahoo geçici olarak isteklerini sınırladı. Bir şey yapmana gerek yok; sonraki taramada düzelir. "
+                "Sık olursa config.json → twelvedata_key alanına ücretsiz Twelve Data anahtarı yaz (twelvedata.com).")
+    if "twelvedata" in t or "twelve data" in t or "twelve_data" in t:
+        return ("Twelve Data'ya ulaşılamadı. config.json → twelvedata_key alanındaki anahtarı kontrol et; "
+                "anahtar boşsa sistem Yahoo + yedek kaynaklarla çalışmaya devam eder.")
+    if "404" in t or t.startswith("tv:") or "tradingview" in t:
+        return ("TradingView fiyat kaynağı yanıt vermedi; motor Yahoo fiyatını kullanıyor, sinyallere etkisi yok. "
+                "Bir şey yapmana gerek yok.")
+    if "haber" in t:
+        return ("Haber takvimi alınamadı; sonraki taramada yeniden denenir. Sürerse Actions → Piyasa Radari → "
+                "son koşunun loglarında 'haber' satırına bak.")
+    if "telegram" in t:
+        return ("Telegram mesajı gitmedi. config.json → telegram_bot_token ve telegram_chat_id doğru mu kontrol et; "
+                "botu sohbete eklediğinden emin ol, sonra Actions → Piyasa Radari Test Bildirimi → Run workflow.")
+    if "selftest" in t or "kendi kendini test" in t:
+        return ("Kendi kendini test düştü: motor kodunda bir şey bozulmuş olabilir. Actions → Piyasa Radari → "
+                "son koşunun loglarına bak; orada kırmızı adım hangi test olduğunu söyler.")
+    if "gorsel" in t or "görsel" in t or "snapshot" in t or "png" in t:
+        return ("Sinyal görseli çizilemedi; sonraki sinyalde yeniden denenir. Sürerse Actions loglarında "
+                "'gorsel' satırına bak.")
+    if "kayip" in t or "otopsi" in t or "postmortem" in t:
+        return ("Kayıp raporu (otopsi) tamamlanamadı; sonraki taramada taze barlarla yeniden denenir. "
+                "Sürerse Actions → Piyasa Radari → son koşunun loglarına bak.")
+    if "kagit" in t or "kâğıt" in t:
+        return ("Kâğıt hesap güncellenemedi; sonraki taramada düzelir. Sürerse Actions loglarında "
+                "'kagit hesap' satırına bak.")
+    if "düşük çözünürlük" in t or "h1 verisi" in t or "h1" in t:
+        return ("H1 (saatlik) verisi gelmedi, motor günlük barlarla analiz etti (A+ verilmez). "
+                "config.json → twelvedata_key alanına ücretsiz Twelve Data anahtarı yazarsan H1 yedeği açılır.")
+    if "bildirim" in t or "ntfy" in t:
+        return ("Mesaj gitmedi. Telefonundaki ntfy uygulamasında konuya abone olduğundan emin ol "
+                "(config.json → ntfy_topic); Actions → Piyasa Radari Test Bildirimi → Run workflow ile test et.")
+    if "veri" in t or "analiz boş" in t or "yetersiz" in t:
+        return ("O enstrümanın verisi gelmedi. Piyasa kapalıysa (hafta sonu) normaldir; sonraki taramada düzelir. "
+                "Sürerse watchlist.json'daki sembolü ve Actions loglarındaki kaynak satırını kontrol et.")
+    return ("Sonraki taramada düzelip düzelmediğine bu bölümden bak. Sürerse Actions → Piyasa Radari → "
+            "son koşunun loglarında hatanın nedeni yazar.")
+
+
 def collect(root, cfg, day, now):
     d_start, d_end = day_bounds(day)
 
@@ -287,6 +331,55 @@ def collect(root, cfg, day, now):
     tomorrow_news.sort(key=lambda x: x["t"])
     tomorrow_news = tomorrow_news[:4]
 
+    # --- hatalar nerede, nasıl düzeltilir (state/diagnostics.json) ---
+    dg = read_json(os.path.join(root, "state", "diagnostics.json"), {}) or {}
+    problems = []
+    seen_p = set()
+
+    def add_problem(kind, what):
+        w = str(what).strip()[:180]
+        if not w or w in seen_p:
+            return
+        seen_p.add(w)
+        problems.append({"kind": kind, "what": w, "fix": _fix_for(w)})
+
+    if not dg:
+        add_problem("Uyarı", "Tanı dosyası yok — henüz tarama yapılmamış olabilir.")
+    for e in (dg.get("errors") or [])[:5]:
+        add_problem("Hata", e)
+    st = dg.get("selftest") if isinstance(dg.get("selftest"), dict) else {}
+    for c in (st.get("checks") or []):
+        if isinstance(c, dict) and not c.get("ok"):
+            add_problem("Test", "Kendi kendini test: " + str(c.get("name") or "test"))
+    for e in (st.get("errors") or [])[:3]:
+        add_problem("Test", "Kendi kendini test: " + str(e))
+    inst_diag = dg.get("instruments")
+    if isinstance(inst_diag, dict):
+        for iid, blk in inst_diag.items():
+            if not isinstance(blk, dict):
+                continue
+            nmv = names.get(iid, iid)
+            if not blk.get("ok"):
+                err = str(blk.get("error") or "veri gelmedi")
+                add_problem("Veri", "%s: %s" % (nmv, err[:140]))
+            for w in (blk.get("warnings") or []):
+                ws = str(w)
+                wl = ws.lower()
+                if wl.startswith("tv fiyat farkı") or wl.startswith("spot baz"):
+                    continue
+                add_problem("Uyarı", "%s: %s" % (nmv, ws[:140]))
+    for n in (dg.get("notifications") or []):
+        if not isinstance(n, dict) or n.get("ok"):
+            continue
+        kind = str(n.get("kind") or "bildirim")
+        what = "Bildirim gitmedi (" + kind + ")"
+        if n.get("err"):
+            what += ": " + str(n.get("err"))[:100]
+        add_problem("Bildirim", what)
+    if dg and not dg.get("ok") and not problems:
+        add_problem("Uyarı", "Son tarama tam başarılı değildi.")
+    problems = problems[:8]
+
     # --- sade başlık, alt başlık, maddeler ---
     total_pnl = round(balance - start_bal, 2) if has_paper else 0.0
     if not has_paper:
@@ -338,6 +431,12 @@ def collect(root, cfg, day, now):
         lines.append("Hesap %s oldu (başlangıçtan %s)." % (money(balance), signed_money(total_pnl)))
 
     message_notes = []
+    real_probs = [p for p in problems if p.get("kind") != "Uyarı"]
+    if real_probs:
+        message_notes.append("Sorun: %d tane · ilki: %s (çözümü raporda)."
+                             % (len(real_probs), real_probs[0]["what"][:70]))
+    elif problems:
+        message_notes.append("Not: %d küçük uyarı var (çözümü raporda)." % len(problems))
     if has_paper:
         if open_count:
             message_notes.append("Açık sinyal: %d (toplam risk %%%s)"
@@ -407,6 +506,8 @@ def collect(root, cfg, day, now):
         "instruments": instruments,
         "tomorrow_notes": tomorrow_notes,
         "tomorrow_news": tomorrow_news,
+        "problems": problems,
+        "problem_count": len(problems),
     }
 
 
