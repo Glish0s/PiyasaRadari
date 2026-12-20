@@ -34,8 +34,25 @@ from state import simulate_signal, counted_signal, update_performance
 from main import build_signal, creation_filter
 import newscal
 
-# TP1 taraması: aynı sinyaller bu TP1 çarpanlarıyla yeniden simüle edilir
-SWEEP_TP1 = [0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.8, 1.0]
+# Çıkış politikası taraması: AYNI sinyaller (giriş/SL), farklı çıkış yönetimi.
+# kind=plan   → plan_for'un TP1/TP2/TP3 planı (config.exits)
+# kind=trail  → TP1 (tp1_r) %30 + SL başabaşa, kalan trail_r geriden takip (koşucu)
+# kind=usd_all→ hepsi sabit $ hedefte kapanır (0.01 lot ile N dolar)
+# kind=usd_split → %30 ilk $ hedefte (sonra SL başabaşa), kalan ikinci $ hedefte
+POLICIES = {
+    "plan": {"kind": "plan"},
+    "trail_0.5_1.0": {"kind": "trail", "tp1_r": 0.5, "trail_r": 1.0},
+    "trail_1.0_1.0": {"kind": "trail", "tp1_r": 1.0, "trail_r": 1.0},
+    "trail_1.0_1.5": {"kind": "trail", "tp1_r": 1.0, "trail_r": 1.5},
+    "trail_1.5_1.5": {"kind": "trail", "tp1_r": 1.5, "trail_r": 1.5},
+    "usd5_all": {"kind": "usd_all", "usd": 5.0},
+    "usd10_all": {"kind": "usd_all", "usd": 10.0},
+    "usd15_all": {"kind": "usd_all", "usd": 15.0},
+    "usd20_all": {"kind": "usd_all", "usd": 20.0},
+    "usd5_10": {"kind": "usd_split", "usd1": 5.0, "usd2": 10.0},
+    "usd5_15": {"kind": "usd_split", "usd1": 5.0, "usd2": 15.0},
+    "usd5_20": {"kind": "usd_split", "usd1": 5.0, "usd2": 20.0},
+}
 
 H1_WIN = 900
 H4_H1 = 1400
@@ -58,7 +75,41 @@ def _dxy_bias(dxy_d1, t_now):
     return (1 if e20 > e50 else -1), round(e20, 3), round(e50, 3)
 
 
+def _variant(base, pol, pv, lots, dec):
+    """Sinyalin kopyasında yalnız çıkış hedeflerini değiştirir (giriş/SL aynı)."""
+    s = copy.deepcopy(base)
+    entry = float(s["entry"])
+    d = int(s["dir"])
+    risk = float(s["risk"]) or 1e-9
+    kind = pol.get("kind")
+    if kind == "trail":
+        tp1r = float(pol.get("tp1_r", 1.0))
+        far = entry + d * 50.0 * risk
+        s["tps"][0]["price"] = round(entry + d * tp1r * risk, dec)
+        s["tps"][0]["r"] = round(tp1r, 2)
+        s["tps"][1]["price"] = round(far, dec)
+        s["tps"][2]["price"] = round(far, dec)
+        s["trail_r"] = float(pol.get("trail_r", 1.0))
+        s["trail_from"] = 1
+    elif kind == "usd_all":
+        px = entry + d * (float(pol["usd"]) / max(1e-9, pv * lots))
+        for i in range(3):
+            s["tps"][i]["price"] = round(px, dec)
+        s["trail_r"] = 0.0
+        s["trail_from"] = 99
+    elif kind == "usd_split":
+        px1 = entry + d * (float(pol["usd1"]) / max(1e-9, pv * lots))
+        px2 = entry + d * (float(pol["usd2"]) / max(1e-9, pv * lots))
+        s["tps"][0]["price"] = round(px1, dec)
+        s["tps"][1]["price"] = round(px2, dec)
+        s["tps"][2]["price"] = round(px2, dec)
+        s["trail_r"] = 0.0
+        s["trail_from"] = 99
+    return s
+
+
 def _summ(sigs, with_eq=True):
+    """Özet: NET (işlem başına grup maliyeti düşülmüş) R ve $ (0.01 lot sabit)."""
     n = wins = losses = be = 0
     r_sum = 0.0
     gw = 0.0
@@ -67,24 +118,34 @@ def _summ(sigs, with_eq=True):
     cum = 0.0
     peak = 0.0
     dd = 0.0
+    u_sum = 0.0
+    uw = []
+    ul = []
     for s in sorted(sigs, key=lambda x: x.get("closed_at") or 0):
         r = float(s.get("r") or 0.0)
+        rn = r - float(s.get("cost_r") or 0.0)
+        usd = float(s.get("risk_usd_fixed") or 0.0)
+        un = rn * usd
         n += 1
-        r_sum += r
-        if r > 0.05:
+        r_sum += rn
+        u_sum += un
+        if rn > 0.05:
             wins += 1
-            gw += r
-        elif r < -0.05:
+            gw += rn
+            uw.append(un)
+        elif rn < -0.05:
             losses += 1
-            gl += abs(r)
+            gl += abs(rn)
+            ul.append(abs(un))
         else:
             be += 1
-        cum += r
+        cum += rn
         if cum > peak:
             peak = cum
         dd = min(dd, cum - peak)
         if with_eq:
-            eq.append({"t": int(s.get("closed_at") or 0), "cum_r": round(cum, 3), "r": round(r, 3)})
+            eq.append({"t": int(s.get("closed_at") or 0), "cum_r": round(cum, 3),
+                       "r": round(rn, 3), "usd": round(un, 2)})
     out = {
         "n": n, "wins": wins, "losses": losses, "be": be,
         "win_rate": round(wins / n, 3) if n else 0.0,
@@ -92,7 +153,29 @@ def _summ(sigs, with_eq=True):
         "avg_r": round(r_sum / n, 3) if n else 0.0,
         "profit_factor": round(gw / gl, 2) if gl > 0 else None,
         "max_dd_r": round(dd, 2),
+        "usd_sum": round(u_sum, 2),
+        "avg_usd": round(u_sum / n, 2) if n else 0.0,
+        "avg_win_usd": round(sum(uw) / len(uw), 2) if uw else 0.0,
+        "avg_loss_usd": round(sum(ul) / len(ul), 2) if ul else 0.0,
+        "wl_ratio": round((sum(uw) / len(uw)) / (sum(ul) / len(ul)), 2) if uw and ul else None,
+        "avg_risk_usd": round(sum(float(s.get("risk_usd_fixed") or 0.0) for s in sigs) / n, 2) if n else 0.0,
     }
+    # kayıptan sonraki işlem: kaybı takip eden ilk işlem kaybı karşılıyor mu?
+    seq = sorted(sigs, key=lambda x: x.get("closed_at") or 0)
+    after = []
+    prev_loss = False
+    for s in seq:
+        rn = float(s.get("r") or 0.0) - float(s.get("cost_r") or 0.0)
+        if prev_loss:
+            after.append(round(rn * float(s.get("risk_usd_fixed") or 0.0), 2))
+        prev_loss = rn < -0.05
+    if after:
+        out["after_loss"] = {
+            "n": len(after),
+            "win_rate": round(sum(1 for x in after if x > 0) / len(after), 3),
+            "avg_usd": round(sum(after) / len(after), 2),
+            "sum_usd": round(sum(after), 2),
+        }
     if with_eq:
         out["equity"] = eq[-240:]
     return out
@@ -113,20 +196,24 @@ def run(cfg, watchlist, root, verbose=True):
     min_ord = GRADE_ORDER.get(min_grade, 3)
     base_rp = float(cfg.get("risk_percent", 1.0) or 1.0)
     cost_r = float(cfg.get("cost_r", 0.03) or 0.0)  # işlem başına spread+komisyon (R cinsinden)
+    lots_fixed = float((cfg.get("paper") or {}).get("lots", 0.01) or 0.01)
+    cost_by_group = cfg.get("costs") or {"metal": 0.03, "index": 0.02, "fx": 0.08,
+                                         "crypto": 0.05, "energy": 0.04, "dollar": 0.03}
     max_active = int(cfg.get("max_active_signals", 6) or 6)
     out = {
         "updated": now, "version": 1, "engine": "backtest", "ok": True,
-        "period": {}, "coverage": {}, "train": {}, "test": {},
+        "period": {}, "coverage": {}, "train": {}, "val": {}, "test": {},
         "by_instrument": {}, "by_grade": {}, "by_setup": {},
-        "train_end": None, "weights_train_end": None, "thresholds_train_end": None,
+        "train_end": None, "val_end": None,
+        "weights_train_end": None, "thresholds_train_end": None,
         "notes": [
-            "Yaklaşık sonuç: spread/komisyon/kayma yok.",
+            "Tüm sonuçlar NET'tir: işlem başına grup maliyeti (spread+komisyon) R'den düşülür; $ değerleri 0.01 lot sabittir.",
+            "Grup maliyeti (R): metal 0,03 · index 0,02 · fx 0,08 · crypto 0,05 · energy 0,04 · dollar 0,03 (config.costs).",
             "Haber takvimi: TradingView ekonomik takvimi (newscal.py) — son 2 yılın yüksek/orta etkili olayları; haber öncesi blok ve haber sonrası teyit canlıdaki gibi uygulanır.",
             "VIX ve ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz; DXY geçmişi dahil.",
-            "Sinyal başına risk %1 sabit; portföy risk kalkanı kapalı.",
-            "İlk %70 eğitim (ağırlık/eşik güncellenir), son %30 test (kurallar dondurulmuş).",
+            "Bölme: ilk %50 eğitim (ağırlık/eşik güncellenir), %50–70 doğrulama (politika seçimi), son %30 test (hiç dokunulmaz — dürüst sonuç).",
             "Sinyaller 1 günlük adımlarla değerlendirilir (canlıda 10 dakikada bir taranır).",
-            "`tp1_sweep` içindeki `win_rate_net` / `avg_r_net`: işlem başına `cost_r` (varsayılan 0.03R) spread+komisyon düşülmüş hâli; ana istatistik brüttür.",
+            "Politika taraması (`policies`): aynı sinyaller farklı çıkış yönetimiyle simüle edilir; seçim YALNIZ doğrulama kümesinde yapılır (`policy_best_val`), test sonucu olduğu gibi raporlanır.",
             "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
         ],
         "errors": [],
@@ -155,14 +242,15 @@ def run(cfg, watchlist, root, verbose=True):
             continue
         t_lo = h1[0]["t"]
         t_hi = h1[-1]["t"]
-        T = t_lo + int(0.70 * (t_hi - t_lo))
+        T = t_lo + int(0.50 * (t_hi - t_lo))
+        V = t_lo + int(0.70 * (t_hi - t_lo))
         steps = []
         i = MIN_H1
         while i < len(h1):
             steps.append((h1[i]["t"] + 3600, i))
             i += STEP
         datas[iid] = {"inst": inst, "h1": h1, "d1": d1, "steps": steps, "j": 0,
-                      "T": T, "open": [], "t0": t_lo, "t1": t_hi}
+                      "T": T, "V": V, "open": [], "t0": t_lo, "t1": t_hi}
         out["coverage"][iid] = {"h1": len(h1), "d1": len(d1), "steps": len(steps), "signals": 0}
     if not datas:
         out["ok"] = False
@@ -170,14 +258,16 @@ def run(cfg, watchlist, root, verbose=True):
         write_json(os.path.join(root, "state", "backtest.json"), out, indent=1)
         return out
 
-    perf = {"weights": {k: 1.0 for k in DEFAULT_WEIGHTS},
+    perf = {"weights": dict(DEFAULT_WEIGHTS),
             "thresholds": {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}}}
     train_sigs = []
+    val_sigs = []
     test_sigs = []
     score_hist = {}
     t_start = min(d["t0"] for d in datas.values())
     t_end = max(d["t1"] for d in datas.values())
     out["train_end"] = min(d["T"] for d in datas.values())
+    out["val_end"] = min(d["V"] for d in datas.values())
 
     # --- geçmiş haber takvimi (Forex Factory aylık sayfaları, önbellekli) ---
     news_errs = []
@@ -191,7 +281,7 @@ def run(cfg, watchlist, root, verbose=True):
         "errors": news_errs,
     }
     news_skips = {}
-    sweep = {}
+    pol_sigs = {}
 
     def all_open(t_now):
         res_ = []
@@ -282,6 +372,11 @@ def run(cfg, watchlist, root, verbose=True):
         sig["source"] = "backtest"
         sig["snap"] = None
         sig["snap_url"] = None
+        # sabit 0.01 lot ile bu işlemin dolar riski ve grup maliyeti (R)
+        pv_ = float(d["inst"].get("point_value") or 1.0)
+        dec_ = int(d["inst"].get("decimals") or 5)
+        sig["risk_usd_fixed"] = round(abs(float(sig["entry"]) - float(sig["sl"])) * pv_ * lots_fixed, 2)
+        sig["cost_r"] = float(cost_by_group.get(res.get("group") or d["inst"].get("group") or "", cost_r))
         exp = int(sig["expires_at"])
         fut = []
         for b in h1[i + 1:]:
@@ -300,51 +395,37 @@ def run(cfg, watchlist, root, verbose=True):
         d["open"].append(sig)
         out["coverage"][iid]["signals"] = int(out["coverage"][iid]["signals"]) + 1
         if counted_signal(sig):
-            # --- TP1 taraması: aynı sinyal, farklı TP1 çarpanı (giriş/SL/TP2/TP3 sabit) ---
-            dec_ = int(d["inst"].get("decimals") or 5)
-            sphase = "train" if t_now < d["T"] else "test"
-            for k in SWEEP_TP1:
-                alt = copy.deepcopy(pristine)
-                alt["tps"][0]["price"] = round(float(alt["entry"]) + int(alt["dir"]) * k * float(alt["risk"]), dec_)
-                alt["tps"][0]["r"] = k
-                try:
-                    simulate_signal(alt, fut, endp, exp + 1)
-                except Exception:  # noqa: BLE001
-                    continue
-                if not alt.get("closed_at"):
-                    alt["closed_at"] = exp
+            # --- politika taraması: AYNI sinyal (giriş/SL), farklı çıkış yönetimi ---
+            sphase = "train" if t_now < d["T"] else ("val" if t_now < d["V"] else "test")
+            for pname, pol in POLICIES.items():
+                if pol.get("kind") == "plan":
+                    alt = sig
+                else:
+                    alt = _variant(pristine, pol, pv_, lots_fixed, dec_)
+                    try:
+                        simulate_signal(alt, fut, endp, exp + 1)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if not alt.get("closed_at"):
+                        alt["closed_at"] = exp
                 if not counted_signal(alt):
                     continue
-                sb = sweep.setdefault(str(k), {}).setdefault(
-                    sphase, {"n": 0, "wins": 0, "losses": 0, "be": 0, "r_sum": 0.0, "gw": 0.0, "gl": 0.0,
-                             "wins_net": 0, "r_sum_net": 0.0})
-                rr_ = float(alt.get("r") or 0.0)
-                rn_ = rr_ - cost_r
-                sb["n"] += 1
-                sb["r_sum"] = round(sb["r_sum"] + rr_, 4)
-                sb["r_sum_net"] = round(sb["r_sum_net"] + rn_, 4)
-                if rr_ > 0.05:
-                    sb["wins"] += 1
-                    sb["gw"] = round(sb["gw"] + rr_, 4)
-                elif rr_ < -0.05:
-                    sb["losses"] += 1
-                    sb["gl"] = round(sb["gl"] + abs(rr_), 4)
-                else:
-                    sb["be"] += 1
-                if rn_ > 0.05:
-                    sb["wins_net"] += 1
+                pol_sigs.setdefault(pname, {}).setdefault(sphase, []).append(alt)
             if t_now < d["T"]:
                 train_sigs.append(sig)
                 try:
                     update_performance(perf, sig, cfg)
                 except Exception as e:  # noqa: BLE001
                     out["errors"].append(f"{iid} perf: {repr(e)[:110]}")
+            elif t_now < d["V"]:
+                val_sigs.append(sig)
             else:
                 test_sigs.append(sig)
 
-    all_sigs = train_sigs + test_sigs
+    all_sigs = train_sigs + val_sigs + test_sigs
     out["period"] = {"from": t_start, "to": t_end}
     out["train"] = _summ(train_sigs)
+    out["val"] = _summ(val_sigs)
     out["test"] = _summ(test_sigs)
     out["weights_train_end"] = perf.get("weights")
     out["thresholds_train_end"] = perf.get("thresholds")
@@ -434,41 +515,61 @@ def run(cfg, watchlist, root, verbose=True):
     }
     out["news_skips"] = news_skips
     out["cost_r"] = cost_r
-    out["tp1_sweep"] = {}
-    for k, b in sweep.items():
+    out["lots_fixed"] = lots_fixed
+    out["policies"] = {}
+    for pname, ph in pol_sigs.items():
         row = {}
-        for phase in ("train", "test"):
-            v = b.get(phase)
-            if not v or not v["n"]:
-                continue
-            row[phase] = {"n": v["n"], "win_rate": round(v["wins"] / v["n"], 3),
-                          "avg_r": round(v["r_sum"] / v["n"], 3),
-                          "profit_factor": round(v["gw"] / v["gl"], 2) if v["gl"] > 0 else None,
-                          "win_rate_net": round(v["wins_net"] / v["n"], 3),
-                          "avg_r_net": round(v["r_sum_net"] / v["n"], 3)}
-        out["tp1_sweep"][k] = row
+        for phase in ("train", "val", "test"):
+            if ph.get(phase):
+                row[phase] = _summ(ph[phase], with_eq=False)
+        out["policies"][pname] = row
+    # politika seçimi YALNIZ doğrulama (val) kümesine göre: ortalama $ en yüksek,
+    # kazanç > kayıp (wl_ratio > 1) ve kazanma oranı ≥ %50 şartıyla
+    best_p, best_v = None, None
+    for pname, row in out["policies"].items():
+        v = row.get("val") or {}
+        if not v.get("n"):
+            continue
+        wr = float(v.get("wl_ratio") or 0.0)
+        if wr <= 1.0 or float(v.get("win_rate") or 0.0) < 0.50:
+            continue
+        au = float(v.get("avg_usd") or 0.0)
+        if best_v is None or au > best_v:
+            best_v = au
+            best_p = pname
+    out["policy_best_val"] = best_p
     out["coverage"]["_sweep"] = {"steps": sum(d["j"] for d in datas.values())}
     out["duration"] = round(time.time() - t0, 1)
     out["ok"] = len(out["errors"]) <= 2
     write_json(os.path.join(root, "state", "backtest.json"), out, indent=1)
     if verbose:
-        tr = out["train"]
-        te = out["test"]
-        print(f"== Piyasa Radari backtest ==")
+        def _line(tag, s_):
+            if not s_ or not s_.get("n"):
+                return f"{tag}: sinyal yok"
+            return (f"{tag}: n={s_['n']} kazanma %{s_['win_rate'] * 100:.0f} | R {s_['r_sum']} "
+                    f"ort {s_['avg_r']} | $ ort {s_.get('avg_usd')} (K {s_.get('avg_win_usd')} / "
+                    f"Z {s_.get('avg_loss_usd')} · K/Z {s_.get('wl_ratio')}) | PF {s_.get('profit_factor')} "
+                    f"| risk$ {s_.get('avg_risk_usd')}")
+        print("== Piyasa Radari backtest ==")
         print(f"donem: {time.strftime('%Y-%m-%d', time.gmtime(t_start))} → "
               f"{time.strftime('%Y-%m-%d', time.gmtime(t_end))} | "
-              f"bolme: {time.strftime('%Y-%m-%d', time.gmtime(out['train_end']))}")
+              f"bolme: egitim {time.strftime('%Y-%m-%d', time.gmtime(out['train_end']))} / "
+              f"val {time.strftime('%Y-%m-%d', time.gmtime(out['val_end']))}")
         print(f"haber: {out['news']['events']} olay (yuksek {out['news']['high']}) | "
               f"atlanan: {news_skips} | hata: {len(news_errs)}")
-        print(f"egitim: {tr['n']} sinyal | kazanma %{tr['win_rate'] * 100:.0f} | R {tr['r_sum']} | ort {tr['avg_r']}")
-        print(f"test  : {te['n']} sinyal | kazanma %{te['win_rate'] * 100:.0f} | R {te['r_sum']} | ort {te['avg_r']}")
-        for k, row in sorted(out["tp1_sweep"].items(), key=lambda kv: float(kv[0])):
-            a = row.get("train") or {}
-            b = row.get("test") or {}
-            print(f"TP1 {k}R: egitim n={a.get('n')} kazanma %{100 * (a.get('win_rate') or 0):.0f} "
-                  f"net %{100 * (a.get('win_rate_net') or 0):.0f} ort {a.get('avg_r')} PF {a.get('profit_factor')} | "
-                  f"test n={b.get('n')} kazanma %{100 * (b.get('win_rate') or 0):.0f} "
-                  f"net %{100 * (b.get('win_rate_net') or 0):.0f} ort {b.get('avg_r')} PF {b.get('profit_factor')}")
+        print(_line("egitim", out["train"]))
+        print(_line("val   ", out["val"]))
+        print(_line("test  ", out["test"]))
+        print(f"politika secimi (val): {best_p}")
+        for pname, row in out["policies"].items():
+            v = row.get("val") or {}
+            t_ = row.get("test") or {}
+            tr_ = row.get("train") or {}
+            print(f"POL {pname:<14} egitim $ {tr_.get('avg_usd')} (n {tr_.get('n')}) | "
+                  f"val $ {v.get('avg_usd')} kazanma %{100 * (v.get('win_rate') or 0):.0f} "
+                  f"K/Z {v.get('wl_ratio')} PF {v.get('profit_factor')} (n {v.get('n')}) | "
+                  f"test $ {t_.get('avg_usd')} kazanma %{100 * (t_.get('win_rate') or 0):.0f} "
+                  f"K/Z {t_.get('wl_ratio')} PF {t_.get('profit_factor')} (n {t_.get('n')})")
         print(f"sure: {out['duration']}s | hata: {len(out['errors'])}")
         for e in out["errors"][:8]:
             print("HATA:", e)

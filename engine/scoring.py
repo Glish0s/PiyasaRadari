@@ -618,22 +618,29 @@ def plan_for(C, d):
     # iptal seviyesi her zaman giriş ile SL arasında (anlamlı yakınlıkta) olmalı
     if (entry - invalid) * s < 0.25 * risk or (entry - invalid) * s > 1.25 * risk:
         invalid = entry - s * 0.75 * risk
-    tp1_r = float(cfg.get("tp1_r", 0.8) or 0.8)
+    ex = cfg.get("exits") or {}
+    tp1_r = float(ex.get("tp1_r", cfg.get("tp1_r", 0.8)) or 0.8)
     tp1 = entry + s * tp1_r * risk
-    tp2 = entry + s * 2.0 * risk
-    for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
-        p = lv_["price"]
-        dist = (p - entry) * s
-        if 1.6 * risk <= dist <= 2.9 * risk:
-            tp2 = p
-            break
-    tp3 = entry + s * 3.2 * risk
-    for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
-        p = lv_["price"]
-        dist = (p - entry) * s
-        if (tp2 - entry) * s + 0.7 * risk <= dist <= 4.2 * risk:
-            tp3 = p
-            break
+    if ex.get("tp2_r") is not None:
+        tp2 = entry + s * float(ex.get("tp2_r")) * risk
+    else:
+        tp2 = entry + s * 2.0 * risk
+        for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
+            p = lv_["price"]
+            dist = (p - entry) * s
+            if 1.6 * risk <= dist <= 2.9 * risk:
+                tp2 = p
+                break
+    if ex.get("tp3_r") is not None:
+        tp3 = entry + s * float(ex.get("tp3_r")) * risk
+    else:
+        tp3 = entry + s * 3.2 * risk
+        for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
+            p = lv_["price"]
+            dist = (p - entry) * s
+            if (tp2 - entry) * s + 0.7 * risk <= dist <= 4.2 * risk:
+                tp3 = p
+                break
     if (tp2 - tp1) * s < 0.6 * risk:
         tp2 = tp1 + s * 0.8 * risk
     if (tp3 - tp2) * s < 0.6 * risk:
@@ -692,7 +699,9 @@ def plan_for(C, d):
             {"label": "TP2", "price": rnd(tp2), "r": rr2, "portion": 0.40},
             {"label": "TP3", "price": rnd(tp3), "r": rr3, "portion": 0.30},
         ],
-        "rr2": rr2, "rr3": rr3,
+        "rr2": rr2, "rr3": rr3, "tp1_r": round(tp1_r, 2),
+        "trail_r": float(ex.get("trail_r", 0.0) or 0.0),
+        "trail_from": int(ex.get("trail_from", 99) or 99),
         "lots": lots, "risk_usd": round(risk_usd, 2), "point_value": pv,
         "tp2_usd": round(rr2 * risk_usd, 2), "tp3_usd": round(rr3 * risk_usd, 2),
         "dist_to_entry_atr": round(abs(price - entry) / atr_h1, 2) if atr_h1 else 0,

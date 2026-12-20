@@ -61,6 +61,9 @@ def simulate_signal(sig, bars, price, now):
     invalid = float(sig["invalid"])
     tps = [float(t["price"]) for t in sig["tps"]]
     risk = float(sig.get("risk") or 0.0)
+    trail_r = float(sig.get("trail_r") or 0.0)
+    trail_from = int(sig.get("trail_from") or 99)
+    best = float(sig.get("best_px") or entry)  # en lehte görülen fiyat (trailing stop için)
     last_t = sig.get("last_bar_t") or sig.get("created_at") or 0
     for b in bars:
         if b["t"] <= last_t:
@@ -107,6 +110,17 @@ def simulate_signal(sig, bars, price, now):
             cur_sl = tps[0]
         else:
             cur_sl = tps[1]
+        # trailing stop: kalan kısım en lehte fiyattan trail_r geride takip edilir
+        # (aynı bar içinde bakmamak için önceki barların "best" değeri kullanılır)
+        if trail_r > 0 and risk > 0 and stage >= trail_from:
+            if d > 0:
+                cand = best - trail_r * risk
+                if cand > cur_sl:
+                    cur_sl = cand
+            else:
+                cand = best + trail_r * risk
+                if cand < cur_sl:
+                    cur_sl = cand
         if risk > 0:
             fav = (hi - entry) * d / risk
             adv = (lo - entry) * d / risk
@@ -121,6 +135,14 @@ def simulate_signal(sig, bars, price, now):
             sig["exit"] = round(float(cur_sl), 6)
             events.append(("SL", b["t"]))
             return events
+        # bu barın en lehte fiyatı (sonraki barın trailing'i için)
+        if d > 0:
+            if hi > best:
+                best = hi
+        else:
+            if lo < best:
+                best = lo
+        sig["best_px"] = round(best, 6)
         broke = False
         for i in range(stage, 3):
             hit = (hi >= tps[i]) if d > 0 else (lo <= tps[i])
