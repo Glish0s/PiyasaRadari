@@ -768,6 +768,16 @@ def _evaluate(C, d):
         {"ok": live_ok, "text": "Piyasa açık / veri taze"},
         {"ok": score >= thr, "text": f"Skor eşiği ({thr}) aşıldı"},
     ]
+    # güçlü momentum barına karşı (ters yöne) sinyal: son kapanmış H1 gövdesi ≥ 0,9 ATR ise
+    # ters yöndeki kurulum A+ olamaz (büyük yükselişin ortasında short açmayı engeller)
+    try:
+        _hb = C["h1"]["bars"][-1]
+        _body = (_hb["c"] - _hb["o"]) / (float(C.get("atr_h1") or 0.0) or 1e-9)
+        _contra = (d < 0 and _body >= 0.9) or (d > 0 and _body <= -0.9)
+        gates.append({"ok": not _contra,
+                      "text": f"Güçlü ters momentum barı yok (son H1 gövde {_body:+.2f} ATR)"})
+    except Exception:  # noqa: BLE001
+        pass
     all_ok = all(g["ok"] for g in gates)
     a_bar = max(45, thr - 22)
     b_bar = max(35, thr - 30)
