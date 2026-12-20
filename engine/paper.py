@@ -107,7 +107,7 @@ def _sync_trade(t, sig, now, out):
     while t["stage"] < min(sstage, 3):
         i = t["stage"]
         price = t["tps"][i]["price"]
-        portion = PORTIONS[i]
+        portion = float((t.get("portions") or PORTIONS)[i])
         pnl_p = round(_pnl(entry, price, d, lots * portion, pv), 2)
         t["pnl"] = round(t["pnl"] + pnl_p, 2)
         t["stage"] = i + 1
@@ -120,7 +120,7 @@ def _sync_trade(t, sig, now, out):
         t["events"].append({"t": now, "kind": f"TP{i + 1}", "price": price, "pnl": pnl_p})
     # 3) kapanış
     st = sig.get("status")
-    if st in ("TP3", "SL", "EXPIRED", "INVALID", "MISSED") and not t["closed"]:
+    if st in ("TP3", "FULL", "SL", "EXPIRED", "INVALID", "MISSED") and not t["closed"]:
         ct = int(sig.get("closed_at") or now)
         if st in ("INVALID", "MISSED"):
             t["status"] = st
@@ -129,10 +129,11 @@ def _sync_trade(t, sig, now, out):
             out.append({"kind": st, "t": ct, "price": None, "pnl": 0.0,
                         "text": "Kurgu bozuldu, işlem açılmadı" if st == "INVALID"
                                 else "Giriş dolmadan TP1 görüldü, işlem açılmadı"})
-        elif st == "TP3":
-            # TP3 olayı yukarıdaki TP döngüsünde yazıldı; burada yalnız kapanışı işaretle
-            t["status"] = "TP3"
-            t["exit"] = float(t["tps"][2]["price"]) if t.get("tps") else entry
+        elif st in ("TP3", "FULL"):
+            # TP olayı yukarıdaki TP döngüsünde yazıldı; burada yalnız kapanışı işaretle
+            t["status"] = st
+            st_i = min(2, max(0, int(t.get("stage") or 1) - 1))
+            t["exit"] = float(t["tps"][st_i]["price"]) if t.get("tps") else entry
             t["closed"] = True
             t["closed_at"] = ct
         elif not t["filled"]:
@@ -143,7 +144,7 @@ def _sync_trade(t, sig, now, out):
                         "text": "Giriş dolmadan süre doldu"})
         else:
             exitp = float(sig.get("exit") if sig.get("exit") is not None else entry)
-            rem = 1.0 - sum(PORTIONS[:t["stage"]])
+            rem = 1.0 - sum((t.get("portions") or PORTIONS)[:t["stage"]])
             pnl_p = round(_pnl(entry, exitp, d, lots * rem, pv), 2) if rem > 1e-9 else 0.0
             t["pnl"] = round(t["pnl"] + pnl_p, 2)
             t["exit"] = exitp
@@ -265,6 +266,14 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
                                               f"giriş {fmt_num(t['entry'], t['decimals'])} · SL {fmt_num(t['sl'], t['decimals'])}",
                                 "text": "Sinyal kâğıt hesaba alındı; giriş/SL/TP seviyeleri canlı sinyalle aynı."})
         if not t["closed"]:
+            # kâğıt işlem seviyelerini canlı sinyalle hizalı tut (eski planla açılmışsa da güncellenir)
+            if sig.get("tps"):
+                for i_ in range(min(3, len(t["tps"]), len(sig["tps"]))):
+                    t["tps"][i_]["price"] = float(sig["tps"][i_]["price"])
+                    t["tps"][i_]["r"] = sig["tps"][i_].get("r")
+                    t["tps"][i_]["portion"] = float(sig["tps"][i_].get("portion") or 0.0)
+            if sig.get("portions"):
+                t["portions"] = list(sig["portions"])
             before = len(new_events)
             _sync_trade(t, sig, now, new_events)
             for ev in new_events[before:]:
@@ -300,7 +309,7 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
         mk = markets.get(t["instrument"]) or {}
         px = mk.get("price")
         if px and t.get("filled"):
-            rem = 1.0 - sum(PORTIONS[:int(t.get("stage") or 0)])
+            rem = 1.0 - sum((t.get("portions") or PORTIONS)[:int(t.get("stage") or 0)])
             t["cur_price"] = px
             t["float_usd"] = round(_pnl(t["entry"], px, t["dir"], t["lots"] * rem, t["point_value"]), 2) \
                 if rem > 1e-9 else 0.0

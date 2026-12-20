@@ -74,6 +74,29 @@ def build_signal(res, cfg, now):
     }
 
 
+def _replan(sig, cfg):
+    """Aktif sinyali güncel çıkış ayarına hizala (eski ayarla açılmış sinyaller de düzelir)."""
+    ex = cfg.get("exits") or {}
+    d = int(sig.get("dir") or 0)
+    entry = float(sig.get("entry") or 0)
+    risk = float(sig.get("risk") or 0)
+    tps = sig.get("tps") or []
+    if not d or not entry or not risk or len(tps) < 3 or int(sig.get("stage") or 0) > 0:
+        return
+    tp1_r = float(ex.get("tp1_r", 0.5) or 0.5)
+    portions = ex.get("portions") or [0.30, 0.40, 0.30]
+    dec = int(sig.get("decimals") or 2)
+    tps[0]["price"] = round(entry + d * tp1_r * risk, dec)
+    tps[0]["r"] = round(tp1_r, 2)
+    tps[1]["price"] = round(entry + d * float(ex.get("tp2_r", 2.0)) * risk, dec)
+    tps[2]["price"] = round(entry + d * float(ex.get("tp3_r", 3.2)) * risk, dec)
+    for i_ in range(3):
+        tps[i_]["portion"] = portions[i_]
+    sig["portions"] = portions
+    sig["be_at_r"] = float(ex.get("be_at_r", 0.0) or 0.0)
+    sig["be_lock_r"] = float(ex.get("be_lock_r", 0.0) or 0.0)
+
+
 def watch_row(r):
     return {
         "id": r["id"], "name": r["name"], "tv": r["tv"], "price": r["price"],
@@ -167,6 +190,7 @@ def main():
     active = []
     events_all = []
     for sig in prev_active:
+        _replan(sig, cfg)
         iid = sig.get("instrument")
         mk = markets.get(iid)
         if mk and mk.get("h1"):
