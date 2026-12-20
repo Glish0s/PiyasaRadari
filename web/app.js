@@ -667,6 +667,12 @@
     }
   }
 
+  function fmtMoney(x) {
+    if (x === null || x === undefined || isNaN(Number(x))) return "—";
+    var n = Number(x);
+    return (n > 0 ? "+" : "") + fmt(n, 2) + " $";
+  }
+
   function renderBacktest() {
     var bt = state.backtest;
     var el = qs("#backtest");
@@ -680,27 +686,61 @@
         return '<div class="bt-card"><div class="k">' + esc(title) + '</div><div class="v muted">sinyal yok</div></div>';
       }
       return '<div class="bt-card"><div class="k">' + esc(title) + ' · ' + s.n + ' sinyal</div>' +
-        '<div class="v ' + (Number(s.r_sum) >= 0 ? "pos" : "neg") + '">' + fmtR(s.r_sum) +
-        ' <small>ort ' + fmtR(s.avg_r) + '</small></div>' +
+        '<div class="v ' + (Number(s.usd_sum) >= 0 ? "pos" : "neg") + '">' + fmtMoney(s.usd_sum) +
+        ' <small>ort ' + fmtMoney(s.avg_usd) + ' · 0.01 lot</small></div>' +
         '<div class="bt-sub">Kazanma %' + Math.round((Number(s.win_rate) || 0) * 100) + ' · ' + s.wins + 'K/' + s.losses + 'L' +
+        ' · K/Z ' + (s.wl_ratio != null ? Number(s.wl_ratio).toFixed(2) : "—") +
         ' · PF ' + (s.profit_factor != null ? Number(s.profit_factor).toFixed(2) : "—") +
-        ' · maxDD ' + fmtR(s.max_dd_r) + '</div></div>';
+        ' · R ' + fmtR(s.r_sum) + ' · maxDD ' + fmtR(s.max_dd_r) + '</div>' +
+        '<div class="bt-sub muted">K ort ' + fmtMoney(s.avg_win_usd) + ' · Z ort ' + fmtMoney(-Math.abs(Number(s.avg_loss_usd) || 0)) +
+        (s.after_loss ? ' · kayıp sonrası: n ' + s.after_loss.n + ' · %' + Math.round((Number(s.after_loss.win_rate) || 0) * 100) +
+          ' · ort ' + fmtMoney(s.after_loss.avg_usd) : "") + '</div></div>';
+    }
+    var pol = bt.policy_paper || {};
+    var pkeys = Object.keys(pol);
+    var polHtml = "";
+    if (pkeys.length) {
+      var prow = pkeys.map(function (k) {
+        var v = (pol[k] || {}).val || {};
+        var t = (pol[k] || {}).test || {};
+        var tr = (pol[k] || {}).train || {};
+        function c(s, f) { return f(s); }
+        return '<tr' + (k === bt.policy_best_val ? ' style="font-weight:700"' : "") + '><td>' + esc(k) +
+          '</td><td>' + c(tr, function (s) { return fmtMoney(s.avg_usd); }) +
+          '</td><td class="' + (Number(v.avg_usd) >= 0 ? "pos" : "neg") + '">' + fmtMoney(v.avg_usd) +
+          '</td><td>' + (v.n ? '%' + Math.round(v.win_rate * 100) : "—") +
+          '</td><td>' + (v.wl_ratio != null ? Number(v.wl_ratio).toFixed(2) : "—") +
+          '</td><td class="' + (Number(t.avg_usd) >= 0 ? "pos" : "neg") + '">' + fmtMoney(t.avg_usd) +
+          '</td><td>' + (t.n ? '%' + Math.round(t.win_rate * 100) : "—") +
+          '</td><td>' + (t.wl_ratio != null ? Number(t.wl_ratio).toFixed(2) : "—") + '</td></tr>';
+      }).join("");
+      polHtml = '<div class="panel"><div class="panel-head">Çıkış politikası taraması — XAUUSD 0.01 lot ' +
+        '<span class="muted">seçim YALNIZ doğrulama: ' + esc(bt.policy_best_val || "—") + '</span></div>' +
+        '<div class="table-wrap" style="border:0"><table class="mini-table"><thead><tr><th>Politika</th><th>Eğit. $</th>' +
+        '<th>Doğr. $</th><th>Doğr. %</th><th>Doğr. K/Z</th><th>Test $</th><th>Test %</th><th>Test K/Z</th></tr></thead>' +
+        '<tbody>' + prow + '</tbody></table></div></div>';
     }
     var notes = (bt.notes || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("");
     var errs = (bt.errors || []).slice(0, 6).map(function (e) { return '<li class="neg">' + esc(e) + '</li>'; }).join("");
     var per = bt.by_instrument || {};
-    var rows = Object.keys(per).sort(function (a, b) { return (Number((per[b] || {}).r_sum) || 0) - (Number((per[a] || {}).r_sum) || 0); }).map(function (k) {
+    var rows = Object.keys(per).sort(function (a, b) { return (Number((per[b] || {}).usd_sum) || 0) - (Number((per[a] || {}).usd_sum) || 0); }).map(function (k) {
       var s = per[k] || {};
       var nr = Number(s.n) || 0;
       return '<tr><td>' + esc(k) + '</td><td>' + nr + '</td>' +
         '<td class="' + (Number(s.win_rate) >= 0.5 ? "pos" : "neg") + '">' + (nr ? fmtPct(Number(s.win_rate) * 100, 0) : "—") + '</td>' +
-        '<td class="' + (Number(s.r_sum) >= 0 ? "pos" : "neg") + '">' + fmtR(s.r_sum) + '</td>' +
-        '<td>' + fmtR(s.avg_r) + '</td>' +
+        '<td class="' + (Number(s.usd_sum) >= 0 ? "pos" : "neg") + '">' + fmtMoney(s.usd_sum) + '</td>' +
+        '<td>' + fmtMoney(s.avg_usd) + '</td>' +
+        '<td>' + (s.wl_ratio != null ? Number(s.wl_ratio).toFixed(2) : "—") + '</td>' +
         '<td>' + (s.profit_factor != null ? Number(s.profit_factor).toFixed(2) : "—") + '</td></tr>';
     }).join("");
-    el.innerHTML = '<div class="bt-grid">' + card("Eğitim (ilk %70)", bt.train) + card("Test (son %30)", bt.test) + '</div>' +
+    el.innerHTML = '<div class="bt-grid">' + card("Eğitim (ilk %50)", bt.train) +
+      card("Doğrulama (%50–70)", bt.val) + card("Test (son %30)", bt.test) + '</div>' +
+      '<div class="muted small">Tüm sonuçlar NET: işlem başına grup maliyeti (spread+komisyon) düşülmüştür; $ değerleri sabit ' +
+      (bt.lots_fixed != null ? bt.lots_fixed : 0.01) + ' lot iledir. Bölme walk-forward; politika seçimi yalnız doğrulamada yapılır, test sonucu dürüsttür.</div>' +
+      polHtml +
       '<div class="panel"><div class="panel-head">Enstrümana göre <span class="muted">tüm dönem</span></div>' +
-      (rows ? '<div class="table-wrap" style="border:0"><table class="mini-table"><thead><tr><th>Enstrüman</th><th>N</th><th>Kazanma</th><th>R</th><th>Ort R</th><th>PF</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      (rows ? '<div class="table-wrap" style="border:0"><table class="mini-table"><thead><tr><th>Enstrüman</th><th>N</th><th>Kazanma</th>' +
+        '<th>Net $</th><th>Ort $</th><th>K/Z</th><th>PF</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
             : '<div class="empty">Sinyal yok</div>') + '</div>' +
       '<div class="panel"><div class="panel-head">Notlar</div><ul class="bt-notes">' + notes + errs + '</ul>' +
       '<div class="muted small">Son test: ' + relTime(bt.updated) + ' · süre ' + (bt.duration != null ? bt.duration + " sn" : "—") + '</div></div>';
@@ -816,11 +856,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "6") {
-      fl.setAttribute("data-ver", "6");
+    if (fl && fl.getAttribute("data-ver") !== "7") {
+      fl.setAttribute("data-ver", "7");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 6';
+        'sürüm 7';
     }
   }
 

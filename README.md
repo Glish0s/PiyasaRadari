@@ -616,6 +616,16 @@ maxDD −6,0R** (A n=584 → PF 1,55; A+ n=83). Yani hedef (%80+) tutuldu, ama i
     istiyor, neredeyse hiç sinyal üretmiyordu (geçmiş test eşiği 70'te kalibre edilmişti). Artık hiç
     kapanış yoksa (`stats.n = 0`, `log` boş) motor ağırlık ve eşiği config.json +
     `DEFAULT_WEIGHTS`'tan alır (eşik 70), böylece canlı skorlama geçmiş testle aynı olur.
+12. **Dürüst $ ölçümü**: tüm sonuçlar artık **NET** — işlem başına grup maliyeti (spread+komisyon:
+    metal 0,03R · index 0,02R · fx 0,08R · crypto 0,05R · energy 0,04R · dollar 0,03R, `config.costs`)
+    düşülür ve $ değerleri **0,01 lot** sabit hesaplanır (`risk_usd_fixed`; USDJPY JPY→USD çevrilir).
+    Bölme **%50 eğitim / %20 doğrulama / %30 test**; çıkış politikası (TP1 0,2–1,0R, trailing, sabit
+    $ hedef) yalnız doğrulama sonuçlarına göre seçilir (`policy_best_val`), test hiç dokunulmadan
+    raporlanır — pencere sonrası karar yok (hindsight yok). **Bulgu**: XAUUSD'de 0,01 lotla 1R ≈ 35–70 $
+    (SL ≈ 1 ATR H1) → işlem başına 5–20 $ ortalama için net 0,1–0,4R ortalama gerekir. TP1 0,2–0,3R
+    politikaları kazanma oranını %80'e çıkarır ama K/Z 0,17–0,22 olur (kazanç ~5 $, kayıp ~35–45 $) →
+    "kaybettiğinden fazla kazan" kuralını sağlamaz; TP1 1R'de K/Z 1,06–1,08, PF ~1,1, ort +0,5 $/işlem
+    kalır. XAUUSD doğrulama örneklemi küçük (n ≈ 16–18) — sonuç gürültülü, tek politika seçilemedi.
 
 ### Kâğıt hesap (5000$ · 0.01 lot simülasyonu)
 
