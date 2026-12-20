@@ -194,8 +194,17 @@ def main():
         iid = sig.get("instrument")
         mk = markets.get(iid)
         if mk and mk.get("h1"):
+            bars_ = mk["h1"]
+            tvp0 = mk.get("tv_price")
+            if tvp0:
+                lt_ = max((b["t"] for b in bars_), default=0)
+                if now > lt_:
+                    # TradingView anlık fiyatından sanal bar: dolum / TP / SL'yi aynı
+                    # taramada yakalar (Yahoo H1 kapanışını beklemeden)
+                    bars_ = list(bars_) + [{"t": now, "o": float(tvp0), "h": float(tvp0),
+                                             "l": float(tvp0), "c": float(tvp0), "v": 0.0}]
             try:
-                ev = simulate_signal(sig, mk["h1"], mk["price"], now)
+                ev = simulate_signal(sig, bars_, mk["price"], now)
             except Exception as e:  # noqa: BLE001
                 diag["errors"].append(f"{sig.get('id')} sim: {repr(e)[:160]}")
                 ev = []
