@@ -179,6 +179,76 @@ def run():
             chk("kagit kapanis", pp["stats"].get("n") == 1
                 and abs(float(pp["account"]["balance"]) - 5000.6) < 0.05,
                 f"bakiye {pp['account']['balance']} n {pp['stats'].get('n')}")
+            # --- kayıp otopsisi: RSS okuma, stop avı ölçümü, geniş SL, kural ---
+            import postmortem as pm_mod
+            rss = ('<rss><channel>'
+                   '<item><title>Bitcoin tops $47,000 in 6% jump as crypto rally wipes out shorts - CoinDesk</title>'
+                   '<pubDate>Sat, 19 Dec 2026 17:08:11 GMT</pubDate>'
+                   '<source url="https://www.coindesk.com">CoinDesk</source></item>'
+                   '<item><title>Short Squeeze Fuelled Ethereum Rebound</title>'
+                   '<pubDate>Sun, 20 Dec 2026 12:15:00 GMT</pubDate></item>'
+                   '</channel></rss>')
+            feed = pm_mod.parse_feed(rss)
+            chk("otopsi rss", len(feed) == 2 and feed[0]["title"].startswith("Bitcoin tops")
+                and feed[0]["source"] == "CoinDesk" and feed[0]["t"] > 0)
+            atom = ('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Why is BTC pumping?</title>'
+                    '<link href="https://reddit.com/x"/><updated>2026-12-20T13:40:00+00:00</updated>'
+                    '</entry></feed>')
+            chk("otopsi atom", len(pm_mod.parse_feed(atom)) == 1
+                and pm_mod.parse_feed(atom)[0]["t"] > 0)
+            sb = synth(700, 100.0, seed=3, trend=0.0)
+            t_fill = sb[-1]["t"]
+            base = sb[-1]["c"]
+            risk_s = base * 0.01
+            entry_s = base
+            sl_s = entry_s + risk_s
+            t_stop = t_fill + 3600
+            sbars = sb + [
+                {"t": t_stop, "o": base, "h": entry_s + 1.35 * risk_s, "l": base * 0.999,
+                 "c": entry_s + 1.2 * risk_s, "v": 200.0},
+                {"t": t_stop + 3600, "o": entry_s + 1.2 * risk_s, "h": entry_s + 1.2 * risk_s,
+                 "l": entry_s - 1.2 * risk_s, "c": entry_s - 0.9 * risk_s, "v": 200.0},
+                {"t": t_stop + 7200, "o": entry_s - 0.9 * risk_s, "h": entry_s - 0.8 * risk_s,
+                 "l": entry_s - 1.6 * risk_s, "c": entry_s - 1.2 * risk_s, "v": 200.0},
+            ]
+            ssig = {"id": "S-TEST-SL", "instrument": "TEST", "name": "Test", "dir": -1,
+                    "entry": entry_s, "sl": sl_s, "invalid": sl_s * 1.003, "risk": risk_s,
+                    "tps": [{"label": "TP1", "price": entry_s - 0.5 * risk_s, "r": 0.5, "portion": 1.0},
+                            {"label": "TP2", "price": entry_s - 2.0 * risk_s, "r": 2.0, "portion": 0.0},
+                            {"label": "TP3", "price": entry_s - 3.2 * risk_s, "r": 3.2, "portion": 0.0}],
+                    "decimals": 2, "grade": "A", "score": 55.0, "setup": "SWEEP",
+                    "setup_label": "Likidite süpürmesi", "group": "crypto",
+                    "filled_at": t_fill, "closed_at": t_stop, "created_at": t_fill - 3600,
+                    "exit": sl_s, "r": -1.0, "mf_r": 0.0, "ma_r": -1.0}
+            sweb = {"queries": ["bitcoin"], "ok": True, "forum_ok": False, "forums": [],
+                    "news": [{"title": "Bitcoin tops $47,000 in 6% jump as crypto rally wipes out "
+                                       "$313 million in BTC, ETH shorts", "t": t_stop, "source": "CoinDesk"},
+                             {"title": "Short Squeeze Fuelled Ethereum Rebound: $160M In Shorts Liquidated",
+                              "t": t_stop + 600, "source": "TalkMarkets"}]}
+            d1t = synth(300, 50.0, seed=11, trend=0.001)
+            srep = pm_mod.build_report(ssig, {"id": "TEST", "name_tr": "Test", "group": "crypto"},
+                                       sbars, d1t, [], sweb, None, t_stop + 3 * 3600)
+            codes_ = [c["code"] for c in srep["causes"]]
+            chk("otopsi short squeeze", "short_squeeze" in codes_ and "stop_hunt" in codes_, codes_)
+            chk("otopsi momentum", "momentum_burst" in codes_, codes_)
+            cfw = [x for x in (srep["metrics"].get("counterfactual") or [])
+                   if x.get("survives") and x.get("tp1_bar")]
+            chk("otopsi genis SL olcumu", bool(cfw), srep["metrics"].get("counterfactual"))
+            chk("otopsi ders", len(srep.get("lessons") or []) >= 2)
+            slr = {"guards": [], "by_cause": {}, "losses": 0}
+            pm_mod._apply_learn(slr, pm_mod.guards_for(srep, t_stop + 3 * 3600),
+                                srep, t_stop + 3 * 3600)
+            ok_bad, why_bad = pm_mod.guard_check(
+                slr, {"id": "TEST", "dir": -1, "score": 60.0, "threshold": 70, "setup": "SWEEP"},
+                t_stop + 3 * 3600)
+            ok_good, _ = pm_mod.guard_check(
+                slr, {"id": "TEST", "dir": -1, "score": 85.0, "threshold": 70, "setup": "PULLBACK"},
+                t_stop + 3 * 3600)
+            ok_other, _ = pm_mod.guard_check(
+                slr, {"id": "OTHER", "dir": -1, "score": 55.0, "threshold": 70, "setup": "SWEEP"},
+                t_stop + 3 * 3600)
+            chk("otopsi koruma kurali", (not ok_bad) and ok_good and ok_other,
+                f"{ok_bad}/{ok_good}/{ok_other} {why_bad}")
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])

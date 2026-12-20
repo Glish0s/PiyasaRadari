@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Nöbetçi: 10 dakikalık tarama döngüsü (GitHub Actions zamanlayıcısı seyrek çalışıyor).
+
+GitHub Actions cron'u public depolarda dakikalar değil saatler arayla tetikleyebiliyor
+(gözlem: ~3 saatte bir). Bu yüzden zamanlanmış her koşu bu betiği çalıştırır: koşu
+~5,5 saat ayakta kalır, her 10 dakikada bir `engine/main.py`'yi koşar ve durumu
+commit edip push eder. Koşu bitmeden yeni bir zamanlama gelirse concurrency grubu
+onu sıraya alır → tarama gerçekten 10 dakikada bir döner.
+
+Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 4 dk önce)
+o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın.
+"""
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from util import read_json
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STEP = 600                               # 10 dakika
+MIN_GAP = 240                            # son tarama bundan yeniyse bu tur atlanır
+DEFAULT_SECONDS = 5 * 3600 + 20 * 60     # 5 sa 20 dk (koşu sınırı 6 sa)
+
+
+def _run(args, timeout=None):
+    try:
+        p = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+        return p.returncode, (p.stdout or ""), (p.stderr or "")
+    except Exception as e:  # noqa: BLE001
+        return 1, "", repr(e)
+
+
+def git(*args):
+    return _run(["git"] + list(args), timeout=120)
+
+
+def last_scan_age(now):
+    st = read_json(os.path.join(ROOT, "state", "signals.json"), {}) or {}
+    try:
+        return int(now) - int(st.get("updated") or 0)
+    except Exception:  # noqa: BLE001
+        return 10 ** 9
+
+
+def commit_state(now):
+    """state/ değiştiyse commit edip push eder (çakışmada rebase + tekrar)."""
+    git("add", "state/")
+    rc, _out, _err = git("diff", "--cached", "--quiet")
+    if rc == 0:
+        return False
+    msg = "state: tarama " + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))
+    rc, out, err = git("commit", "-m", msg)
+    if rc != 0:
+        print("commit hata:", (out + err)[-300:], flush=True)
+        return False
+    rc, out, err = git("pull", "--rebase", "--autostash", "origin", "main")
+    if rc != 0:
+        git("rebase", "--abort")
+        print("pull hata:", (out + err)[-200:], flush=True)
+        return False
+    rc, out, err = git("push")
+    if rc != 0:
+        time.sleep(5)
+        git("pull", "--rebase", "--autostash", "origin", "main")
+        rc, out, err = git("push")
+        if rc != 0:
+            print("push hata:", (out + err)[-300:], flush=True)
+            return False
+    return True
+
+
+def main():
+    now = int(time.time())
+    dur = int(os.environ.get("RADAR_WATCH_SECONDS") or DEFAULT_SECONDS)
+    end = now + max(STEP, dur)
+    print("nobetci basladi: %s | sure %d dk | adim %d dk"
+          % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), dur // 60, STEP // 60),
+          flush=True)
+    git("config", "user.name", "piyasa-radari-bot")
+    git("config", "user.email", "bot@users.noreply.github.com")
+    scans = 0
+    skips = 0
+    while int(time.time()) < end:
+        t0 = int(time.time())
+        git("pull", "--rebase", "--autostash", "origin", "main")
+        age = last_scan_age(t0)
+        if age >= MIN_GAP:
+            rc, out, err = _run([sys.executable, os.path.join(ROOT, "engine", "main.py")],
+                                timeout=900)
+            tail = [x for x in (out or "").strip().splitlines() if x.strip()]
+            print("[%s] tarama rc=%s | %s"
+                  % (time.strftime("%H:%M:%SZ", time.gmtime(t0)), rc,
+                     " | ".join(tail[-3:])[:400]), flush=True)
+            if rc != 0 and (err or "").strip():
+                print("  stderr:", (err or "").strip()[-300:], flush=True)
+            scans += 1
+            commit_state(int(time.time()))
+        else:
+            print("[%s] atla: son tarama %d sn once" % (
+                time.strftime("%H:%M:%SZ", time.gmtime(t0)), int(age)), flush=True)
+            skips += 1
+        nxt = (int(time.time()) // STEP + 1) * STEP
+        if nxt > end:
+            break
+        time.sleep(max(5, nxt - int(time.time())))
+    print("nobetci bitti: tarama %d | atlama %d" % (scans, skips), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
+    sys.exit(main())

@@ -1,6 +1,10 @@
 name: Piyasa Radari
-# 7/24 tarama: her 10 dakikada bir (Actions zamanlayicisi en az 5 dk destekler; yogun saatlerde
-# birkac dakika gecikebilir). Tarama basina ~40 sn surer, ardisik taramalar cakismaz.
+# 7/24 tarama: hedef her 10 dakika.
+# Not: GitHub Actions zamanlayicisi public depolarda cron'u seyrek tetikliyor (gozlem: ~3 saatte
+# bir). Bu yuzden zamanlanmis kosu bir "nobetci" dongusu calistirir (engine/watch.py): kosu ~5,5
+# saat ayakta kalir ve her 10 dakikada bir engine/main.py'yi kosup durumu commit eder. Kosu
+# bitmeden yeni zamanlama gelirse concurrency grubu onu siraya alir -> kesintisiz 10 dk tarama.
+# Push / elle tetiklenen kosular kendi grubunda aninda calisir (kod degisince hemen tarama).
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -14,12 +18,12 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: radar
+  group: "radar-${{ github.event_name == 'schedule' && 'nobet' || github.run_id }}"
   cancel-in-progress: false
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,12 +35,18 @@ jobs:
         run: python3 -m pip install --quiet --disable-pip-version-check curl_cffi || true
       - name: Motor selftest
         run: python3 engine/selftest.py
-      - name: Tarama
+      - name: Tarama (push / elle)
+        if: github.event_name != 'schedule'
         env:
           PYTHONIOENCODING: utf-8
         run: python3 engine/main.py
-      - name: Durumu kaydet
-        if: always()
+      - name: Nobetci tarama dongusu (10 dk)
+        if: github.event_name == 'schedule'
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python3 engine/watch.py
+      - name: Durumu kaydet (push / elle)
+        if: always() && github.event_name != 'schedule'
         run: |
           git config user.name "piyasa-radari-bot"
           git config user.email "bot@users.noreply.github.com"

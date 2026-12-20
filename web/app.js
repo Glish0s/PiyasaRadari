@@ -327,7 +327,10 @@
 
   function renderSignals() {
     var st = state.signals || {};
-    var active = st.active_signals || [];
+    // STOP/TP olmuş (terminal) sinyaller aktif listede görünmesin — eski durum dosyasında kalmış olsa bile
+    var active = (st.active_signals || []).filter(function (s) {
+      return ["ACTIVE", "FILLED", "TP1", "TP2"].indexOf(String(s.status || "")) >= 0;
+    });
     var el = qs("#signals");
     var watch = st.watch || [];
     var plus = watch.filter(function (w) { return w.grade === "A+"; }).length;
@@ -598,7 +601,7 @@
         "L / " + (Number(stt.be) || 0) + "BE", pnl >= 0 ? "pos" : "neg"),
     ].join("");
 
-    var open = pp.open || [];
+    var open = (pp.open || []).filter(function (t) { return !t.closed; });
     if (openEl) {
       openEl.innerHTML = open.length ? open.map(function (t) {
         var dec = Number(t.decimals) || 2;
@@ -664,6 +667,94 @@
           '<span class="muted small">' + fmtR(r) + ' · ' + fmt(t.duration_h, 1) + ' sa</span>' +
           '</div>';
       }).join("") : '<div class="empty">Henüz kapanan kâğıt işlem yok.</div>';
+    }
+  }
+
+  /* ---------- kayıp raporları (otopsi) ---------- */
+  function renderPostmortems() {
+    var st = state.signals || {};
+    var pms = st.postmortems || [];
+    var lrn = st.learning || {};
+    var hint = qs("#pm-hint");
+    var el = qs("#postmortems");
+    var gl = qs("#pm-guards");
+    if (hint) {
+      hint.textContent = pms.length
+        ? pms.length + " rapor · " + (Number(lrn.losses) || 0) + " kayıp incelendi"
+        : "kayıp yok";
+    }
+    if (el) {
+      if (!pms.length) {
+        el.innerHTML = '<div class="empty">Henüz stop olan sinyal yok. Stop olunca motor o anın barlarını, ' +
+          'haber takvimini, Google News ve Reddit başlıklarını okuyup burada kanıtlı rapor çıkarır ' +
+          've çıkan kuralı canlı taramaya uygular.</div>';
+      } else {
+        el.innerHTML = pms.map(function (p) {
+          var dec = Number(p.decimals) || 2;
+          var r = Number(p.r) || 0;
+          var isLong = Number(p.dir) > 0;
+          var causes = (p.causes || []).map(function (c) {
+            return '<li><b>' + esc(c.label || "") + '</b> — ' + esc(c.detail || "") + '</li>';
+          }).join("");
+          var lessons = (p.lessons || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("");
+          var news = (p.news || []).map(function (h) {
+            return '<div class="log-item"><b>' + clockTR(h.t) + '</b> · ' + esc(h.title || "") +
+              (h.source ? ' <span class="chip">' + esc(h.source) + '</span>' : "") + '</div>';
+          }).join("");
+          var forums = (p.forums || []).map(function (h) {
+            return '<div class="log-item"><b>' + clockTR(h.t) + '</b> · r/' + esc(h.sub || "") +
+              ' · ' + esc(h.title || "") + '</div>';
+          }).join("");
+          var guards = (p.guards || []).map(function (g) {
+            return '<li>' + esc(g.why || "") + '</li>';
+          }).join("");
+          var cf = ((p.metrics || {}).counterfactual || []).filter(function (x) {
+            return x && x.survives && x.tp1_bar;
+          })[0];
+          var cfTxt = cf ? ("Geniş SL testi: " + Number(cf.sl_r).toFixed(2) + "R stop hayatta kalır, TP1'i " +
+            cf.tp1_bar + " barda görürdü.") : "";
+          var mr = p.metrics || {};
+          var extra = [];
+          if (mr.risk_atr != null) extra.push("risk " + Number(mr.risk_atr).toFixed(2) + " ATR");
+          if (mr.adv3_r != null) extra.push("3 saatte " + Number(mr.adv3_r).toFixed(2) + "R aleyhte");
+          if (mr.stopbar_atr != null) extra.push("stop barı " + Number(mr.stopbar_atr).toFixed(2) + " ATR");
+          if (mr.day_chg_pct != null) extra.push("gün " + fmtPct(mr.day_chg_pct, 2));
+          return '<article class="card">' +
+            '<div class="card-head"><div class="card-title">' +
+            '<div class="card-name">' + esc(p.name || p.instrument) +
+            ' <span class="dir-pill ' + (isLong ? "long" : "short") + '">' + (isLong ? "▲ AL" : "▼ SAT") + '</span> ' +
+            '<span class="chip bad">STOP</span></div>' +
+            '<div class="card-meta">' + esc(p.grade || "") + ' · Skor ' + Math.round(Number(p.score) || 0) +
+            '/100 · ' + esc(p.setup_label || p.setup || "") + '</div>' +
+            '<div class="card-id">' + esc(p.instrument || "") + ' · giriş ' + clockTR(p.t_in) +
+            ' → stop ' + clockTR(p.t_out) + '</div></div>' +
+            '<div class="res-r ' + (r < 0 ? "neg" : "pos") + '" style="font-size:20px;font-weight:700">' +
+            fmtR(r) + '</div></div>' +
+            '<div class="plan-grid">' +
+            '<div class="pg"><div class="k">Giriş</div><div class="v">' + fmt(p.entry, dec) + '</div></div>' +
+            '<div class="pg sl"><div class="k">Stop</div><div class="v">' + fmt(p.exit != null ? p.exit : p.sl, dec) + '</div></div>' +
+            '<div class="pg"><div class="k">SL seviyesi</div><div class="v">' + fmt(p.sl, dec) + '</div></div>' +
+            '</div>' +
+            '<div class="card-notes">' +
+            (extra.length ? '<div class="note"><div class="note-title">Ölçüm</div>' + esc(extra.join(" · ")) + '</div>' : "") +
+            (causes ? '<div class="note warn"><div class="note-title">Neden (kanıt)</div><ul>' + causes + '</ul></div>' : "") +
+            (cfTxt ? '<div class="note"><div class="note-title">Geniş SL ölçümü</div>' + esc(cfTxt) + '</div>' : "") +
+            (lessons ? '<div class="note"><div class="note-title">Ders</div><ul>' + lessons + '</ul></div>' : "") +
+            (guards ? '<div class="note advice"><div class="note-title">Uygulanan kural</div><ul>' + guards + '</ul></div>' : "") +
+            ((news || forums) ? '<div class="note"><div class="note-title">İnternet araştırması (o saatlerin başlıkları)</div>' +
+              news + forums + '</div>' : "") +
+            '</div></article>';
+        }).join("");
+      }
+    }
+    if (gl) {
+      var gs = lrn.guards || [];
+      gl.innerHTML = gs.length ? gs.map(function (g) {
+        return '<div class="log-item"><b>' + esc(g.instrument || "") + ' ' +
+          (Number(g.dir) > 0 ? "LONG" : "SHORT") + '</b> · ' + esc(g.why || "") +
+          ' · bitiş ' + clockTR(g.until) + '</div>';
+      }).join("") : '<div class="empty">Aktif öğrenme kuralı yok. Her kayıp raporu kural üretir; ' +
+        'süresi dolunca kendiliğinden kalkar.</div>';
     }
   }
 
@@ -839,6 +930,7 @@
     safe("tarayici", renderScanner);
     safe("performans", renderPerf);
     safe("kagit", renderPaper);
+    safe("kayip raporlari", renderPostmortems);
     safe("rejim", renderRegime);
     safe("haber", renderNews);
     safe("gecmis test", renderBacktest);
@@ -856,11 +948,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "8") {
-      fl.setAttribute("data-ver", "8");
+    if (fl && fl.getAttribute("data-ver") !== "10") {
+      fl.setAttribute("data-ver", "10");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 8';
+        'sürüm 10';
     }
   }
 

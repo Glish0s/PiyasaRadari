@@ -16,6 +16,7 @@ from notify import notify_new, notify_event, notify_failure
 import snapshot
 import selftest
 import paper
+import postmortem
 
 VERSION = "1.0.0"
 
@@ -145,6 +146,7 @@ def main():
     prev_active = prev.get("active_signals") or []
     diag = {"ok": True, "version": VERSION, "started": now, "errors": [],
             "instruments": {}, "notifications": [], "duration": 0}
+    learn = postmortem.load_learning(root)
     st = selftest.run()
     diag["selftest"] = {"ok": st.get("ok"), "checks": st.get("checks"), "errors": st.get("errors")}
     if not st.get("ok"):
@@ -233,6 +235,25 @@ def main():
         else:
             active.append(sig)
 
+    # --- 1.5) kayıp otopsisi: her STOP için internet araştırmalı rapor + kural ---
+    # (yeni sinyallerden ÖNCE çalışır ki o kayıptan doğan koruma aynı taramada geçerli olsun)
+    loss_sigs = []
+    seen_loss = set()
+    for _s, _k, _t in events_all:
+        if _k != "SL" or _s.get("status") != "SL":
+            continue
+        if _s.get("id") in seen_loss:
+            continue
+        seen_loss.add(_s.get("id"))
+        loss_sigs.append(_s)
+    pm_store = {}
+    try:
+        pm_res = postmortem.process(root, cfg, watchlist, loss_sigs, markets, now, diag)
+        pm_store = pm_res.get("store") or {}
+        learn = pm_res.get("learn") or learn
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("kayip raporu: " + repr(e)[:160])
+
     # --- 2) yeni sinyaller ---
     min_grade = cfg.get("notify_min_grade", "A")
     min_ord = GRADE_ORDER.get(min_grade, 3)
@@ -258,6 +279,10 @@ def main():
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:
             diag.setdefault("skipped", []).append(f"{res['id']}: {why_q}")
+            continue
+        ok_l, why_l = postmortem.guard_check(learn, res, now)
+        if not ok_l:
+            diag.setdefault("skipped", []).append(f"{res['id']}: {why_l}")
             continue
         gkey = (res.get("group"), res["dir"])
         if res.get("group") in ("metal", "index", "fx") and gkey in active_groups:
@@ -351,6 +376,10 @@ def main():
                    "signal_valid_hours": cfg.get("signal_valid_hours", 12)},
         "disclaimer": "Yatırım tavsiyesi değildir; sistem kural bazlı olasılık analizi üretir.",
         "status_text": STATUS_TEXT,
+        "postmortems": [postmortem.trim(_r) for _r in (pm_store.get("reports") or [])[:5]],
+        "learning": {"guards": postmortem.active_guards(learn, now)[:8],
+                     "by_cause": learn.get("by_cause") or {},
+                     "losses": int(learn.get("losses") or 0)},
     }
     write_json(sig_path, signals_out)
     perf["updated"] = now

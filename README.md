@@ -261,8 +261,15 @@ Depo oluşturup dosyaları push ettikten sonra:
    - **Public depo**: Actions dakikaları ücretsizdir → 10 dk güvenle kalır (günde 144 tarama).
    - **Private depo**: aylık 2.000 ücretsiz dakika var; 10 dk'lık cron ~4.300 dk/ay yer →
      private depoda `*/30 * * * *` (~1.440 dk/ay) daha güvenli.
-   - GitHub zamanlayıcısı "en iyi çaba"dır: yoğun saatlerde (ör. tam saat başı) birkaç dakika
-     gecikebilir; 5 dakikanın altına inilemez. Piyasa kapalıyken (hafta sonu) sinyal üretilmez.
+   - **Önemli (ölçüldü)**: GitHub'ın zamanlayıcısı public depolarda cron'u seyrek tetikliyor
+     (bu depoda gözlem: `*/10` yazmasına rağmen koşular ~3 saatte bir geldi; 20 Aralık 2026'da
+     zamanlanmış koşular 17:50, 20:40, 23:34, 02:17, 08:18 UTC — arada 6 saat boşluk oldu).
+     Bu yüzden zamanlanmış koşu artık **nöbetçi döngüsü** çalıştırır (`engine/watch.py`): koşu
+     ~5 sa 20 dk ayakta kalır, her 10 dakikada bir `engine/main.py`'yi koşar ve durumu commit eder.
+     Koşu bitmeden yeni zamanlama gelirse `concurrency` grubu onu sıraya alır → tarama kesintisiz
+     ~10 dakikada bir döner. Push / elle tetiklenen koşular kendi grubunda anında tek tarama yapar.
+   - Nöbetçi, başka bir tarama son 4 dakika içinde yaptıysa o turu atlar (iki tarama aynı anda
+     durum yazıp işlemi çift saymasın diye).
    - 10 dk'nın kazancı **gecikme**: H1 mumu kapanır kapanmaz (30 dk'lık düzende ortalama 15 dk
      sonra) motor cevap verir; haber penceresi (±15 dk), haber sonrası teyit (5 dk) ve kâğıt hesap
      olayları (giriş doldu / TP1 / SL) çok daha isabetli yakalanır. Analiz yine kapanmış H1
@@ -298,6 +305,9 @@ Motor her kapanan sinyalde sonucu (R) `state/history.jsonl`'a ve `state/performa
   %62 üzerine çıkarsa 1 azalt (80–92 arasında). Enstrüman başına da 8+ kapanıştan sonra aynı mantık.
 - **Günlük**: her güncelleme `performance.json → log` altına Türkçe özet düşer (dashboard'da
   "Öğrenme günlüğü").
+- **Kayıp otopsisi (her STOP'ta)**: stop olan her sinyal için motor o anın verisini ve interneti
+  araştırır, raporu `state/postmortems.json`'a yazar ve çıkardığı kuralı `state/learning.json`
+  içindeki korumalarla canlı taramaya uygular (aşağıda "Kayıp otopsisi" bölümü).
 - **Not**: istatistikler ancak sinyaller kapanmaya başladıkça anlamlanır; ilk günlerde
   "henüz kapanış yok" görmen normaldir. Öğrenme, gerçek sonuçlara göre kademeli çalışır.
 
@@ -402,21 +412,26 @@ engine/
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi
   newscal.py                 geçmiş haber takvimi (TradingView, 14 günlük parçalar, state/news_calendar.json)
   paper.py                   kâğıt hesap (5000$ · 0.01 lot): sinyal olaylarını birebir işler, $ P&L, bildirim
+  postmortem.py              kayıp otopsisi: o anın barları + haber takvimi + Google News/Reddit
+                             başlıkları, geniş SL ölçümü, sebepler ve öğrenme kuralı (guard)
   scoring.py                 faktörler (flow + liquidity dahil), A+/A kapıları, plan, iptal,
                              ters tepme, haber sonrası teyit, tavsiye
   state.py                   sinyal simülasyonu, performans, sonuç geçmişi, ağırlık/eşik öğrenimi
   notify.py                  ntfy (eylem düğmeleri) + Telegram, sinyal/olay/hata raporu (Türkçe)
   main.py                    orkestrasyon (tek tarama) + portföy risk kalkanı + görsel + hata bildirimi
+  watch.py                   nöbetçi: ~5,5 saat ayakta kalıp 10 dakikada bir main.py koşar (cron az tetikliyor)
   backtest.py                walk-forward geçmiş test (son ~2 yıl)
   selftest.py                ağsız kendi kendini test
   diagnose.py                tani raporu
-.github/workflows/radar.yml     cron + tarama + durum commit + tani
+.github/workflows/radar.yml     cron + nöbetçi döngü + tarama + durum commit + tani
 .github/workflows/backtest.yml  geçmiş test (elle + haftada bir)
 web/
   index.html, app.css, app.js, config.js   dashboard (TradingView + ntfy SSE + sonuçlar + backtest)
 state/
   signals.json               aktif sinyaller + tarayıcı + haber/rejim + portföy (dashboard kaynağı)
   performance.json           istatistik + R eğrisi + ağırlıklar + öğrenme günlüğü + sonuç geçmişi
+  postmortems.json           her stop için kayıp otopsisi (kanıt, başlıklar, geniş SL ölçümü, kural)
+  learning.json              kayıplardan çıkan korumalar (süreli) + sebep sayaçları
   history.jsonl              kapanmış sinyaller (kalıcı geçmiş)
   diagnostics.json           son taramanın tanısı
   backtest.json              walk-forward geçmiş test sonucu
@@ -668,6 +683,34 @@ Kapanan her sinyal `performance.json → history` içine yazılır (yön, giriş
 MFE/MAE, süre, not, kurgu, risk %). Dashboard'daki **Sonuçlar** panelinde liste halinde görünür;
 enstrüman filtresi seçilince liste, R eğrisi (filtrelenmiş R'lerden yeniden çizilir) ve öğrenme
 günlüğü de filtrelenir; günlük kayıtları sinyal `id`'siyle ilişkilendirilir.
+
+### Kayıp otopsisi — her STOP'ta internet araştırması + kural
+
+Bir sinyal **SL** ile kapandığında motor o kaybı kendi başına inceler (`engine/postmortem.py`):
+
+1. **O anın gerçek verisi**: enstrümanın H1 barları (Yahoo, 1 ay), D1 trendi (EMA50/EMA200),
+   H4 trendi, giriş anındaki ATR/RSI/ADX, DXY'nin aynı penceredeki değişimi ve TradingView
+   ekonomik takvimi (`state/news_calendar.json`) işlem penceresi ±30 dk için.
+2. **Ölçüm**: stop barı kaç ATR, son 3 saatte kaç R aleyhte gidilmiş, gün başından beri yüzde
+   kaç hareket, stop sonrası fiyat kaç barda girişin kâr tarafına döndü, en fazla kaç R daha
+   aleyhte gitti.
+3. **İnternet**: Google News RSS (İngilizce + Türkçe, son 2 gün) ve Reddit RSS (r/Bitcoin,
+   r/ethereum, r/Gold, r/Forex...) başlıkları okunur; başlıklarda sıkışma / tasfiye / haber izi
+   aranır. Hiçbir başlık uydurulmaz; raporda kaynağı ve saatiyle yazılır.
+4. **Geniş SL ölçümü**: "SL 1,25R / 1,5R / 2,0R olsaydı ne olurdu?" sorusu **gerçek sonraki
+   barlarla** yanıtlanır: hayatta kalıyor mu, TP1'i kaç barda görüyor?
+5. **Rapor + bildirim**: `state/postmortems.json`'a yazılır, ntfy'ye "🩺 Kayıp raporu" gider;
+   dashboard'daki **Kayıp Raporları** bölümünde kanıtlarıyla görünür.
+6. **Kural**: rapordan süreli bir koruma doğar (`state/learning.json`):
+   - sıkışma/tasfiye kaybı → aynı enstrüman + aynı yöne yeni sinyalde skor eşiği **+6** (24 sa),
+   - trende karşı ani momentum kaybı → **+8** (24 sa),
+   - haber şoku → **+5** (12 sa),
+   - D1 trendine karşı SWEEP/REVERSAL stopu → o kurgu **12 sa kapatılır**.
+   Korumalar `guard_check` ile her yeni sinyal adayına uygulanır; süresi dolunca kendiliğinden
+   kalkar, dashboard'da "Öğrenme kuralları" listesinde görünür.
+7. Stop sonrası yeterli bar henüz yoksa rapor "eksik" işaretlenir; sonraki taramalarda taze
+   barlarla güncellenir (stop avı / trend dönüşü ayrımı bu güncellemede netleşir) ve
+   "🩺 Kayıp raporu güncellendi" bildirimi gider.
 
 ---
 
