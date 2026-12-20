@@ -1,5 +1,5 @@
 {
- "updated": 1797805200,
+ "updated": 1797805800,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -78,7 +78,7 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06718,
+   "price": 1.06716,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -137,7 +137,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64584,
+   "price": 0.64578,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -197,11 +197,11 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27681,
+   "price": 1.27728,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 65.6,
+   "score": 66.3,
    "grade": "A",
    "setup": "Order block geri testi",
    "tf": {
@@ -257,13 +257,13 @@
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1539.38,
+   "price": 1532.39,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 61.7,
+   "score": 60.4,
    "grade": "A",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -273,12 +273,12 @@
    "adx": 25.4,
    "atr_pct": 38.0,
    "supports": [
-    1538.25,
-    1517.49
+    1517.49,
+    1512.59
    ],
    "resistance": [
-    1547.85,
-    1550.41
+    1538.25,
+    1547.85
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
@@ -305,10 +305,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1539.38,
-    "entry_type": "market",
-    "sl": 1579.27,
-    "tp2": 1459.6,
+    "entry": 1538.25,
+    "entry_type": "limit",
+    "sl": 1578.14,
+    "tp2": 1458.47,
     "rr2": 2.0
    }
   },
@@ -433,65 +433,6 @@
    }
   },
   {
-   "id": "BTCUSD",
-   "name": "Bitcoin / Dolar",
-   "tv": "BINANCE:BTCUSDT",
-   "price": 46410.5,
-   "decimals": 1,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 57.0,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": 0
-   },
-   "rsi": 52.0,
-   "adx": 15.7,
-   "atr_pct": 24.0,
-   "supports": [
-    46195.0,
-    46047.0
-   ],
-   "resistance": [
-    46559.4,
-    46582.9
-   ],
-   "needs": [
-    "Rollover penceresinde değil",
-    "Skor eşiği (70) aşıldı",
-    "Piyasa yapısı (3/14)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "binance",
-   "news_soon": [],
-   "warnings": [
-    "Rollover penceresi (spread genişlemesi)"
-   ],
-   "threshold": 70,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 46582.9,
-    "poc": 46860.7,
-    "vah": 48030.3,
-    "val": 44911.3,
-    "rvol": 0.98,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 46500.0,
-    "entry_type": "limit",
-    "sl": 47475.8,
-    "tp2": 44548.5,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
@@ -555,7 +496,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.741,
+   "price": 161.712,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -604,10 +545,69 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 161.705,
+    "entry": 161.677,
     "entry_type": "limit",
     "sl": 161.325,
-    "tp2": 162.463,
+    "tp2": 162.379,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "BTCUSD",
+   "name": "Bitcoin / Dolar",
+   "tv": "BINANCE:BTCUSDT",
+   "price": 46260.5,
+   "decimals": 1,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 54.4,
+   "grade": "A",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": 0
+   },
+   "rsi": 52.0,
+   "adx": 15.7,
+   "atr_pct": 24.0,
+   "supports": [
+    46195.0,
+    46047.0
+   ],
+   "resistance": [
+    46559.4,
+    46582.9
+   ],
+   "needs": [
+    "Rollover penceresinde değil",
+    "Skor eşiği (70) aşıldı",
+    "Piyasa yapısı (3/14)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "binance",
+   "news_soon": [],
+   "warnings": [
+    "Rollover penceresi (spread genişlemesi)"
+   ],
+   "threshold": 70,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 46582.9,
+    "poc": 46860.7,
+    "vah": 48030.3,
+    "val": 44911.3,
+    "rvol": 0.98,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 46260.5,
+    "entry_type": "market",
+    "sl": 47236.3,
+    "tp2": 44309.0,
     "rr2": 2.0
    }
   },
