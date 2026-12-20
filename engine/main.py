@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from util import read_json, write_json, append_jsonl, fmt_num
 from sources import load_market, load_context
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS
+from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
                     default_perf, counted_signal)
 from notify import notify_new, notify_event, notify_failure
@@ -38,6 +39,63 @@ def creation_filter(res, cfg):
     if GRADE_ORDER.get(min_g, 9) <= GRADE_ORDER.get(grade, 0):
         return True, None
     return False, f"zayıf kurgu ({setup}) — geçmiş testte negatif; yalnızca {min_g} ile açılır"
+
+
+def fresh_filter(res, mk, cfg, now):
+    """Geç kalmış sinyali eler: haber/karar verildiğinde hareket çoktan bitmişse açma.
+
+    - Fiyat TP1'i zaten geçmişse (long'da fiyat ≥ TP1, short'ta ≤ TP1) → sinyal "kaçırılmış"
+      olarak doğar; hiç gönderme.
+    - Limit giriş fiyattan quality.max_entry_atr'dan (varsayılan 1.0) daha uzaksa → giriş için
+      büyük bir geri çekilme gerekiyor; sinyal geç kalmış.
+    - 24 saat açık piyasada (kripto) son kapanmış H1 mumu quality.max_data_age_min'den
+      (varsayılan 135 dk) eskiyse → veri bayat, sinyal gönderme.
+    """
+    q = cfg.get("quality") or {}
+    max_atr = float(q.get("max_entry_atr", 1.0) or 1.0)
+    p = res.get("plan") or {}
+    d = int(res.get("dir") or 0)
+    dec = int(res.get("decimals") or 2)
+    if not mk or not d:
+        return True, None
+    px = mk.get("price")
+    if px is None:
+        px = mk.get("tv_price")
+    if px is None:
+        return True, None
+    px = float(px)
+    tps = p.get("tps") or []
+    tp1 = None
+    try:
+        tp1 = float(tps[0]["price"]) if tps else None
+    except Exception:  # noqa: BLE001
+        tp1 = None
+    if tp1 is not None and (px - tp1) * d >= 0:
+        return False, (f"geç kalmış: fiyat TP1'i zaten geçmiş "
+                       f"(fiyat {fmt_num(px, dec)} · TP1 {fmt_num(tp1, dec)})")
+    bars = mk.get("h1") or []
+    atr_v = 0.0
+    if bars:
+        try:
+            a_s = atr(bars, 14)
+            for v in reversed(a_s):
+                if v:
+                    atr_v = float(v)
+                    break
+        except Exception:  # noqa: BLE001
+            atr_v = 0.0
+        if res.get("group") == "crypto":
+            age = int(now) - int(bars[-1]["t"])
+            max_age = int(float(q.get("max_data_age_min", 135) or 135) * 60)
+            if age > max_age:
+                return False, f"geç kalmış: veri bayat (son H1 mum {age // 60} dk önce)"
+    entry = float(p.get("entry") or px)
+    if atr_v > 0 and p.get("entry_type") == "limit":
+        dist = abs(px - entry) / atr_v
+        if dist > max_atr:
+            return False, (f"geç kalmış: giriş {fmt_num(entry, dec)} fiyattan {dist:.2f} ATR uzakta "
+                           f"(> {max_atr:.1f}) — geri çekilme çok uzak")
+    return True, None
 
 
 def build_signal(res, cfg, now):
@@ -297,6 +355,10 @@ def main():
         ok_l, why_l = postmortem.guard_check(learn, res, now)
         if not ok_l:
             diag.setdefault("skipped", []).append(f"{res['id']}: {why_l}")
+            continue
+        ok_f, why_f = fresh_filter(res, markets.get(res["id"]), cfg, now)
+        if not ok_f:
+            diag.setdefault("skipped", []).append(f"{res['id']}: {why_f}")
             continue
         gkey = (res.get("group"), res["dir"])
         if res.get("group") in ("metal", "index", "fx") and gkey in active_groups:

@@ -366,6 +366,8 @@ Her satır bir enstrümandır:
 | `ntfy_topic` | `piyasa-radari-...` | Push konusu (ntfy uygulamasında buna abone ol) |
 | `twelvedata_key` | boş | Opsiyonel **ücretsiz** Twelve Data anahtarı (Yahoo 429 yediğinde gerçek H1 yedeği) |
 | `telegram_bot_token` / `telegram_chat_id` | boş | Opsiyonel Telegram |
+| `quality.max_entry_atr` | 1.0 | Limit giriş fiyattan bu kadar ATR'dan uzaksa sinyal açılmaz (geç sinyal) |
+| `quality.max_data_age_min` | 135 | 24 saat açık piyasada (kripto) son kapanmış H1 mum bu kadar dakikadan eskiyse sinyal açılmaz |
 
 ---
 
@@ -475,6 +477,24 @@ petrol (vadeli) ve kriptoda hacim gerçek olduğu için tam puanlanır.
 `config.json → notify_min_grade` artık **"A"**: A+ kadar **A** sinyaller de bildirim gönderir
 (A+ yüksek öncelik + acil etiketi; A normal öncelik + zil). B/C yalnızca tarayıcıda görünür.
 A sinyalin kapıları: puan ≥ 75, D1 uyumu, R:R ≥ 1.8, haber penceresi yok, haber sonrası teyit tamam.
+
+### Geç kalmış sinyal kapısı (tazelik) ve simülasyon başlangıcı
+
+Sinyal, karar verildiği anda hâlâ geçerli mi diye bakılır (`engine/main.py → fresh_filter`):
+
+- **Fiyat TP1'i zaten geçmişse** sinyal açılmaz (long'da fiyat ≥ TP1, short'ta fiyat ≤ TP1) —
+  "kaçırılmış" olarak doğacak sinyal hiç gönderilmez.
+- **Limit giriş fiyattan çok uzaksa** (`config.quality.max_entry_atr`, varsayılan 1.0 ATR) sinyal
+  açılmaz: giriş için 1 ATR'den büyük geri çekilme beklemek "geç sinyal" olur.
+- **Veri bayatsa** (24 saat açık kriptoda son kapanmış H1 mum `quality.max_data_age_min`,
+  varsayılan 135 dk'dan eskiyse) sinyal açılmaz.
+- **Simülasyon oluşturulduğu andan başlar**: yeni sinyalin `last_bar_t` değeri `created_at`'tır;
+  sinyalden önce kapanmış bir barın fitiliyle geçmişe dönük dolum/TP yazılmaz. TradingView anlık
+  fiyatından eklenen sanal bar yalnız o anı temsil eder ve sonra sayaç geri alınır; böylece saat
+  kapanınca o saatin gerçek barı (kendi fitiliyle) bir kez işlenir.
+- Kripto (BTCUSD, ETHUSD) verisi **Binance klines**'tan gelir (`data-api.binance.vision` →
+  `api.binance.com`) — TradingView'daki `BINANCE:BTCUSDT` grafiğiyle aynı fitiller; hata olursa
+  Yahoo'ya düşer.
 
 ### Portföy risk kalkanı
 

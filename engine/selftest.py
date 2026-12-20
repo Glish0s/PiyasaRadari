@@ -249,6 +249,28 @@ def run():
                 t_stop + 3 * 3600)
             chk("otopsi koruma kurali", (not ok_bad) and ok_good and ok_other,
                 f"{ok_bad}/{ok_good}/{ok_other} {why_bad}")
+            # --- geç kalmış sinyal kapısı (fresh_filter) ---
+            import main as main_mod
+            fbars = synth(80, 100.0, seed=5, trend=0.0)
+            sa = [x for x in atr(fbars, 14) if x][-1]
+            fmk = {"h1": fbars, "price": 100.0, "tv_price": 100.0}
+            fcfg = {"quality": {}}
+            tnow = fbars[-1]["t"] + 60
+            r_ok = {"id": "T", "dir": -1, "decimals": 2, "group": "crypto",
+                    "plan": {"entry": 100.0 + 0.5 * sa, "entry_type": "limit",
+                             "tps": [{"price": 100.0 - 0.5 * sa}]}}
+            ok_a, _ = main_mod.fresh_filter(r_ok, fmk, fcfg, tnow)
+            r_tp = {"id": "T", "dir": -1, "decimals": 2, "group": "crypto",
+                    "plan": {"entry": 100.0 + 0.5 * sa, "entry_type": "limit",
+                             "tps": [{"price": 100.0 + 0.1 * sa}]}}
+            ok_b, why_b = main_mod.fresh_filter(r_tp, fmk, fcfg, tnow)
+            r_far = {"id": "T", "dir": -1, "decimals": 2, "group": "crypto",
+                     "plan": {"entry": 100.0 + 2.0 * sa, "entry_type": "limit",
+                              "tps": [{"price": 100.0 - 0.5 * sa}]}}
+            ok_c, why_c = main_mod.fresh_filter(r_far, fmk, fcfg, tnow)
+            ok_d, why_d = main_mod.fresh_filter(r_ok, fmk, fcfg, fbars[-1]["t"] + 200 * 60)
+            chk("tazelik kapisi", ok_a and (not ok_b) and (not ok_c) and (not ok_d),
+                f"{ok_a}/{ok_b}/{ok_c}/{ok_d} {why_b} | {why_c} | {why_d}")
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])
