@@ -48,8 +48,29 @@ def last_scan_age(now):
         return 10 ** 9
 
 
+def sync_origin():
+    """Uzakla eşitle: takılı kalmış rebase/birleştirmeyi iptal et, ağacı uzakla eşle.
+
+    Durum dosyaları her taramada yeniden yazıldığı için yerelde kalmış eski commit'ler
+    önemsiz: rebase çakışıp takıldıysa iptal edilir, `state/` altındaki sahipsiz dosyalar
+    temizlenir, ağaç `origin/main`e çekilir (kod da taze olur). Push tetikli bir tarama
+    aynı anda durumu yazdıysa çakışma kilitli kalmaz."""
+    git("rebase", "--abort")
+    git("merge", "--abort")
+    git("fetch", "origin", "main")
+    rc, out, err = git("reset", "--hard", "origin/main")
+    if rc != 0:
+        print("sync hata:", (out + err)[-200:], flush=True)
+    git("clean", "-fd", "state")
+    return rc == 0
+
+
 def commit_state(now):
-    """state/ değiştiyse commit edip push eder (çakışmada rebase + tekrar)."""
+    """state/ değiştiyse commit edip push eder.
+
+    Başka bir tarama (push tetikli koşu) aynı anda durumu yazdıysa rebase çakışabilir:
+    o zaman rebase iptal edilir, `origin/main` bizim taranan durumumuzla birleştirilir
+    (`-X ours`: çakışan state dosyalarında bu taramanın durumu kalır) ve push edilir."""
     git("add", "state/")
     rc, _out, _err = git("diff", "--cached", "--quiet")
     if rc == 0:
@@ -59,20 +80,22 @@ def commit_state(now):
     if rc != 0:
         print("commit hata:", (out + err)[-300:], flush=True)
         return False
-    rc, out, err = git("pull", "--rebase", "--autostash", "origin", "main")
-    if rc != 0:
-        git("rebase", "--abort")
-        print("pull hata:", (out + err)[-200:], flush=True)
-        return False
-    rc, out, err = git("push")
-    if rc != 0:
-        time.sleep(5)
-        git("pull", "--rebase", "--autostash", "origin", "main")
-        rc, out, err = git("push")
+    for _try in range(2):
+        rc, out, err = git("pull", "--rebase", "--autostash", "origin", "main")
         if rc != 0:
-            print("push hata:", (out + err)[-300:], flush=True)
-            return False
-    return True
+            git("rebase", "--abort")
+            git("fetch", "origin", "main")
+            rc, out, err = git("merge", "-X", "ours", "--no-edit", "origin/main")
+            if rc != 0:
+                git("merge", "--abort")
+                print("birlestirme hata:", (out + err)[-300:], flush=True)
+                return False
+        rc, out, err = git("push")
+        if rc == 0:
+            return True
+        print("push hata:", (out + err)[-300:], flush=True)
+        time.sleep(5)
+    return False
 
 
 def main():
@@ -88,7 +111,7 @@ def main():
     skips = 0
     while int(time.time()) < end:
         t0 = int(time.time())
-        git("pull", "--rebase", "--autostash", "origin", "main")
+        sync_origin()
         age = last_scan_age(t0)
         if age >= MIN_GAP:
             rc, out, err = _run([sys.executable, os.path.join(ROOT, "engine", "main.py")],

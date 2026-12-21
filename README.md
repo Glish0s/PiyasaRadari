@@ -823,6 +823,12 @@ Tarama artık **5 dakikada bir** döner (`engine/watch.py` adım 300 sn; nöbet�
   yeniden çizilir, istatistikler (`state.recompute_perf`) yeniden kurulur ve "✏️ Sonuç düzeltildi"
   bildirimi gider (kayıt başına bir kez). TP seviyeleri eski kayıtta yoksa giriş/SL + çıkış
   ayarından türetilir (yaklaşık); öğrenme ağırlıkları yeniden eğitilmez.
+- **Nöbetçi dayanıklılığı** (`engine/watch.py`): döngü başında ağaç `origin/main`e eşlenir
+  (takılı kalmış rebase/birleştirme iptal edilir, `state/` altındaki sahipsiz dosyalar temizlenir);
+  push çakışırsa rebase yerine `merge -X ours` yapılır — çakışan durum dosyalarında **bu taramanın**
+  (en yeni) durumu kalır. Push / elle tetiklenen koşu anında bir tarama yapıp **30 dakikalık** kısa
+  bir nöbet döngüsü bırakır (`RADAR_WATCH_SECONDS=1800`); böylece deploy sonrası 5 dk tarama
+  hemen geri gelir, zamanlanmış nöbetçi (5,5 saat) ise kesintisiz sürdürür.
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

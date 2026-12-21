@@ -1,10 +1,11 @@
 name: Piyasa Radari
-# 7/24 tarama: hedef her 5 dakika (grafik doğrulama + TP/SL kıyası).
+# 7/24 tarama: hedef her 5 dakika (grafik doğrulama + TP/SL kıyası; açık sinyaller de baştan ölçülür).
 # Not: GitHub Actions zamanlayicisi public depolarda cron'u seyrek tetikliyor (gozlem: ~3 saatte
 # bir). Bu yuzden zamanlanmis kosu bir "nobetci" dongusu calistirir (engine/watch.py): kosu ~5,5
 # saat ayakta kalir ve her 5 dakikada bir engine/main.py'yi kosup durumu commit eder. Kosu
 # bitmeden yeni zamanlama gelirse concurrency grubu onu siraya alir -> kesintisiz 5 dk tarama.
-# Push / elle tetiklenen kosular kendi grubunda aninda calisir (kod degisince hemen tarama).
+# Push / elle tetiklenen kosular kendi grubunda aninda calisir (kod degisince hemen tarama) ve
+# kisa bir nobetci dongusu (30 dk) birakir: boylece deploy sonrasi 5 dk tarama hemen geri gelir.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -35,11 +36,12 @@ jobs:
         run: python3 -m pip install --quiet --disable-pip-version-check curl_cffi || true
       - name: Motor selftest
         run: python3 engine/selftest.py
-      - name: Tarama (push / elle)
+      - name: "Tarama + kisa nobet (push / elle, 5 dk)"
         if: github.event_name != 'schedule'
         env:
           PYTHONIOENCODING: utf-8
-        run: python3 engine/main.py
+          RADAR_WATCH_SECONDS: "1800"
+        run: python3 engine/watch.py
       - name: Nobetci tarama dongusu (5 dk)
         if: github.event_name == 'schedule'
         env:
@@ -55,7 +57,7 @@ jobs:
             echo "durum degismedi"
           else
             git commit -m "state: tarama $(date -u +%FT%TZ)"
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || (git rebase --abort; git fetch origin "${GITHUB_REF_NAME}"; git merge -X ours --no-edit "origin/${GITHUB_REF_NAME}")
             git push || (sleep 5; git pull --rebase --autostash || true; git push)
           fi
       - name: Tani
