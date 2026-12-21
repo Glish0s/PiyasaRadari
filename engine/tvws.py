@@ -181,15 +181,29 @@ def _echo(ws, part):
         pass
 
 
-def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
-    """TradingView'dan OHLC mumları çeker (canlıya yakın; kullanıcının grafiğiyle aynı)."""
-    try:
-        n_bars = max(30, min(5000, int(n_bars)))
-    except Exception:  # noqa: BLE001
-        n_bars = 300
-    symbol = str(symbol or "").strip()
-    if not symbol:
-        raise TVError("sembol yok")
+def _series_args(style, cs, sym_id, ser, symbol, resolution, n_bars):
+    """create_series argümanları — TradingView protokol varyantları (sırayla denenir)."""
+    r = str(resolution)
+    if style == 0:
+        return [cs, ser, sym_id, ser, r, n_bars]
+    if style == 1:
+        return [cs, ser, sym_id, r, n_bars]
+    if style == 2:
+        return [cs, sym_id, ser, r, n_bars]
+    if style == 3:
+        return [cs, ser, sym_id, "1", r, n_bars]
+    if style == 4:
+        return [cs, ser, symbol, ser, r, n_bars]
+    if style == 5:
+        return [cs, ser, symbol, r, n_bars]
+    if style == 6:
+        return [cs, ser, sym_id, ser, r, n_bars, "regular"]
+    if style == 7:
+        return [cs, ser, sym_id, ser, int(r) if r.isdigit() else r, n_bars]
+    return [cs, ser, sym_id, ser, r, n_bars]
+
+
+def _attempt(symbol, resolution, n_bars, style, timeout):
     ws = _WS(timeout=timeout)
     cs = "cs_1"
     ref = "sds_1"
@@ -201,10 +215,9 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
         spec = '={"adjustment":"splits","symbol":"' + symbol + '"}'
         ws.send_json({"m": "resolve_symbol", "p": [cs, ref, spec]})
         # sembolün çözülmesini bekle (symbol_resolved) — sonra seri isteği gönder
-        deadline = time.time() + min(6.0, float(timeout))
+        deadline = time.time() + min(4.0, float(timeout))
         resolved = False
         sym_id = ref
-        sym_p = ""
         while time.time() < deadline and not resolved:
             raw = ws.recv_message()
             if raw is None:
@@ -223,20 +236,20 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 if m:
                     seen.append(str(m))
                 if m in ("critical_error", "protocol_error"):
-                    raise TVError(str(js.get("p"))[:100])
+                    raise TVError("resolve: " + str(js.get("p"))[:80])
                 if m == "symbol_error":
                     raise TVError("sembol hatası: " + str(js.get("p"))[:80])
                 if m == "symbol_resolved":
                     p = js.get("p") or []
-                    sym_p = str(p)[:90]
                     if len(p) >= 2 and p[1]:
                         sym_id = str(p[1])
                     resolved = True
                     break
         if not resolved:
             raise TVError("sembol çözülmedi (alınan: " + ",".join(seen[-5:]) + ")")
-        ws.send_json({"m": "create_series", "p": [cs, ser, sym_id, ser, str(resolution), n_bars]})
-        deadline = time.time() + timeout
+        ws.send_json({"m": "create_series",
+                      "p": _series_args(style, cs, sym_id, ser, symbol, resolution, n_bars)})
+        deadline = time.time() + float(timeout)
         bars = {}
         done = False
         while time.time() < deadline and not done:
@@ -257,7 +270,7 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 if m:
                     seen.append(str(m))
                 if m in ("critical_error", "protocol_error"):
-                    raise TVError(str(js.get("p"))[:80] + " | sym=" + sym_id + " | res=" + sym_p[:70])
+                    raise TVError("style " + str(style) + ": " + str(js.get("p"))[:90])
                 if m == "symbol_error":
                     raise TVError("sembol hatası: " + str(js.get("p"))[:80])
                 if m == "series_error":
@@ -289,15 +302,43 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                     done = True
         out = [bars[t] for t in sorted(bars)]
         if len(out) < 30:
-            raise TVError("az bar (" + symbol + ", " + str(len(out)) + "; alınan: " +
-                          ",".join(seen[-5:]) + ")")
+            raise TVError("az bar (style " + str(style) + ", " + str(len(out)) + " bar; alınan: "
+                          + ",".join(seen[-4:]) + ")")
         return out
-    except TVError:
-        raise
-    except Exception as e:  # noqa: BLE001
-        raise TVError("veri: " + str(e)[:100])
     finally:
         ws.close()
+
+
+def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
+    """TradingView'dan OHLC mumları çeker (canlıya yakın; kullanıcının grafiğiyle aynı)."""
+    try:
+        n_bars = max(30, min(5000, int(n_bars)))
+    except Exception:  # noqa: BLE001
+        n_bars = 300
+    symbol = str(symbol or "").strip()
+    if not symbol:
+        raise TVError("sembol yok")
+    total = time.time() + max(6.0, float(timeout))
+    last = None
+    for style in range(9):
+        left = total - time.time()
+        if left < 1.2:
+            break
+        per = max(1.5, min(5.0, left))
+        try:
+            return _attempt(symbol, resolution, n_bars, style, per)
+        except TVError as e:
+            last = e
+            msg = str(e)
+            # yalnız protokol/argüman hatasında başka düzeni dene; ağ hatasında bırak
+            if not ("style " in msg or "unknown symbol id" in msg or "create_series" in msg
+                    or "seri" in msg or "az bar" in msg):
+                raise
+        except Exception as e:  # noqa: BLE001
+            raise TVError("veri: " + str(e)[:100])
+    if last is not None:
+        raise last
+    raise TVError("zaman aşımı")
 
 
 if __name__ == "__main__":
