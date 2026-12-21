@@ -1,20 +1,20 @@
 # Gün Sonu Raporu — 21 Aralık 2026 Pazartesi
 
-**Bugün kâğıt hesap 17,83 $ kazandı.**
-27 işlem kapandı: 14 kârlı, 5 zararlı, 8 başabaş · 30 yeni sinyal
+**Bugün kâğıt hesap 18,02 $ kazandı.**
+28 işlem kapandı: 15 kârlı, 5 zararlı, 8 başabaş · 31 yeni sinyal
 
-- **Bugün:** +17,83 $ (27 işlem kapandı)
-- **Kâğıt hesap:** 5.010,25 $ (başlangıçtan +10,25 $)
-- **Bugün kazanan:** 14 / 27 (kârlı / kapanan)
+- **Bugün:** +18,02 $ (28 işlem kapandı)
+- **Kâğıt hesap:** 5.010,44 $ (başlangıçtan +10,44 $)
+- **Bugün kazanan:** 15 / 28 (kârlı / kapanan)
 - **Açık sinyal:** 3 (toplam risk %3,0)
 
 ## Bugün ne oldu?
-- Bugün 27 işlem kapandı: 14 tanesi kârlı, 5 tanesi zararlı, 8 tanesi başabaş.
-- Bugün 30 yeni sinyal açıldı.
+- Bugün 28 işlem kapandı: 15 tanesi kârlı, 5 tanesi zararlı, 8 tanesi başabaş.
+- Bugün 31 yeni sinyal açıldı.
 - En iyi işlem: Gümüş SAT, 19,00 $ kazandırdı.
 - En kötü işlem: Ham Petrol (WTI) SAT, 11,20 $ kaybettirdi.
 - Şu an 3 açık sinyal var (toplam risk %3,0).
-- Hesap 5.010,25 $ oldu (başlangıçtan +10,25 $).
+- Hesap 5.010,44 $ oldu (başlangıçtan +10,44 $).
 
 ## Hatalar ve çözümü
 - Sorun yok — motor, veri ve bildirimlerde her şey yolunda.
@@ -42,6 +42,7 @@
 | Dolar | AL | zararla kapandı | +0,23 $ (+0,10R) |
 | Sterlin | SAT | zararla kapandı | +0,21 $ (+0,10R) |
 | Euro | SAT | zararla kapandı | +0,19 $ (+0,10R) |
+| S&P 500 | SAT | hedefe ulaştı, kârla kapandı | +0,19 $ (+0,51R) |
 | Altın | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
 | Sterlin | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
 | Bitcoin | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
