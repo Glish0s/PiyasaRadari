@@ -10,8 +10,10 @@ fiyatı + 15 dk barlar TP1-3/SL seviyeleriyle kıyaslanır (grafik görüntüsü
 `state/snaps/<sinyal>-kontrol.png` tazelenir) ve kapanan sinyaller 15 dk yoluyla
 baştan ölçülüp yanlış kayıt düzeltilir (`engine/verify.py`).
 
-Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 2,5 dk önce)
-o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın.
+Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 4 dk önce)
+o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın. Bizden önce
+başlamış başka bir nöbetçi koşu hâlâ sürüyorsa (GitHub API) uzun döngü açılmaz —
+tek tur atılıp çıkılır; böylece iki nöbetçi aynı anda 5 dk'lık tarama yapmaz.
 """
 import os
 import subprocess
@@ -98,12 +100,50 @@ def commit_state(now):
     return False
 
 
+def other_older_loop():
+    """Bizden önce başlamış, hâlâ süren başka bir tarama koşusu (nöbetçi) var mı?
+
+    GitHub API'den (anahtarsız) bakılır: `radar.yml` iş akışının çalışan koşuları arasında
+    bizimkinden (GITHUB_RUN_ID) küçük kimlikli koşu varsa o daha önce başlamıştır → uzun
+    nöbet döngüsü açılmaz (iki döngü aynı anda 5 dk'lık tarama yapıp sinyalleri çift
+    üretmesin). API yanıt vermezse False (döngü normal açılır)."""
+    try:
+        rid = int(os.environ.get("GITHUB_RUN_ID") or 0)
+    except Exception:  # noqa: BLE001
+        rid = 0
+    if not rid:
+        return False
+    cfg = read_json(os.path.join(ROOT, "config.json"), {}) or {}
+    url = str(cfg.get("repo_url") or "")
+    parts = [p for p in url.replace(":", "/").split("/") if p]
+    if len(parts) < 2:
+        return False
+    api = ("https://api.github.com/repos/%s/%s/actions/runs?status=in_progress&per_page=50"
+           % (parts[-2], parts[-1]))
+    try:
+        from util import get_json
+        d = get_json(api, timeout=12, retries=0)
+    except Exception:  # noqa: BLE001
+        return False
+    for r in d.get("workflow_runs") or []:
+        if not str(r.get("path") or "").endswith("radar.yml"):
+            continue
+        try:
+            if 0 < int(r.get("id") or 0) < rid:
+                return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
+
+
 def main():
     now = int(time.time())
-    dur = int(os.environ.get("RADAR_WATCH_SECONDS") or DEFAULT_SECONDS)
+    solo = other_older_loop()
+    dur = STEP if solo else int(os.environ.get("RADAR_WATCH_SECONDS") or DEFAULT_SECONDS)
     end = now + max(STEP, dur)
-    print("nobetci basladi: %s | sure %d dk | adim %d dk"
-          % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), dur // 60, STEP // 60),
+    print("nobetci basladi: %s | sure %d dk | adim %d dk%s"
+          % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), dur // 60, STEP // 60,
+             " | tek tur (baska nobetci suruyor)" if solo else ""),
           flush=True)
     git("config", "user.name", "piyasa-radari-bot")
     git("config", "user.email", "bot@users.noreply.github.com")
