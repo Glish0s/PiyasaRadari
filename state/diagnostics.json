@@ -1,19 +1,19 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797846033,
+ "started": 1797846300,
  "errors": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 50.0,
-   "grade": "A",
+   "score": 46.7,
+   "grade": "B",
    "dir": -1,
    "warnings": [
     "tradingview: style 8: ['cs_1', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_1, s1, 60, 300]\"']",
-    "tv fiyat farkı: yahoo 3661.7 → tv 3647.725",
-    "Spot baz düzeltmesi uygulandı: -1.36 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 3664.2 → tv 3649.185",
+    "Spot baz düzeltmesi uygulandı: +1.71 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -24,14 +24,14 @@
    "dir": -1,
    "warnings": [
     "tradingview: style 8: ['cs_1', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_1, s1, 60, 300]\"']",
-    "tv fiyat farkı: yahoo 42.85 → tv 42.737",
-    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 42.865 → tv 42.757",
+    "Spot baz düzeltmesi uygulandı: -0.00 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "yahoo",
-   "score": 44.8,
+   "score": 46.1,
    "grade": "B",
    "dir": -1,
    "warnings": [
@@ -58,7 +58,7 @@
    "dir": 1,
    "warnings": [
     "tradingview: art arda hata (bu taramada atlandı)",
-    "tv fiyat farkı: yahoo 50017.0 → tv 49579.9475"
+    "tv fiyat farkı: yahoo 50016.0 → tv 49579.9475"
    ]
   },
   "EURUSD": {
@@ -74,7 +74,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 66.8,
+   "score": 67.4,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -124,8 +124,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "tradingview: art arda hata (bu taramada atlandı)",
-    "tv fiyat farkı: yahoo 80.57 → tv 80.67"
+    "tradingview: art arda hata (bu taramada atlandı)"
    ]
   },
   "DXY": {
@@ -139,8 +138,59 @@
    ]
   }
  },
- "notifications": [],
- "duration": 54.7,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "GBPUSD-S-1797845037",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "GBPUSD-S-1797846300",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "FILLED",
+   "id": "GBPUSD-S-1797845037",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "GBPUSD-S-1797845037",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_FILLED",
+   "id": "P-GBPUSD-S-1797846300",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_FILLED",
+   "id": "P-GBPUSD-S-1797845037",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-GBPUSD-S-1797845037",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 56.6,
  "selftest": {
   "ok": true,
   "checks": [
@@ -247,7 +297,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797846033), ('TP1', 1797846033), ('TP2', 1797849633), ('TP3', 1797853233)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797846300), ('TP1', 1797846300), ('TP2', 1797849900), ('TP3', 1797853500)]"
    },
    {
     "name": "ince yol TP once",
@@ -347,19 +397,21 @@
   ],
   "errors": []
  },
+ "fixes": [
+  "GBPUSD-S-1797845037 açık sinyal grafikle tazelendi: FILLED>SL"
+ ],
  "skipped": [
   "ETHUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 67 < 76)",
-  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64802 · TP1 0,64802)",
+  "AUDUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 62 < 76)",
   "USDJPY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 54 < 74)",
   "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "EURUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "XAUUSD: geç kalmış: giriş 3.664,84 fiyattan 1.26 ATR uzakta (> 1.0) — geri çekilme çok uzak"
+  "EURUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1797846087,
+ "finished": 1797846357,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 2
  }
 }
