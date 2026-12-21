@@ -1,9 +1,9 @@
 name: Piyasa Radari
-# 7/24 tarama: hedef her 10 dakika.
+# 7/24 tarama: hedef her 5 dakika (grafik doğrulama + TP/SL kıyası).
 # Not: GitHub Actions zamanlayicisi public depolarda cron'u seyrek tetikliyor (gozlem: ~3 saatte
 # bir). Bu yuzden zamanlanmis kosu bir "nobetci" dongusu calistirir (engine/watch.py): kosu ~5,5
-# saat ayakta kalir ve her 10 dakikada bir engine/main.py'yi kosup durumu commit eder. Kosu
-# bitmeden yeni zamanlama gelirse concurrency grubu onu siraya alir -> kesintisiz 10 dk tarama.
+# saat ayakta kalir ve her 5 dakikada bir engine/main.py'yi kosup durumu commit eder. Kosu
+# bitmeden yeni zamanlama gelirse concurrency grubu onu siraya alir -> kesintisiz 5 dk tarama.
 # Push / elle tetiklenen kosular kendi grubunda aninda calisir (kod degisince hemen tarama).
 on:
   schedule:
@@ -40,7 +40,7 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
         run: python3 engine/main.py
-      - name: Nobetci tarama dongusu (10 dk)
+      - name: Nobetci tarama dongusu (5 dk)
         if: github.event_name == 'schedule'
         env:
           PYTHONIOENCODING: utf-8

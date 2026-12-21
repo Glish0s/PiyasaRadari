@@ -18,6 +18,7 @@ import snapshot
 import selftest
 import paper
 import postmortem
+import verify
 
 VERSION = "1.0.0"
 
@@ -320,6 +321,17 @@ def main():
             elif sig.get("status") in ("INVALID", "MISSED"):
                 append_jsonl(hist_path, sig)
         else:
+            # canlı kontrol grafiği (her 5 dk taramada tazelenir): TP/SL kıyası görseli
+            try:
+                if bool(cfg.get("snapshots", True)) and mk and mk.get("h1"):
+                    sb_k = (cfg.get("snap_base")
+                            or "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/").rstrip("/") + "/"
+                    rel_k = f"state/snaps/{sig['id']}-kontrol.png"
+                    if snapshot.render_signal(sig, mk["h1"], os.path.join(root, rel_k)):
+                        sig["control_snap"] = rel_k
+                        sig["control_snap_url"] = sb_k + rel_k
+            except Exception as e:  # noqa: BLE001
+                diag["errors"].append(f"{sig.get('id')} kontrol gorsel: {repr(e)[:120]}")
             active.append(sig)
 
     # --- 1.2) sonuç doğrulama grafiği (geriye dönük): grafiği olmayan kapanmış sinyaller ---
@@ -366,6 +378,14 @@ def main():
                     h_["result_snap_url"] = sb_h + rel_h
     except Exception as e:  # noqa: BLE001
         diag["errors"].append("sonuc gorsel geriye: " + repr(e)[:140])
+
+    # --- 1.3) grafik doğrulama (5 dk): kapanmış sinyalleri 15 dk yoluyla yeniden ölç/düzelt ---
+    try:
+        n_fix = verify.verify_closed(root, cfg, watchlist, markets, perf, now, diag)
+        if n_fix:
+            print("grafik dogrulama: %d sonuc duzeltildi" % n_fix)
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("grafik dogrulama: " + repr(e)[:140])
 
     # --- 1.5) kayıp otopsisi: her STOP için internet araştırmalı rapor + kural ---
     # (yeni sinyallerden ÖNCE çalışır ki o kayıptan doğan koruma aynı taramada geçerli olsun)

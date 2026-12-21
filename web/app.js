@@ -327,6 +327,8 @@
       '<div class="card-notes">' +
       (sig.snap_url ? '<div class="snap-wrap"><img class="snap" src="' + esc(sig.snap_url) + '" alt="Sinyal anı grafiği" loading="lazy">' +
         '<div class="snap-legend"><span class="lg lg-e">▲ Giriş</span><span class="lg lg-s">✕ SL</span><span class="lg lg-t">● TP1/2/3</span><span class="muted small">son 120 H1 mumu</span></div></div>' : "") +
+      (sig.control_snap_url ? '<div class="snap-wrap"><img class="snap" src="' + esc(sig.control_snap_url) + '" alt="5 dk kontrol grafiği — TP/SL kıyası" loading="lazy">' +
+        '<div class="snap-legend"><span class="lg lg-e">▲ Giriş</span><span class="lg lg-s">✕ SL</span><span class="lg lg-t">● TP1/2/3</span><span class="muted small">5 dk kontrol — her taramada tazelenir</span></div></div>' : "") +
       (sig.flow && sig.flow.vol_ok ? '<div class="note flow"><div class="note-title">Order flow</div>' +
         'VWAP ' + fmt(sig.flow.vwap, dec) + ' · POC ' + fmt(sig.flow.poc, dec) + ' · VAH ' + fmt(sig.flow.vah, dec) + ' · VAL ' + fmt(sig.flow.val, dec) +
         (sig.flow.rvol != null ? ' · RVOL ' + Number(sig.flow.rvol).toFixed(1) : "") +
@@ -1066,11 +1068,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "12") {
-      fl.setAttribute("data-ver", "12");
+    if (fl && fl.getAttribute("data-ver") !== "13") {
+      fl.setAttribute("data-ver", "13");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 12';
+        'sürüm 13';
     }
   }
 

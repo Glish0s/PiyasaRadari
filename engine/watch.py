@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Nöbetçi: 10 dakikalık tarama döngüsü (GitHub Actions zamanlayıcısı seyrek çalışıyor).
+"""Nöbetçi: 5 dakikalık tarama döngüsü (GitHub Actions zamanlayıcısı seyrek çalışıyor).
 
 GitHub Actions cron'u public depolarda dakikalar değil saatler arayla tetikleyebiliyor
 (gözlem: ~3 saatte bir). Bu yüzden zamanlanmış her koşu bu betiği çalıştırır: koşu
-~5,5 saat ayakta kalır, her 10 dakikada bir `engine/main.py`'yi koşar ve durumu
+~5,5 saat ayakta kalır, her **5 dakikada bir** `engine/main.py`'yi koşar ve durumu
 commit edip push eder. Koşu bitmeden yeni bir zamanlama gelirse concurrency grubu
-onu sıraya alır → tarama gerçekten 10 dakikada bir döner.
+onu sıraya alır → tarama gerçekten 5 dakikada bir döner: her turda TradingView anlık
+fiyatı + 15 dk barlar TP1-3/SL seviyeleriyle kıyaslanır (grafik görüntüsü
+`state/snaps/<sinyal>-kontrol.png` tazelenir) ve kapanan sinyaller 15 dk yoluyla
+baştan ölçülüp yanlış kayıt düzeltilir (`engine/verify.py`).
 
-Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 4 dk önce)
+Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 2,5 dk önce)
 o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın.
 """
 import os
@@ -20,8 +23,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from util import read_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STEP = 600                               # 10 dakika
-MIN_GAP = 240                            # son tarama bundan yeniyse bu tur atlanır
+STEP = 300                               # 5 dakika (grafik doğrulama sıklığı)
+MIN_GAP = 150                            # son tarama bundan yeniyse bu tur atlanır
 DEFAULT_SECONDS = 5 * 3600 + 20 * 60     # 5 sa 20 dk (koşu sınırı 6 sa)
 
 

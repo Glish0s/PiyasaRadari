@@ -267,6 +267,65 @@ def counted_signal(sig):
     return sig.get("status") in TERMINAL and sig.get("r") is not None and bool(sig.get("filled"))
 
 
+def recompute_perf(perf, records, now):
+    """Tarihçe kayıtlarından istatistikleri yeniden kurar (sonuç düzeltmelerinden sonra).
+
+    records: sayılan (filled ve r dolu) kapanmış sinyal kayıtları (history.jsonl'in son hâli).
+    stats / by_instrument / by_setup / by_grade / equity / history yeniden yazılır;
+    ağırlıklar, eşikler ve öğrenme günlüğü olduğu gibi kalır."""
+    def add(block, r):
+        block["n"] = int(block.get("n", 0)) + 1
+        block["r_sum"] = round(float(block.get("r_sum", 0.0)) + r, 4)
+        if r > 0.05:
+            block["wins"] = int(block.get("wins", 0)) + 1
+            block["gross_win"] = round(float(block.get("gross_win", 0.0)) + r, 4)
+        elif r < -0.05:
+            block["losses"] = int(block.get("losses", 0)) + 1
+            block["gross_loss"] = round(float(block.get("gross_loss", 0.0)) + abs(r), 4)
+        else:
+            block["be"] = int(block.get("be", 0)) + 1
+        n = block["n"]
+        block["win_rate"] = round(int(block.get("wins", 0)) / n, 3)
+        block["avg_r"] = round(block["r_sum"] / n, 3)
+        gl = float(block.get("gross_loss", 0.0))
+        block["profit_factor"] = round(float(block.get("gross_win", 0.0)) / gl, 2) if gl > 0 else None
+
+    stats = {}
+    by_i, by_s, by_g = {}, {}, {}
+    eq = []
+    cum = 0.0
+    ordered = sorted(records, key=lambda x: int(x.get("closed_at") or 0))
+    for rec in ordered:
+        r = float(rec.get("r") or 0.0)
+        add(stats, r)
+        add(by_i.setdefault(rec.get("instrument", "?"), {}), r)
+        add(by_s.setdefault(rec.get("setup", "?"), {}), r)
+        add(by_g.setdefault(rec.get("grade", "?"), {}), r)
+        cum += r
+        eq.append({"t": rec.get("closed_at") or now, "cum_r": round(cum, 3), "r": round(r, 3)})
+    perf["stats"] = stats
+    perf["by_instrument"] = by_i
+    perf["by_setup"] = by_s
+    perf["by_grade"] = by_g
+    perf["equity"] = eq[-300:]
+    hist = []
+    for rec in ordered[-60:]:
+        hist.append({
+            "id": rec.get("id"), "instrument": rec.get("instrument"), "name": rec.get("name"),
+            "dir": int(rec.get("dir") or 1), "grade": rec.get("grade"), "setup": rec.get("setup"),
+            "entry": rec.get("entry"), "sl": rec.get("sl"), "exit": rec.get("exit"),
+            "status": rec.get("status"), "r": round(float(rec.get("r") or 0.0), 3),
+            "mf_r": rec.get("mf_r"), "ma_r": rec.get("ma_r"),
+            "created_at": rec.get("created_at"), "closed_at": rec.get("closed_at") or now,
+            "decimals": rec.get("decimals", 2), "risk_pct": rec.get("risk_pct"),
+            "seq": rec.get("seq"), "result_snap": rec.get("result_snap"),
+            "result_snap_url": rec.get("result_snap_url"), "tps": rec.get("tps"),
+            "corrected": rec.get("corrected"), "corrected_from": rec.get("corrected_from"),
+        })
+    perf["history"] = hist
+    perf["updated"] = int(now)
+
+
 def update_performance(perf, sig, cfg):
     r = float(sig.get("r") or 0.0)
     lr = float(cfg.get("learning_rate", 0.06) or 0.06)

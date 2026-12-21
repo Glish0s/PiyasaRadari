@@ -499,7 +499,8 @@ engine/
   report_view.py             gün sonu raporu çizimi (HTML + satır içi SVG, Markdown, PNG)
   daily_report.py            gün sonu raporu: topla → reports/<gün>/ yaz → mesaj gönder (dashboard'sız)
   main.py                    orkestrasyon (tek tarama) + portföy risk kalkanı + görsel + hata bildirimi
-  watch.py                   nöbetçi: ~5,5 saat ayakta kalıp 10 dakikada bir main.py koşar (cron az tetikliyor)
+  verify.py                  grafik doğrulama (5 dk): kapanan sinyalleri 15 dk yoluyla ölç, yanlış kaydı düzelt
+  watch.py                   nöbetçi: ~5,5 saat ayakta kalıp 5 dakikada bir main.py koşar (cron az tetikliyor)
   backtest.py                walk-forward geçmiş test (son ~2 yıl)
   selftest.py                ağsız kendi kendini test
   diagnose.py                tani raporu
@@ -801,6 +802,21 @@ MFE/MAE, süre, not, kurgu, risk %, ayrıca **sıra** ve **sonuç grafiği**). D
 - Grafik/sıra kaydı olmayan eski kapanışlar için motor geriye dönük grafik çizmeyi dener (barlar
   son ~110 H1 barı içindeyse; TP seviyeleri eski kayıtta yoksa giriş/SL + çıkış ayarından türetilir
   — yaklaşıktır). Yine de kayıt yoksa kartta "eski" rozeti görünür.
+
+### 5 dakikalık grafik doğrulama (canlı + düzeltme)
+
+Tarama artık **5 dakikada bir** döner (`engine/watch.py` adım 300 sn; nöbetçi koşu ~5,5 saat):
+- **Açık sinyal kontrol grafiği**: her taramada `state/snaps/<sinyal>-kontrol.png` tazelenir
+  (`control_snap_url`; sinyal kartında "5 dk kontrol — her taramada tazelenir"). TradingView anlık
+  fiyatı + 15 dk barlar giriş/SL/TP1-3 seviyeleriyle kıyaslanır: TP'ye değince panel güncellenir,
+  stopa değince kapanır. Görsel aynı veriden çizildiği için değişmediyse commit'e girmez.
+- **Kapanmış sinyal düzeltmesi** (`engine/verify.py`): son ~36 saatte kapanmış sinyaller
+  (history.jsonl) 15 dk yoluyla **baştan** simüle edilir — fiyat önce TP'ye mi SL'ye mi değmiş?
+  Kayıtlı sonuç farklıysa (ör. "SL" yazılmış ama önce TP'ye değmişse) kayıt düzeltilir:
+  `history.jsonl` + `performance.history` güncellenir (`corrected` alanı, eski/yeni), sonuç grafiği
+  yeniden çizilir, istatistikler (`state.recompute_perf`) yeniden kurulur ve "✏️ Sonuç düzeltildi"
+  bildirimi gider (kayıt başına bir kez). TP seviyeleri eski kayıtta yoksa giriş/SL + çıkış
+  ayarından türetilir (yaklaşık); öğrenme ağırlıkları yeniden eğitilmez.
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 
