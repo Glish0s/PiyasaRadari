@@ -199,6 +199,32 @@ def _bump(stats, t):
                                if float(stats.get("gross_loss", 0.0)) > 0 else None)
 
 
+def _tps_line(t):
+    """TP1 · TP2 · TP3 (kâğıt işlemin plan hedefleri; yoksa boş)."""
+    dec = int(t.get("decimals") or 2)
+    parts = []
+    for i, tp in enumerate((t.get("tps") or [])[:3]):
+        try:
+            lab = tp.get("label") or ("TP" + str(i + 1))
+            parts.append(f"{lab} {fmt_num(tp.get('price'), dec)}")
+        except Exception:  # noqa: BLE001
+            continue
+    return " · ".join(parts)
+
+
+def _trade_line(t, grade=False):
+    """Kâğıt bildirim satırı: enstrüman/yön/lot · giriş · SL, altında TP1 · TP2 · TP3."""
+    dec = int(t.get("decimals") or 2)
+    line = f"{t['instrument']} {t['dir_label']} {t['lots']} lot"
+    if grade and t.get("grade"):
+        line += f" · {t['grade']}"
+    line += f" · giriş {fmt_num(t['entry'], dec)} · SL {fmt_num(t['sl'], dec)}"
+    tps_txt = _tps_line(t)
+    if tps_txt:
+        line += "\n" + tps_txt
+    return line
+
+
 def _notify(cfg, pp, ev, diag):
     a = pp["account"]
     kind = ev["kind"]
@@ -216,7 +242,6 @@ def _notify(cfg, pp, ev, diag):
     }
     title = f"{title_map.get(kind, kind)} · {ev.get('instrument', a.get('symbols'))}"
     prio = {"SL": 4, "TP3": 4, "FILLED": 3, "TP1": 3, "TP2": 3}.get(kind, 2)
-    tags = {"SL": ["octagonal_sign"], "TP3": ["checkered_flag"], "FILLED": ["white_check_mark"]}.get(kind, ["page_facing_up"])
     lines = [f"Hesap: {money(a.get('start', 0))} · sabit {a.get('lots')} lot · {', '.join(a.get('symbols') or [])}"]
     if ev.get("trade_line"):
         lines.append(ev["trade_line"])
@@ -225,7 +250,8 @@ def _notify(cfg, pp, ev, diag):
     if ev.get("kind") not in ("SIGNAL", "START"):
         lines.append(f"İşlem sonucu: {money(ev.get('pnl', 0.0))} · Bakiye {money(a.get('balance', 0))} · "
                      f"Özkaynak {money(a.get('equity', 0))}")
-    res = ntfy_publish(cfg, title, "\n".join(lines), priority=prio, tags=tags,
+    # başlıkta zaten 📄 var; ntfy etiketi de emoji eklediği için "📄 📄" görünüyordu → etiketsiz
+    res = ntfy_publish(cfg, title, "\n".join(lines), priority=prio, tags=None,
                        click=cfg.get("dashboard_url"))
     if diag is not None:
         diag.setdefault("notifications", []).append(
@@ -320,10 +346,9 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
             pp["open"].append(t)
             by_sig[sid] = t
             new_events.append({"kind": "SIGNAL", "t": now, "trade_id": t["id"], "instrument": t["instrument"],
-                                "price": t["entry"], "pnl": 0.0,
-                                "trade_line": f"{t['instrument']} {t['dir_label']} {t['lots']} lot · {t['grade']} · "
-                                              f"giriş {fmt_num(t['entry'], t['decimals'])} · SL {fmt_num(t['sl'], t['decimals'])}",
-                                "text": "Sinyal kâğıt hesaba alındı; giriş/SL/TP seviyeleri canlı sinyalle aynı."})
+                               "price": t["entry"], "pnl": 0.0,
+                               "trade_line": _trade_line(t, grade=True),
+                               "text": "Sinyal kâğıt hesaba alındı; giriş/SL/TP seviyeleri canlı sinyalle aynı."})
         if not t["closed"]:
             # kâğıt işlem seviyelerini canlı sinyalle hizalı tut (eski planla açılmışsa da güncellenir)
             if sig.get("tps"):
@@ -338,8 +363,7 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
             for ev in new_events[before:]:
                 ev.setdefault("trade_id", t["id"])
                 ev.setdefault("instrument", t["instrument"])
-                ev.setdefault("trade_line", f"{t['instrument']} {t['dir_label']} {t['lots']} lot · "
-                                            f"giriş {fmt_num(t['entry'], t['decimals'])} · SL {fmt_num(t['sl'], t['decimals'])}")
+                ev.setdefault("trade_line", _trade_line(t))
     # kapananları taşı
     still = []
     for t in pp["open"]:
