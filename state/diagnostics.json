@@ -1,11 +1,9 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797887764,
+ "started": 1797887825,
  "errors": [],
- "warnings": [
-  "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (73 olay)"
- ],
+ "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
@@ -14,7 +12,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -1.00 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.35 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -24,7 +22,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.00 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.02 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -86,7 +84,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 54.8,
+   "score": 54.1,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -116,8 +114,38 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 23.0,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "XAGUSD-S-1797865453",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1797887825",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "XAGUSD-S-1797865453",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-XAGUSD-S-1797865453",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 22.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -224,7 +252,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797887764), ('TP1', 1797887764), ('TP2', 1797891364), ('TP3', 1797894964)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797887825), ('TP1', 1797887825), ('TP2', 1797891425), ('TP3', 1797895025)]"
    },
    {
     "name": "ince yol TP once",
@@ -337,21 +365,24 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 58,
+  "news": 6,
   "news_ok": true
  },
+ "fixes": [
+  "XAGUSD-S-1797865453 açık sinyal grafikle tazelendi: SL"
+ ],
  "skipped": [
   "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "ETHUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "US30: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 49.805,0 · TP1 49.815,3)",
-  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 55 < 76)",
-  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64894 · TP1 0,64894)",
+  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64904 · TP1 0,64904)",
+  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 54 < 76)",
   "EURUSD: aynı gruptan aktif sinyal var (korelasyon)"
  ],
- "finished": 1797887787,
+ "finished": 1797887847,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
