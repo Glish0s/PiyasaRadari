@@ -308,8 +308,14 @@ def recompute_perf(perf, records, now):
     perf["by_setup"] = by_s
     perf["by_grade"] = by_g
     perf["equity"] = eq[-300:]
+    # eski history kayıtlarındaki (varsa) grafik/sıra alanlarını koru (geriye dönük dolum kaybolmasın)
+    prev = {}
+    for h_ in (perf.get("history") or []):
+        if isinstance(h_, dict) and h_.get("id"):
+            prev[h_["id"]] = h_
     hist = []
     for rec in ordered[-60:]:
+        p_ = prev.get(rec.get("id")) or {}
         hist.append({
             "id": rec.get("id"), "instrument": rec.get("instrument"), "name": rec.get("name"),
             "dir": int(rec.get("dir") or 1), "grade": rec.get("grade"), "setup": rec.get("setup"),
@@ -318,9 +324,12 @@ def recompute_perf(perf, records, now):
             "mf_r": rec.get("mf_r"), "ma_r": rec.get("ma_r"),
             "created_at": rec.get("created_at"), "closed_at": rec.get("closed_at") or now,
             "decimals": rec.get("decimals", 2), "risk_pct": rec.get("risk_pct"),
-            "seq": rec.get("seq"), "result_snap": rec.get("result_snap"),
-            "result_snap_url": rec.get("result_snap_url"), "tps": rec.get("tps"),
-            "corrected": rec.get("corrected"), "corrected_from": rec.get("corrected_from"),
+            "seq": rec.get("seq") or p_.get("seq"),
+            "result_snap": rec.get("result_snap") or p_.get("result_snap"),
+            "result_snap_url": rec.get("result_snap_url") or p_.get("result_snap_url"),
+            "tps": rec.get("tps") or p_.get("tps"),
+            "corrected": rec.get("corrected") or p_.get("corrected"),
+            "corrected_from": rec.get("corrected_from") or p_.get("corrected_from"),
         })
     perf["history"] = hist
     perf["updated"] = int(now)
