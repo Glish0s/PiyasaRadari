@@ -10,6 +10,10 @@ Her gün Türkiye saati 23:50'de (20:50 UTC) çalışır:
 - `reports/index.html` arşivini yeniler.
 
 Dashboard'a (web/) hiç dokunmaz; kendi klasörü `reports/` içinde yaşar.
+
+Not: kâğıt hesap P&L'leri USD'dir; USDJPY gibi JPY kotasyonlu işlemler fiyata
+bölünerek çevrilir (`state/paper.json` → `pnl_div: "price"`). Kod değişince bu
+workflow yeniden koşup bugünün rapor dosyalarını tazeler (mesaj tekrar gitmez).
 """
 import argparse
 import calendar
