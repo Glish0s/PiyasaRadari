@@ -1,5 +1,5 @@
 {
- "updated": 1797879120,
+ "updated": 1797879361,
  "reports": [
   {
    "id": "GBPUSD-S-1797868862",
@@ -23,13 +23,19 @@
    "created": 1797874918,
    "causes": [
     {
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.00R daha aleyhte gitti",
+     "weight": 4
+    },
+    {
      "code": "weak_trend",
      "label": "Zayıf trend (ADX < 20)",
      "detail": "ADX(H1) giriş anında 11.0",
      "weight": 2
     }
    ],
-   "primary": "weak_trend",
+   "primary": "stop_hunt",
    "lessons": [
     "ADX(H1) 11.0 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
@@ -59,7 +65,7 @@
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
     "continued_r": 0.0,
-    "reverted_bars": null,
+    "reverted_bars": 1,
     "favorable_after_r": 0.21,
     "counterfactual": [
      {
@@ -254,7 +260,7 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 1,
+   "enrich_tries": 2,
    "guards": [],
    "phase": "update",
    "note": null,
