@@ -24,7 +24,7 @@ import re
 import urllib.parse
 import xml.etree.ElementTree as ET
 
-from util import read_json, write_json, http_get, fmt_num
+from util import read_json, write_json, http_get, fmt_num, read_jsonl
 from indicators import ema, atr, rsi, adx
 from sources import resample, yahoo_bars, binance_bars
 from notify import ntfy_publish, telegram_send
@@ -674,7 +674,7 @@ def build_report(sig, inst, bars, d1bars, news_events, web, dxy_bars, now):
     les = lessons(m, causes, sig, inst)
     d = int(sig.get("dir") or 0)
     trade = {}
-    for k in ("id", "instrument", "name", "dir", "entry", "sl", "exit", "risk", "tps",
+    for k in ("id", "instrument", "name", "dir", "entry", "sl", "exit", "r", "risk", "tps",
               "filled_at", "closed_at", "created_at", "decimals", "grade", "score",
               "setup", "setup_label", "group", "point_value", "mf_r", "ma_r"):
         if k in sig:
@@ -842,6 +842,26 @@ def process(root, cfg, watchlist, loss_sigs, markets, now, diag=None):
     store = load_store(root)
     learn = load_learning(root)
     changed = False
+    # Rapor güncellenirken (phase: update) trade kopyasında r yoktu → raporun r'si
+    # kayboluyordu (panelde +0,00R). Eksik r'yi geçmiş kaydından tamamla; trade'e de yaz.
+    try:
+        hist_r = {}
+        for rec in read_jsonl(os.path.join(root, "state", "history.jsonl")):
+            if isinstance(rec, dict) and rec.get("id") and rec.get("filled") \
+                    and rec.get("r") is not None:
+                hist_r[rec["id"]] = round(float(rec["r"]), 3)
+        for rep in store.get("reports") or []:
+            if not isinstance(rep, dict) or rep.get("r") is not None:
+                continue
+            rr = hist_r.get(rep.get("id"))
+            if rr is None:
+                continue
+            rep["r"] = rr
+            if isinstance(rep.get("trade"), dict):
+                rep["trade"]["r"] = rr
+            changed = True
+    except Exception:  # noqa: BLE001
+        pass
     new_reports = []
     wl = {}
     for w in watchlist or []:
