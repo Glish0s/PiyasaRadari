@@ -923,7 +923,10 @@ def process(root, cfg, watchlist, loss_sigs, markets, now, diag=None):
             idx = store["reports"].index(rep)
             store["reports"][idx] = rep2
             _apply_learn(learn, guards_for(rep2, now), rep2, now, extend=False, count=False)
-            _notify(rep2, cfg, "update", diag)
+            # "güncellendi" bildirimi her denemede değil, yalnız rapor tamamlanınca (1 kez) gitsin
+            # (eskiden bar sayısı 2'ye ulaşana kadar her taramada gidiyordu → bildirim spamı)
+            if rep2.get("complete"):
+                _notify(rep2, cfg, "update", diag)
             rich += 1
         except Exception as e:  # noqa: BLE001
             if diag is not None:

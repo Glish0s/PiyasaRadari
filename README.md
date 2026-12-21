@@ -818,8 +818,9 @@ Bir sinyal **SL** ile kapandığında motor o kaybı kendi başına inceler (`en
    Korumalar `guard_check` ile her yeni sinyal adayına uygulanır; süresi dolunca kendiliğinden
    kalkar, dashboard'da "Öğrenme kuralları" listesinde görünür.
 7. Stop sonrası yeterli bar henüz yoksa rapor "eksik" işaretlenir; sonraki taramalarda taze
-   barlarla güncellenir (stop avı / trend dönüşü ayrımı bu güncellemede netleşir) ve
-   "🩺 Kayıp raporu güncellendi" bildirimi gider.
+   barlarla sessizce güncellenir (stop avı / trend dönüşü ayrımı bu güncellemede netleşir) ve
+   "🩺 Kayıp raporu güncellendi" bildirimi **yalnız rapor tamamlanınca (kayıp başına 1 kez)**
+   gider — her taramada değil (eskiden her denemede gidiyordu → bildirim spamı).
 
 ---
 
