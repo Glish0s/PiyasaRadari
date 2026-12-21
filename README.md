@@ -776,6 +776,12 @@ ile açılır (`enabled: true`, `account_size: 5000`, `lots: 0.01`, `symbols: ["
 - **Dashboard**: "Kâğıt Hesap" bölümü — bakiye, özkaynak (yüzen kâr dahil), kâr/zarar ve başlangıca
   göre yüzde, kapanan işlem sayısı (K/L/BE), açık kâğıt işlem kartı (giriş/SL/TP1-3/son fiyat/yüzen),
   olay günlüğü ve kapanan işlemler listesi.
+- **TP/SL olunca panelden kalkar (otomatik)**: sinyal TP/SL olunca motor onu aynı taramada
+  `active_signals`'tan çıkarır, kâğıt işlem `open`'dan `trades`'e geçer; dashboard 20 sn'de bir +
+  sayfa öne gelince / odaklanınca / dokununca tazelenir — kart ve açık işlem kendiliğinden kaybolur
+  (elle ⟳ gerekmez). Kart filtresi iki kez bakar: durum `SL / FULL / TP3 / EXPIRED / INVALID /
+  MISSED` ise ya da kâğıt işlem kapanmışsa (`paper.trades`) sinyal aktif listede görünmez;
+  "Aktif sinyal" sayacı da aynı filtreyi kullanır.
 - Başlangıç: hesap ilk kez `state/paper.json` oluşturulduğunda `START` olayıyla başlar (bu repo
   için: 5000$ · 0.01 lot · XAUUSD, 1:100 kaldıraç notuyla). Piyasa kapalıyken sinyal üretilmediği
   için ilk kâğıt işlem, motorun bir sonraki A/A+ XAUUSD sinyalinde açılır.

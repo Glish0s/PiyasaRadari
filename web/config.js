@@ -4,6 +4,6 @@ window.RADAR_CONFIG = {
   owner: "Glish0s",
   repo: "PiyasaRadari",
   branches: ["main", "master"],
-  refreshSeconds: 45,
+  refreshSeconds: 20,
   defaultSymbol: "OANDA:XAUUSD"
 };

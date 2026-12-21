@@ -18,11 +18,41 @@
     sseKey: null,
     sse: null,
     loading: false,
+    lastFetchAt: 0,
     newCount: 0,
     settingsInit: false,
     view: "home",
     reports: null,
   };
+
+  /* ---------- TP/SL olan işlem listede kalmasın (otomatik kalksın) ----------
+     Açık sayılan durumlar: giriş bekliyor / pozisyon açık / TP1-2 alındı (kalan sürüyor).
+     SL, FULL (TP1 hedefi kapandı), TP3, EXPIRED, INVALID, MISSED → kapalı. */
+  var OPEN_STATUS = ["ACTIVE", "FILLED", "TP1", "TP2"];
+
+  function paperClosedIds() {
+    var pp = state.paper || {};
+    var out = {};
+    (pp.trades || []).forEach(function (t) {
+      if (t && t.closed && t.signal_id) out[t.signal_id] = true;
+    });
+    return out;
+  }
+
+  function openSignals(list) {
+    var closed = paperClosedIds();
+    return (list || []).filter(function (s) {
+      if (OPEN_STATUS.indexOf(String((s && s.status) || "")) < 0) return false;
+      // kâğıt işlemi kapanmışsa (TP/SL) sinyal de aktif listede görünmesin
+      return !(s && s.id && closed[s.id]);
+    });
+  }
+
+  function openPaperTrades(list) {
+    return (list || []).filter(function (t) {
+      return t && !t.closed && OPEN_STATUS.indexOf(String(t.status || "")) >= 0;
+    });
+  }
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
@@ -209,6 +239,7 @@
       if (arr[1]) state.perf = arr[1];
       if (arr[2]) state.backtest = arr[2];
       if (arr[3]) state.paper = arr[3];
+      state.lastFetchAt = Date.now();
       render();
       if (manual) toast("Yenilendi", "Son tarama: " + clockTR(arr[0].updated), "ok");
     }).catch(function (e) {
@@ -220,6 +251,14 @@
     }).then(function () {
       state.loading = false;
     });
+  }
+
+  /* TP/SL olunca işlem panelden otomatik kalksın: sayfa öne gelince, dokununca,
+     odaklanınca ya da internet dönünce hemen tazele (çok sık istek olmasın diye en az 6 sn). */
+  function refreshIfStale(minAgeMs) {
+    if (state.loading) return;
+    if (Date.now() - (state.lastFetchAt || 0) < (minAgeMs || 6000)) return;
+    refresh();
   }
 
   /* ---------- bileşenler ---------- */
@@ -407,7 +446,7 @@
 
   function renderStats() {
     var st = state.signals || {};
-    var active = st.active_signals || [];
+    var active = openSignals(st.active_signals || []);
     var watch = st.watch || [];
     var perf = state.perf || {};
     var stats = perf.stats || {};
@@ -423,10 +462,9 @@
 
   function renderSignals() {
     var st = state.signals || {};
-    // STOP/TP olmuş (terminal) sinyaller aktif listede görünmesin — eski durum dosyasında kalmış olsa bile
-    var active = (st.active_signals || []).filter(function (s) {
-      return ["ACTIVE", "FILLED", "TP1", "TP2"].indexOf(String(s.status || "")) >= 0;
-    });
+    // STOP/TP olmuş (terminal) sinyaller aktif listede görünmesin — eski durum dosyasında
+    // kalmış olsa bile ya da kâğıt işlemi kapanmışsa panelden otomatik kalksın
+    var active = openSignals(st.active_signals || []);
     var el = qs("#signals");
     var watch = st.watch || [];
     var plus = watch.filter(function (w) { return w.grade === "A+"; }).length;
@@ -721,7 +759,7 @@
         "L / " + (Number(stt.be) || 0) + "BE", pnl >= 0 ? "pos" : "neg"),
     ].join("");
 
-    var open = (pp.open || []).filter(function (t) { return !t.closed; });
+    var open = openPaperTrades(pp.open || []);
     if (openEl) {
       openEl.innerHTML = open.length ? open.map(function (t) {
         var dec = Number(t.decimals) || 2;
@@ -1068,11 +1106,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "13") {
-      fl.setAttribute("data-ver", "13");
+    if (fl && fl.getAttribute("data-ver") !== "14") {
+      fl.setAttribute("data-ver", "14");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 13';
+        'sürüm 14';
     }
   }
 
@@ -1311,7 +1349,13 @@
       });
     }
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) refresh();
+      if (!document.hidden) refreshIfStale(2000);
+    });
+    ["focus", "pageshow", "online"].forEach(function (ev) {
+      window.addEventListener(ev, function () { refreshIfStale(3000); });
+    });
+    ["touchstart", "pointerdown", "scroll"].forEach(function (ev) {
+      document.addEventListener(ev, function () { refreshIfStale(8000); }, { passive: true });
     });
     window.addEventListener("resize", function () {
       if (state.perf) drawEquity(state.perf.equity || []);
@@ -1326,7 +1370,8 @@
   function init() {
     bind();
     refresh();
-    setInterval(function () { if (!document.hidden) refresh(); }, Math.max(20, Number(CFG.refreshSeconds) || 45) * 1000);
+    // TP/SL olunca panel kendiliğinden tazelensin: 20 sn'de bir + sayfa öne gelince/dokununca
+    setInterval(function () { refreshIfStale(9000); }, Math.max(15, Number(CFG.refreshSeconds) || 20) * 1000);
     setInterval(updateCountdowns, 1000);
   }
 
