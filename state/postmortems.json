@@ -1,5 +1,5 @@
 {
- "updated": 1797865453,
+ "updated": 1797868862,
  "reports": [
   {
    "id": "DXY-L-1797860353",
@@ -248,7 +248,7 @@
    "entry": 42.715,
    "sl": 43.547,
    "exit": 42.631842,
-   "r": 0.1,
+   "r": null,
    "risk": 0.831579,
    "decimals": 3,
    "t_in": 1797842952,
@@ -258,7 +258,7 @@
     {
      "code": "stop_hunt",
      "label": "Stop avı (likidite süpürmesi)",
-     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.22R daha aleyhte gitti",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.43R daha aleyhte gitti; 1.25R stop (=43,754) hayatta kalır ve TP1'i 1 barda görürdü",
      "weight": 4
     },
     {
@@ -270,6 +270,7 @@
    ],
    "primary": "stop_hunt",
    "lessons": [
+    "Stop süpürmenin içindeydi: 1.25R stop (43,754) hayatta kalıyor ve TP1'i 1 barda görüyordu.",
     "ADX(H1) 16.5 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
    "metrics": {
@@ -283,41 +284,41 @@
     "hold_min": 310,
     "mfe_r": 0.32,
     "mae_r": -0.3,
-    "bars_n": 442,
-    "after_n": 0,
-    "dxy_chg_pct": -0.16,
-    "atr_fill": 0.327918,
+    "bars_n": 443,
+    "after_n": 1,
+    "dxy_chg_pct": -0.21,
+    "atr_fill": 0.327851,
     "risk_atr": 2.54,
-    "adv3_r": -0.43,
+    "adv3_r": -0.78,
     "stopbar_atr": 0.23,
-    "day_chg_pct": -2.34,
+    "day_chg_pct": -2.99,
     "rsi_fill": 43.8,
     "adx_fill": 16.5,
-    "ema20_dist_atr": 1.03,
+    "ema20_dist_atr": 1.33,
     "d1_dir": -1,
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": 0.22,
+    "continued_r": 0.43,
     "reverted_bars": 1,
-    "favorable_after_r": 0.22,
+    "favorable_after_r": 0.7,
     "counterfactual": [
      {
       "sl_r": 1.25,
       "sl": 43.754474,
       "survives": true,
-      "tp1_bar": null
+      "tp1_bar": 1
      },
      {
       "sl_r": 1.5,
       "sl": 43.962369,
       "survives": true,
-      "tp1_bar": null
+      "tp1_bar": 1
      },
      {
       "sl_r": 2.0,
       "sl": 44.378158,
       "survives": true,
-      "tp1_bar": null
+      "tp1_bar": 1
      }
     ],
     "news_cal": [
@@ -445,9 +446,9 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
+   "enrich_tries": 1,
    "guards": [],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "XAGUSD-S-1797842952",
@@ -506,7 +507,7 @@
    "entry": 1.27774,
    "sl": 1.27984,
    "exit": 1.27984,
-   "r": -1.0,
+   "r": null,
    "risk": 0.002099,
    "decimals": 5,
    "t_in": 1797846300,
@@ -514,13 +515,19 @@
    "created": 1797862752,
    "causes": [
     {
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.00R daha aleyhte gitti",
+     "weight": 4
+    },
+    {
      "code": "weak_trend",
      "label": "Zayıf trend (ADX < 20)",
      "detail": "ADX(H1) giriş anında 14.6",
      "weight": 2
     }
    ],
-   "primary": "weak_trend",
+   "primary": "stop_hunt",
    "lessons": [
     "ADX(H1) 14.6 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
@@ -535,14 +542,14 @@
     "hold_min": 255,
     "mfe_r": 0.19,
     "mae_r": -1.05,
-    "bars_n": 492,
-    "after_n": 0,
-    "dxy_chg_pct": -0.13,
+    "bars_n": 494,
+    "after_n": 2,
+    "dxy_chg_pct": -0.18,
     "atr_fill": 0.001304,
     "risk_atr": 1.61,
-    "adv3_r": 0.18,
-    "stopbar_atr": 0.49,
-    "day_chg_pct": 0.09,
+    "adv3_r": 0.55,
+    "stopbar_atr": 0.73,
+    "day_chg_pct": 0.15,
     "rsi_fill": 48.6,
     "adx_fill": 14.6,
     "ema20_dist_atr": 0.11,
@@ -550,8 +557,8 @@
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
     "continued_r": 0.0,
-    "reverted_bars": null,
-    "favorable_after_r": 0.0,
+    "reverted_bars": 1,
+    "favorable_after_r": 0.26,
     "counterfactual": [
      {
       "sl_r": 1.25,
@@ -696,10 +703,10 @@
      "impact": "medium"
     }
    ],
-   "complete": false,
-   "enrich_tries": 0,
+   "complete": true,
+   "enrich_tries": 1,
    "guards": [],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "GBPUSD-S-1797846300",
