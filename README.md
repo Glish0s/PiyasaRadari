@@ -45,8 +45,10 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 
 | Kaynak | Ne sağlar | Rol |
 |---|---|---|
-| **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) OHLCV, anlık fiyat | **Ana veri** (çerezli oturum, query1 + query2, tempolu + 429 yeniden deneme) |
-| **Twelve Data** (isteğe bağlı ücretsiz anahtar) | XAU/USD, XAG/USD, NDX, SPX, DJI, FX, BTC/USD, ETH/USD, WTI, DXY için H1 + D1 | **Yahoo 429 yediğinde birincil yedek** (`config.json → twelvedata_key`) |
+| **TradingView** (grafik WebSocket, `engine/tvws.py`) | Kullanıcının grafiğindeki OANDA/BINANCE/TVC sembollerinin H1 + D1 mumları; `tv_quote` ile anlık fiyat | **Ana veri** (kripto dışı; canlıya yakın — Yahoo'nun ~10-15 dk gecikmesi ve vadeli/spot farkı yok) |
+| **Binance** (kline API) | BTC/ETH saatlik + günlük + 15 dk | **Kripto ana veri** (TradingView'daki BINANCE grafiğiyle aynı borsa) |
+| **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) + 15 dk OHLCV, anlık fiyat | **Yedek** (gecikmeli ~10-15 dk; çerezli oturum, query1 + query2, tempolu + 429 yeniden deneme) |
+| **Twelve Data** (isteğe bağlı ücretsiz anahtar) | XAU/USD, XAG/USD, NDX, SPX, DJI, FX, BTC/USD, ETH/USD, WTI, DXY için H1 + D1 + 15 dk | TradingView + Yahoo da olmazsa yedek (`config.json → twelvedata_key`) |
 | **Coinbase Exchange API** | BTC/ETH saatlik + günlük; **PAXG-USD = altın tokeni** (24/7, H1 + günlük) | Kripto yedeği + **altın yedeği** |
 | **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** (tüm altın/gümüş seviyeleri spot referansına hizalanır) |
 | **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği (düşük çözünürlük modu) |
@@ -54,20 +56,31 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 | **FairEconomy / Forex Factory takvimi** | Bu haftanın yüksek/orta etkili haberleri | Haber penceresi |
 | **TradingView** (dashboard) | Grafikler | Görsel grafik |
 
-**Yedek zinciri (her enstrüman):** Yahoo → Twelve Data (anahtar varsa) → Coinbase (kripto/PAXG)
-→ Frankfurter (FX) → Stooq (günlük). H1 verisi hiçbir kaynaktan gelmezse motor **düşük çözünürlük
-moduna** geçer: günlük barlardan yön/plan üretir, `warnings` içine "H1 verisi yok" yazar ve
-**A+ verilmez** (en fazla A). Yani veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
+**Yedek zinciri:** Kripto → Binance (TradingView BINANCE ile aynı) → Coinbase. Kripto dışı →
+TradingView (canlıya yakın, kullanıcının grafiği) → Yahoo (gecikmeli) → Twelve Data (anahtar
+varsa) → Coinbase (PAXG) → Frankfurter (FX) → Stooq (günlük). TradingView WebSocket art arda 2
+hatada o tarama için atlanır (`warnings`: "tradingview: ...") ve Yahoo zinciri devreye girer.
+H1 verisi hiçbir kaynaktan gelmezse motor **düşük çözünürlük moduna** geçer: günlük barlardan
+yön/plan üretir, `warnings` içine "H1 verisi yok" yazar ve **A+ verilmez** (en fazla A). Yani
+veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
 
 **Dürüstlük notları (önemli):**
-- XAUUSD/XAGUSD sinyalleri COMEX vadeli (GC=F / SI=F) serisinden hesaplanır; **canlı spot fiyatla
-  baz farkı otomatik düzeltilir** (spot − kaynak son fiyat, tüm OHLC'ye eklenir). Baz farkı %3'ten
-  büyükse düzeltme yapılmaz ve uyarı eklenir. PAXG-USD (Coinbase) yedeğinde de aynı düzeltme
-  gold-api XAU spotuna göre yapılır.
-- US100/US500/US30 sinyalleri vadeli işlemlerden (NQ=F / ES=F / YM=F) gelir. Broker CFD fiyatı ile
-  birkaç puan fark olabilir; TP/SL seviyeleri ATR tabanlı olduğu için bu fark tolere edilir.
-- Yahoo verisi genelde ~10–15 dk gecikmelidir. Motor **tamamlanmış mumları** kullanır (repaint yok);
-  yeni kapanan H1 mumu ile seviyeler bir sonraki taramada güncellenir.
+- **Birincil veri TradingView'dır** (`engine/tvws.py`): kullanıcının grafikte gördüğü sembollerin
+  (OANDA:XAUUSD, OANDA:NAS100USD, TVC:DXY …) H1 + D1 mumları grafik WebSocket'inden alınır;
+  kapanan H1 mumu gecikmeden gelir, sinyal geç kalmaz. Kripto zaten Binance kline (TradingView'daki
+  BINANCE grafiğiyle aynı borsa) ile canlıya yakın gelir.
+- TradingView olmazsa Yahoo'ya düşülür: o zaman XAUUSD/XAGUSD sinyalleri COMEX vadeli (GC=F / SI=F)
+  serisinden hesaplanır ve **canlı spot fiyatla baz farkı otomatik düzeltilir** (spot − kaynak son
+  fiyat, tüm OHLC'ye eklenir; baz farkı %3'ten büyükse düzeltme yapılmaz ve uyarı eklenir),
+  US100/US500/US30 vadeli (NQ=F / ES=F / YM=F) olur; Yahoo verisi ~10–15 dk gecikmelidir.
+- **İnce yol (15 dk) ile simülasyon**: açık sinyaller aynı kaynağın 15 dakikalık barlarıyla
+  ilerletilir (`sources.fine_bars`: Binance 15m / TradingView 15 / Yahoo 15m). Sinyal, karar
+  anından sonraki ilk 15 dk barından itibaren izlenir; bir H1 mumu hem TP'ye hem SL'ye değse bile
+  hangisinin önce vurulduğu 15 dk yolundan belirlenir. Aynı bar içinde hâlâ çakışma varsa açılışa
+  (giriş barında girişe) yakın olan seviye önce sayılır — **eskiden her zaman SL sayılıyordu ve
+  TP'ye ulaşmış işlem "stop oldu" görünüyordu**; artık TP önce işlenir.
+- Her taramada TradingView'ın anlık fiyatı (`tv_quote`) son kapanmış barın ardından düz bir kontrol
+  olarak da işlenir: limit dolumu / TP / SL aynı taramada yakalanır (bar kapanışı beklenmez).
 - Hafta sonu piyasa kapalıyken (kripto hariç) yeni sinyal üretilmez; "piyasa kapalı" uyarısı düşülür.
 - Haber takvimi FairEconomy'den (Forex Factory verisi, bu hafta) gelir; ±15 dk yüksek etkili haber
   penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır. Ayrıca **yüksek etkili haberden önceki
@@ -458,7 +471,8 @@ engine/
   orderflow.py               CVD, VWAP, hacim profili (POC/VAH/VAL), RVOL, absorpsiyon,
                              likidite süpürmesi, FVG, order block, prim/iskonto
   snapshot.py                sinyal anı grafiği (PNG, sıfır bağımlılık)
-  sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi
+  tvws.py                    TradingView grafik WebSocket: canlıya yakın H1/D1/15m mumları
+  sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi + 15 dk ince barlar
   newscal.py                 geçmiş haber takvimi (TradingView, 14 günlük parçalar, state/news_calendar.json)
   paper.py                   kâğıt hesap (5000$ · 0.01 lot): sinyal olaylarını birebir işler, $ P&L, bildirim
   postmortem.py              kayıp otopsisi: o anın barları + haber takvimi + Google News +

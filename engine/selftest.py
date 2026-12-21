@@ -133,6 +133,24 @@ def run():
             ev = simulate_signal(sig, bs, 106.5, now + 7200)
             chk("simulasyon TP3", sig["status"] == "TP3" and sig["r"] > 2.0,
                 f"{sig['status']} r={sig.get('r')} ev={ev}")
+            # ince (15 dk) yol: aynı H1 mumu hem TP1'e hem SL'ye değse bile önce TP1 sayılır
+            # (eskiden SL önce sayılıyordu → TP'ye ulaşan işlem "stop oldu" görünüyordu)
+            sig2 = {"id": "S2", "dir": 1, "entry": 100.0, "sl": 98.0, "invalid": 97.5,
+                    "risk": 2.0, "tps": [{"label": "TP1", "price": 102.0, "r": 1.0, "portion": 0.3},
+                                         {"label": "TP2", "price": 104.0, "r": 2.0, "portion": 0.4},
+                                         {"label": "TP3", "price": 106.4, "r": 3.2, "portion": 0.3}],
+                    "status": "FILLED", "stage": 0, "filled": True, "filled_at": now - 3600,
+                    "last_bar_t": now - 3600, "created_at": now - 3600,
+                    "expires_at": now + 3600}
+            h1b = [{"t": now - 3600, "o": 100.2, "h": 102.6, "l": 97.9, "c": 100.4, "v": 1.0}]
+            f15 = [
+                {"t": now - 2700, "o": 100.2, "h": 102.4, "l": 100.1, "c": 102.2, "v": 1.0},
+                {"t": now - 1800, "o": 102.2, "h": 102.5, "l": 99.2, "c": 100.4, "v": 1.0},
+            ]
+            ev2 = simulate_signal(sig2, h1b, 100.4, now - 900, fine=f15)
+            ks = [k for k, _ in ev2]
+            chk("ince yol TP once", "TP1" in ks and sig2.get("r") is not None and sig2["r"] > 0.0,
+                f"{ks} r={sig2.get('r')} durum={sig2.get('status')}")
             # --- order flow testleri ---
             of = orderflow.build(bars)
             chk("order flow paketi", of is not None and "cvd" in of and len(of["cvd"]) == len(of["bars"]))

@@ -1,9 +1,13 @@
 """Piyasa verisi kaynakları.
 
-Birincil: Yahoo Finance chart API (query1 + query2, çerezli, tempolu, 429'da bekleyip
-yeniden dener; art arda 429 gelirse bu tarama için hızlıca devre dışı kalır).
-Yedekler: Twelve Data (isteğe bağlı ücretsiz anahtar), Coinbase (PAXG altın token, BTC, ETH),
+Birincil (kripto dışı): **TradingView** — kullanıcının grafikte gördüğü OANDA/BINANCE/TVC
+sembollerinin canlıya yakın mumları (WebSocket, `engine/tvws.py`); H1 + D1 birlikte gelir.
+Kripto: Binance kline (TradingView'daki BINANCE grafiğiyle aynı borsa, canlıya yakın).
+Yedekler: Yahoo Finance chart API (gecikmeli ~10-15 dk; query1 + query2, çerezli, tempolu,
+429'da bekleyip yeniden dener; art arda 429 gelirse bu tarama için hızlıca devre dışı kalır),
+Twelve Data (isteğe bağlı ücretsiz anahtar), Coinbase (PAXG altın token, BTC, ETH),
 Frankfurter (günlük FX), Stooq (günlük), gold-api (altın/gümüş canlı spot → baz düzeltmesi).
+`fine_bars`: sinyali ilerletmek için 15 dakikalık barlar (aynı kaynağın ince verisi).
 H1 verisi hiçbir kaynaktan gelmezse "düşük çözünürlük" moduna düşer (günlük barlar; A+ verilmez)."""
 import time
 import urllib.error
@@ -11,6 +15,7 @@ import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 
 from util import get_json, http_get, closed_bars, warm_cookies
+import tvws
 
 
 class SourceError(Exception):
@@ -18,6 +23,7 @@ class SourceError(Exception):
 
 
 _YH = {"fails": 0, "opened": False, "last": 0.0}
+_TV = {"fails": 0}
 
 
 def _yh_request(path):
@@ -273,6 +279,67 @@ def tv_quote(tv_symbol):
             "low": d.get("low"), "volume": d.get("volume")}
 
 
+def _tv_bars(tv_symbol, resolution, count):
+    """TradingView mumları (canlıya yakın) — art arda hata olursa bu taramada atlanır."""
+    if not tv_symbol:
+        raise SourceError("tv sembolü yok")
+    if _TV["fails"] >= 2:
+        raise SourceError("art arda hata (bu taramada atlandı)")
+    try:
+        bars = tvws.tv_bars(tv_symbol, resolution, count)
+        _TV["fails"] = 0
+        return bars
+    except Exception as e:  # noqa: BLE001
+        _TV["fails"] += 1
+        raise SourceError(str(e)[:100])
+
+
+def fine_bars(inst, now, prefer=None):
+    """Sinyal ilerletme için 15 dakikalık barlar (ince yol).
+
+    Önce piyasanın ana kaynağının 15m'si denenir (ayrı hesap/veri olmasın diye):
+    Binance kripto → TradingView (tercih tradingview) → Coinbase PAXG (tercih coinbase-paxg)
+    → Yahoo 15m → boş. Günlük kaynaklarda (frankfurter/stooq) boş döner."""
+    inst = inst or {}
+    tv_sym = str(inst.get("tv") or "")
+    alt = inst.get("alt") or {}
+    bars = None
+    prefer = str(prefer or "")
+    if tv_sym.upper().startswith("BINANCE:"):
+        try:
+            bars = binance_bars(tv_sym.split(":", 1)[1], "15m", 400)
+        except Exception:  # noqa: BLE001
+            bars = None
+    if bars is None and prefer == "yahoo" and inst.get("yahoo"):
+        try:
+            bars = yahoo_bars(inst["yahoo"], "15m", "5d")["bars"]
+        except Exception:  # noqa: BLE001
+            bars = None
+    if bars is None and prefer == "tradingview" and tv_sym:
+        try:
+            bars = _tv_bars(tv_sym, "15", 200)
+        except Exception:  # noqa: BLE001
+            bars = None
+    if bars is None and alt.get("kind") == "coinbase" and alt.get("symbol"):
+        try:
+            bars = coinbase_bars(alt["symbol"], 900)
+        except Exception:  # noqa: BLE001
+            bars = None
+    if bars is None and tv_sym and not tv_sym.upper().startswith("BINANCE:"):
+        try:
+            bars = _tv_bars(tv_sym, "15", 200)
+        except Exception:  # noqa: BLE001
+            bars = None
+    if bars is None and inst.get("yahoo"):
+        try:
+            bars = yahoo_bars(inst["yahoo"], "15m", "5d")["bars"]
+        except Exception:  # noqa: BLE001
+            bars = None
+    if not bars:
+        return []
+    return closed_bars(bars, 900, now)
+
+
 def load_market(inst, now, diag, cfg):
     log = {"sources": [], "warnings": []}
     market = None
@@ -288,7 +355,17 @@ def load_market(inst, now, diag, cfg):
                       "meta": {"symbol": bsym, "exchange": "BINANCE"}, "source": "binance"}
         except Exception as e:  # noqa: BLE001
             log["warnings"].append("binance: " + str(e)[:120])
-    # 1) Yahoo (birincil, kripto dışı)
+    # 0.5) TradingView (canlıya yakın; kullanıcının grafiğiyle aynı mumlar)
+    if market is None and tv_sym:
+        try:
+            h1b = _tv_bars(tv_sym, "60", 300)
+            d1b = _tv_bars(tv_sym, "D", 400)
+            log["sources"].append("tradingview")
+            market = {"d1": d1b, "h1": h1b, "price": h1b[-1]["c"],
+                      "meta": {"symbol": tv_sym}, "source": "tradingview"}
+        except Exception as e:  # noqa: BLE001
+            log["warnings"].append("tradingview: " + str(e)[:120])
+    # 1) Yahoo (yedek; gecikmeli ~10-15 dk — TradingView başarısız olursa)
     if market is None:
         try:
             h1 = yahoo_bars(inst["yahoo"], "1h", "3mo")

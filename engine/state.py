@@ -51,8 +51,28 @@ def compute_r(sig, stage, close_price):
     return r
 
 
-def simulate_signal(sig, bars, price, now):
-    """Yeni kapanmış H1 barları ile sinyali ilerletir. Olay listesi döner: [(kind, t)]."""
+def _hit_order(anchor, sl, tp):
+    """Aynı bar içinde hem SL hem TP görünüyorsa hangisi önce vuruldu?
+
+    Dayanak noktaya (bar açılışı; giriş barında giriş) daha YAKIN olan seviye önce sayılır.
+    Beraberlikte SL (muhafazakâr). Eskiden her zaman SL sayılıyordu; H1 mumu iki seviyeye de
+    değdiğinde TP'ye ulaşmış işlem "stop oldu" yazılıyordu (veri gecikmesiyle birleşince).
+    """
+    ds = abs(anchor - sl)
+    dt = abs(anchor - tp)
+    return "tp" if dt + 1e-12 < ds else "sl"
+
+
+def simulate_signal(sig, bars, price, now, fine=None, live=None):
+    """Kapanmış barlarla sinyali ilerletir. Olay listesi döner: [(kind, t)].
+
+    - `fine`: 15 dakikalık barlar (varsa) — aynı H1 mumu içinde önce TP mi SL mi vurulduğunu
+      ince yolla belirler; ayrıca sinyal, karar anından sonraki ilk 15 dk barından itibaren
+      izlenir (eski kod karar saatinin H1 barını atlıyordu → sinyal/TP geç görünüyordu).
+    - `live`: TradingView anlık fiyatı — son kapanmış barın ardından o an için düz bir kontrol
+      (dokunulan seviye aynı taramada işlenir; `last_bar_t` ilerlemez, sonraki gerçek bar kaybolmaz).
+    - `fine` yoksa eski davranış: H1 barları; aynı bar içinde SL/TP çakışması `_hit_order` ile çözülür.
+    """
     events = []
     if sig.get("status") in TERMINAL:
         return events
@@ -68,12 +88,60 @@ def simulate_signal(sig, bars, price, now):
     be_at = float(sig.get("be_at_r") or 0.0)      # TP1 mesafesinin oranı (0.6 = %60 yaklaşınca)
     be_lock = float(sig.get("be_lock_r") or 0.0)  # SL girişe çekilince kilitlenen küçük kâr (R)
     best = float(sig.get("best_px") or entry)  # en lehte görülen fiyat (trailing stop için)
-    last_t = sig.get("last_bar_t") or sig.get("created_at") or 0
-    for b in bars:
-        if b["t"] <= last_t:
-            continue
-        sig["last_bar_t"] = b["t"]
-        hi, lo = b["h"], b["l"]
+    last_t = int(sig.get("last_bar_t") or sig.get("created_at") or 0)
+    created = int(sig.get("created_at") or 0)
+
+    # --- akış: ince (15 dk) barlar varsa onlardan, yoksa H1 barlardan ---
+    stream = []
+    use_fine = False
+    if fine:
+        if sig.get("fine_on"):
+            lt = last_t
+        else:
+            if last_t and last_t % 3600 == 0:
+                lt = last_t + 3600 - 1   # eski sinyal: son işlenen H1 saatini atla (tekrar yok)
+            else:
+                lt = last_t or created
+            lt = max(lt, int(now) - 2 * 86400)
+        stream = [b for b in fine if int(b["t"]) > lt]
+        use_fine = bool(stream)
+    if not use_fine:
+        stream = [b for b in bars if int(b["t"]) > last_t]
+    if use_fine:
+        sig["fine_on"] = True
+
+    def cur_sl_at(stage):
+        if stage == 0:
+            s = sl0
+        elif stage == 1:
+            s = entry
+        elif stage == 2:
+            s = tps[0]
+        else:
+            s = tps[1]
+        # trailing stop: en lehte fiyattan trail_r geride (önceki barların best'i)
+        if trail_r > 0 and risk > 0 and stage >= trail_from:
+            if d > 0:
+                cand = best - trail_r * risk
+                if cand > s:
+                    s = cand
+            else:
+                cand = best + trail_r * risk
+                if cand < s:
+                    s = cand
+        # hedefe yaklaşınca SL'yi girişe (küçük kâr kilidiyle) çek
+        if stage == 0 and be_at > 0 and risk > 0:
+            need = be_at * (tps[0] - entry) * d
+            if (best - entry) * d >= need - 1e-12:
+                cand = entry + d * be_lock * risk
+                if (cand - s) * d > 0:
+                    s = cand
+                    sig["be_moved"] = True
+        return s
+
+    def step(hi, lo, op, cl, t):
+        """Tek barı işler. Kapanış olduysa True döner."""
+        nonlocal best
         if not sig.get("filled"):
             if d > 0:
                 hit_invalid = lo <= invalid
@@ -83,70 +151,55 @@ def simulate_signal(sig, bars, price, now):
                 hit_invalid = hi >= invalid
                 hit_entry = hi >= entry
                 hit_tp1 = lo <= tps[0]
-            if hit_invalid:
+            if hit_invalid and hit_entry:
+                # giriş de bozulma da aynı barda: açılışa yakın olan önce gelir
+                if abs(invalid - op) < abs(entry - op):
+                    hit_entry = False
+            if hit_invalid and not hit_entry:
                 sig["status"] = "INVALID"
-                sig["closed_at"] = b["t"]
+                sig["closed_at"] = t
                 sig["r"] = None
-                events.append(("INVALID", b["t"]))
-                return events
-            if hit_entry:
-                sig["filled"] = True
-                sig["filled_at"] = b["t"]
-                sig["status"] = "FILLED"
-                sig.setdefault("ma_r", 0.0)
-                sig.setdefault("mf_r", 0.0)
-                events.append(("FILLED", b["t"]))
-            elif hit_tp1:
-                sig["status"] = "MISSED"
-                sig["closed_at"] = b["t"]
-                sig["r"] = None
-                events.append(("MISSED", b["t"]))
-                return events
-            else:
-                continue
+                events.append(("INVALID", t))
+                return True
+            if not hit_entry:
+                if hit_tp1:
+                    sig["status"] = "MISSED"
+                    sig["closed_at"] = t
+                    sig["r"] = None
+                    events.append(("MISSED", t))
+                    return True
+                return False
+            sig["filled"] = True
+            sig["filled_at"] = t
+            sig["status"] = "FILLED"
+            sig.setdefault("ma_r", 0.0)
+            sig.setdefault("mf_r", 0.0)
+            events.append(("FILLED", t))
         # pozisyon dolu (ya önceden ya bu barda)
         stage = int(sig.get("stage", 0))
-        if stage == 0:
-            cur_sl = sl0
-        elif stage == 1:
-            cur_sl = entry
-        elif stage == 2:
-            cur_sl = tps[0]
-        else:
-            cur_sl = tps[1]
-        # trailing stop: kalan kısım en lehte fiyattan trail_r geride takip edilir
-        # (aynı bar içinde bakmamak için önceki barların "best" değeri kullanılır)
-        if trail_r > 0 and risk > 0 and stage >= trail_from:
-            if d > 0:
-                cand = best - trail_r * risk
-                if cand > cur_sl:
-                    cur_sl = cand
-            else:
-                cand = best + trail_r * risk
-                if cand < cur_sl:
-                    cur_sl = cand
-        # hedefe yaklaşınca SL'yi girişe (küçük kâr kilidiyle) çek: ters teperse yine kârda
-        if stage == 0 and be_at > 0 and risk > 0:
-            need = be_at * (tps[0] - entry) * d
-            if (best - entry) * d >= need - 1e-12:
-                cand = entry + d * be_lock * risk
-                if (cand - cur_sl) * d > 0:
-                    cur_sl = cand
-                    sig["be_moved"] = True
+        cur_sl = cur_sl_at(stage)
         if risk > 0:
             fav = (hi - entry) * d / risk
             adv = (lo - entry) * d / risk
             sig["mf_r"] = max(float(sig.get("mf_r", 0.0)), round(fav, 3))
             sig["ma_r"] = min(float(sig.get("ma_r", 0.0)), round(adv, 3))
-        hit_sl = (lo <= cur_sl) if d > 0 else (hi >= cur_sl)
-        if hit_sl:
+        tp_i = None
+        for i in range(stage, 3):
+            if (hi >= tps[i]) if d > 0 else (lo <= tps[i]):
+                tp_i = i
+                break
+        sl_hit = (lo <= cur_sl) if d > 0 else (hi >= cur_sl)
+        anchor = entry if sig.get("filled_at") == t else op
+        if sl_hit and tp_i is not None and _hit_order(anchor, cur_sl, tps[tp_i]) == "tp":
+            sl_hit = False
+        if sl_hit:
             r = compute_r(sig, stage, cur_sl)
             sig["status"] = "SL"
-            sig["closed_at"] = b["t"]
+            sig["closed_at"] = t
             sig["r"] = round(r, 3)
             sig["exit"] = round(float(cur_sl), 6)
-            events.append(("SL", b["t"]))
-            return events
+            events.append(("SL", t))
+            return True
         # bu barın en lehte fiyatı (sonraki barın trailing'i için)
         if d > 0:
             if hi > best:
@@ -155,34 +208,42 @@ def simulate_signal(sig, bars, price, now):
             if lo < best:
                 best = lo
         sig["best_px"] = round(best, 6)
-        broke = False
-        for i in range(stage, 3):
+        if tp_i is None:
+            return False
+        for i in range(tp_i, 3):
             hit = (hi >= tps[i]) if d > 0 else (lo <= tps[i])
             if not hit:
-                continue
+                break
             stage = i + 1
             sig["stage"] = stage
-            events.append((f"TP{stage}", b["t"]))
+            events.append((f"TP{stage}", t))
             if sum(portions[:stage]) >= 0.999:
                 # plan tek hedef: tüm pozisyon bu TP'de kapanır
                 r = compute_r(sig, stage, None)
                 sig["status"] = f"TP{stage}" if stage == 3 else "FULL"
-                sig["closed_at"] = b["t"]
+                sig["closed_at"] = t
                 sig["r"] = round(r, 3)
                 sig["exit"] = round(float(tps[i]), 6)
-                return events
+                return True
             if stage == 3:
                 r = compute_r(sig, 3, None)
                 sig["status"] = "TP3"
-                sig["closed_at"] = b["t"]
+                sig["closed_at"] = t
                 sig["r"] = round(r, 3)
                 sig["exit"] = round(float(tps[2]), 6)
-                return events
+                return True
             sig["status"] = f"TP{stage}"
-            broke = True
-            break
-        if not broke:
-            continue
+        return False
+
+    for b in stream:
+        sig["last_bar_t"] = int(b["t"])
+        if step(float(b["h"]), float(b["l"]), float(b["o"]), float(b["c"]), int(b["t"])):
+            return events
+    # anlık fiyat (TradingView): son kapanmış barın ardından düz kontrol (sayaç ilerlemez)
+    if live and sig.get("status") not in TERMINAL:
+        lp = float(live)
+        if step(lp, lp, lp, lp, int(now)):
+            return events
     # süre dolumu
     if now > int(sig.get("expires_at") or 0):
         if not sig.get("filled"):

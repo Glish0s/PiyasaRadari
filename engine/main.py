@@ -8,7 +8,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from util import read_json, write_json, append_jsonl, fmt_num
-from sources import load_market, load_context
+from sources import load_market, load_context, fine_bars
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS
 from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
@@ -249,50 +249,51 @@ def main():
     # --- 1) aktif sinyalleri ilerlet ---
     active = []
     events_all = []
+    insts = {}
+    for _wi in watchlist:
+        _wid = _wi.get("id") or _wi.get("yahoo")
+        if _wid:
+            insts[_wid] = _wi
+    fine_cache = {}
     for sig in prev_active:
         _replan(sig, cfg)
         iid = sig.get("instrument")
         mk = markets.get(iid)
         if mk and mk.get("h1"):
             bars_ = mk["h1"]
-            lt_ = max((b["t"] for b in bars_), default=0)
             # eski sürümdeki sanal bar "now" damgalıydı ve içinde bulunduğu saatin gerçek H1
             # barını maskeliyordu (bar t=13:00 < last_bar_t=13:42 → hiç işlenmiyordu): düzelt.
-            # Yalnız ESKİ durum için: yeni sinyalin last_bar_t'si zaten created_at'tır (sanal bar
-            # sonrası geri konur), ona dokunulmaz; yoksa yeni sinyal eski barı "geçmişte" doldurur.
+            # Yalnız ESKİ durum için (ince akış kullanmayan): last_bar_t'yi saate hizala.
             lb_ = int(sig.get("last_bar_t") or 0)
-            if lb_ and lb_ % 3600 != 0 and lb_ != int(sig.get("created_at") or 0):
+            if (lb_ and lb_ % 3600 != 0 and lb_ != int(sig.get("created_at") or 0)
+                    and not sig.get("fine_on")):
                 sig["last_bar_t"] = (lb_ // 3600 - 2) * 3600
                 sig["be_moved"] = False
                 sig["best_px"] = sig.get("entry")
-            tvp0 = mk.get("tv_price")
-            lb_prev = sig.get("last_bar_t")
-            sanal = bool(tvp0 and now > lt_)
-            if sanal:
-                # TradingView anlık fiyatından sanal bar: dolum / TP / SL'yi aynı
-                # taramada yakalar (H1 kapanışını beklemeden)
-                bars_ = list(bars_) + [{"t": now, "o": float(tvp0), "h": float(tvp0),
-                                         "l": float(tvp0), "c": float(tvp0), "v": 0.0}]
+            # ince (15 dk) barlar: aynı taramada enstrüman başına bir kez çekilir; sinyal,
+            # karar anından sonraki ilk 15 dk barından itibaren izlenir (geç TP/SL yok)
+            fine = None
+            if now - int(sig.get("created_at") or now) <= 2 * 86400:
+                if iid not in fine_cache:
+                    try:
+                        fb = fine_bars(insts.get(iid) or {}, now, prefer=mk.get("source"))
+                    except Exception as e:  # noqa: BLE001
+                        diag["errors"].append(f"{iid} ince veri: {repr(e)[:140]}")
+                        fb = []
+                    off = float((mk.get("log") or {}).get("basis_offset") or 0.0)
+                    if off and mk.get("source") == "yahoo":
+                        fb = [dict(b, o=b["o"] + off, h=b["h"] + off,
+                                   l=b["l"] + off, c=b["c"] + off) for b in fb]
+                    fine_cache[iid] = fb
+                fine = fine_cache.get(iid) or None
             try:
-                ev = simulate_signal(sig, bars_, mk["price"], now)
+                # tv_price (TradingView anlık fiyatı) "live" olarak geçer: son kapanmış barın
+                # ardından o anki fiyatla da dolum/TP/SL kontrol edilir (gecikmeyi kapatır)
+                ev = simulate_signal(sig, bars_, mk["price"], now,
+                                     fine=fine, live=mk.get("tv_price"))
             except Exception as e:  # noqa: BLE001
                 diag["errors"].append(f"{sig.get('id')} sim: {repr(e)[:160]}")
                 ev = []
-            if sanal:
-                # sanal barın zamanı (now) yalnız o anı temsil eder: sayacı geri al ki
-                # kapanan saatin gerçek barı (kendi fitiliyle) bir kez işlensin
-                sig["last_bar_t"] = lb_prev
-            # TradingView anlık fiyatı: limit girişe değtiyse dolumu hemen say
-            # (Yahoo H1 kapanışı gecikse bile kullanıcının grafiğinde gördüğü dolum aynı taramada işlenir)
-            tvp = mk.get("tv_price")
-            if tvp and not sig.get("filled") and sig.get("status") not in TERMINAL:
-                d_ = int(sig["dir"])
-                ent = float(sig["entry"])
-                if (d_ < 0 and float(tvp) >= ent) or (d_ > 0 and float(tvp) <= ent):
-                    sig["filled"] = True
-                    sig["filled_at"] = now
-                    sig["status"] = "FILLED"
-                    ev.append(("FILLED", now))
             for kind, ts in ev:
                 events_all.append((sig, kind, ts))
         if sig.get("status") in TERMINAL:
