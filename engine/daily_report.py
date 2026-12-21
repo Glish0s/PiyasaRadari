@@ -367,6 +367,9 @@ def collect(root, cfg, day, now):
                 wl = ws.lower()
                 if wl.startswith("tv fiyat farkı") or wl.startswith("spot baz"):
                     continue
+                # TradingView WebSocket denemesi Yedek zincire düşerse normaldir — raporu boğmasın
+                if "tradingview:" in wl or wl.startswith("tv:") or wl.startswith("style "):
+                    continue
                 add_problem("Uyarı", "%s: %s" % (nmv, ws[:140]))
     for n in (dg.get("notifications") or []):
         if not isinstance(n, dict) or n.get("ok"):

@@ -45,7 +45,7 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 
 | Kaynak | Ne sağlar | Rol |
 |---|---|---|
-| **TradingView** (grafik WebSocket, `engine/tvws.py`) | Kullanıcının grafiğindeki OANDA/BINANCE/TVC sembollerinin H1 + D1 mumları; `tv_quote` ile anlık fiyat | **Ana veri** (kripto dışı; canlıya yakın — Yahoo'nun ~10-15 dk gecikmesi ve vadeli/spot farkı yok) |
+| **TradingView** (`engine/tvws.py` WebSocket + `tv_quote` anlık fiyat) | OANDA/BINANCE/TVC sembollerinin H1 + D1 mumları (WebSocket) ve anlık fiyat (scanner) | **Önce TradingView denenir**; WebSocket `resolve_symbol` ile sembolü çözer, `create_series` reddedilirse ("unknown symbol id") **Yahoo'ya düşülür**; anlık fiyat her taramada kullanılır (aşağıya bak) |
 | **Binance** (kline API) | BTC/ETH saatlik + günlük + 15 dk | **Kripto ana veri** (TradingView'daki BINANCE grafiğiyle aynı borsa) |
 | **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) + 15 dk OHLCV, anlık fiyat | **Yedek** (gecikmeli ~10-15 dk; çerezli oturum, query1 + query2, tempolu + 429 yeniden deneme) |
 | **Twelve Data** (isteğe bağlı ücretsiz anahtar) | XAU/USD, XAG/USD, NDX, SPX, DJI, FX, BTC/USD, ETH/USD, WTI, DXY için H1 + D1 + 15 dk | TradingView + Yahoo da olmazsa yedek (`config.json → twelvedata_key`) |
@@ -65,20 +65,34 @@ yön/plan üretir, `warnings` içine "H1 verisi yok" yazar ve **A+ verilmez** (e
 veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
 
 **Dürüstlük notları (önemli):**
-- **Birincil veri TradingView'dır** (`engine/tvws.py`): kullanıcının grafikte gördüğü sembollerin
-  (OANDA:XAUUSD, OANDA:NAS100USD, TVC:DXY …) H1 + D1 mumları grafik WebSocket'inden alınır;
-  kapanan H1 mumu gecikmeden gelir, sinyal geç kalmaz. Kripto zaten Binance kline (TradingView'daki
-  BINANCE grafiğiyle aynı borsa) ile canlıya yakın gelir.
-- TradingView olmazsa Yahoo'ya düşülür: o zaman XAUUSD/XAGUSD sinyalleri COMEX vadeli (GC=F / SI=F)
-  serisinden hesaplanır ve **canlı spot fiyatla baz farkı otomatik düzeltilir** (spot − kaynak son
-  fiyat, tüm OHLC'ye eklenir; baz farkı %3'ten büyükse düzeltme yapılmaz ve uyarı eklenir),
-  US100/US500/US30 vadeli (NQ=F / ES=F / YM=F) olur; Yahoo verisi ~10–15 dk gecikmelidir.
+- **Birincil veri TradingView'dır (denenir)**: `engine/tvws.py` kullanıcının grafikte gördüğü
+  sembollerin (OANDA:XAUUSD, OANDA:NAS100USD, TVC:DXY …) H1 + D1 mumlarını TradingView grafik
+  WebSocket'inden ister: bağlanır, `resolve_symbol` ile sembolü çözer (`symbol_resolved` gelir),
+  sonra `create_series` gönderir. **Şu an TradingView `create_series` isteğini "unknown symbol id"
+  ile reddediyor** (birden çok protokol argüman düzeni denendi; 3. taraf oturum/veri şartı olabilir)
+  → motor otomatik olarak Yahoo zincirine düşer ve bunu `warnings` içinde
+  "tradingview: ..." diye yazar (günlük raporda gösterilmez). Kripto ise **Binance kline** ile
+  (TradingView'daki BINANCE grafiğiyle aynı borsa) canlıya yakın gelir.
+- TradingView WS çalışmadığı için H1/D1 şu an Yahoo'dan gelir (gecikmeli ~10-15 dk): XAUUSD/XAGUSD
+  COMEX vadeli (GC=F / SI=F) serisinden hesaplanır ve **canlı spot fiyatla baz farkı otomatik
+  düzeltilir** (spot − kaynak son fiyat, tüm OHLC'ye eklenir; baz farkı %3'ten büyükse düzeltme
+  yapılmaz ve uyarı eklenir), US100/US500/US30 vadeli (NQ=F / ES=F / YM=F) olur. TradingView
+  anlık fiyatı (`tv_quote`, scanner) her taramada ayrıca kullanılır — kullanıcının gördüğü anlık
+  fiyat buradan gelir.
+- **Canlı H1 için en kolay yol (öneri)**: Twelve Data'da **10 saniyede ücretsiz anahtar** alıp
+  `config.json → twelvedata_key` alanına yaz — o zaman Yahoo/TV olmasa da tüm enstrümanlarda gerçek
+  H1 + 15 dk verisi gelir (dol/TP/SL anında işlenir). Exness'in herkese açık REST fiyat API'si yok
+  (hesap/terminal arkasında); bu yüzden doğrudan bağlanamadık.
 - **İnce yol (15 dk) ile simülasyon**: açık sinyaller aynı kaynağın 15 dakikalık barlarıyla
-  ilerletilir (`sources.fine_bars`: Binance 15m / TradingView 15 / Yahoo 15m). Sinyal, karar
-  anından sonraki ilk 15 dk barından itibaren izlenir; bir H1 mumu hem TP'ye hem SL'ye değse bile
-  hangisinin önce vurulduğu 15 dk yolundan belirlenir. Aynı bar içinde hâlâ çakışma varsa açılışa
-  (giriş barında girişe) yakın olan seviye önce sayılır — **eskiden her zaman SL sayılıyordu ve
-  TP'ye ulaşmış işlem "stop oldu" görünüyordu**; artık TP önce işlenir.
+  ilerletilir (`sources.fine_bars`: Binance 15m / Yahoo 15m / TradingView 15 / Coinbase 900).
+  Sinyal, karar anından sonraki ilk 15 dk barından itibaren izlenir (eskiden karar saatindeki H1
+  barı tamamen atlanıyordu → sinyal/TP/SL geç görünüyordu); bir H1 mumu hem TP'ye hem SL'ye değse
+  bile hangisinin önce vurulduğu 15 dk yolundan belirlenir. Aynı bar içinde hâlâ çakışma varsa
+  açılışa (giriş barında girişe) yakın olan seviye önce sayılır — **eskiden her zaman SL
+  sayılıyordu ve TP'ye ulaşmış işlem "stop oldu" görünüyordu**; artık TP önce işlenir. Bir bar
+  TP1→TP2→TP3 hepsine değmiş ve giriş de o barda dolmuşsa girişten sonraki sıra da buna göre
+  belirlenir; `INVALID` artık yalnız girişe hiç değmeden bozulursa yazılır (aynı barda giriş
+  dolduysa işlem açılmış sayılır).
 - Her taramada TradingView'ın anlık fiyatı (`tv_quote`) son kapanmış barın ardından düz bir kontrol
   olarak da işlenir: limit dolumu / TP / SL aynı taramada yakalanır (bar kapanışı beklenmez).
 - Hafta sonu piyasa kapalıyken (kripto hariç) yeni sinyal üretilmez; "piyasa kapalı" uyarısı düşülür.
