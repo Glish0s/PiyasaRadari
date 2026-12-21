@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797884922,
+ "started": 1797885004,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,17 +12,17 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.98 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.62 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.3,
+   "score": 54.6,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.04 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -44,7 +44,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.7,
+   "score": 54.8,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -87,7 +87,9 @@
    "score": 57.2,
    "grade": "A",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 44657.31 → tv 44599.36"
+   ]
   },
   "ETHUSD": {
    "ok": true,
@@ -95,7 +97,9 @@
    "score": 51.2,
    "grade": "A",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 1466.38 → tv 1464.83"
+   ]
   },
   "USOIL": {
    "ok": true,
@@ -114,8 +118,31 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 34.4,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "US100-S-1797885004",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "TP1",
+   "id": "ETHUSD-S-1797882184",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP1",
+   "id": "P-ETHUSD-S-1797882184",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 36.3,
  "selftest": {
   "ok": true,
   "checks": [
@@ -222,7 +249,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797884922), ('TP1', 1797884922), ('TP2', 1797888522), ('TP3', 1797892122)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797885004), ('TP1', 1797885004), ('TP2', 1797888604), ('TP3', 1797892204)]"
    },
    {
     "name": "ince yol TP once",
@@ -338,17 +365,20 @@
   "news": 6,
   "news_ok": true
  },
- "skipped": [
-  "US30: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 49.794,0 · TP1 49.830,3)",
-  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 57 < 76)",
-  "XAUUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 3.613,37 · TP1 3.614,01)",
-  "US100: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64880 · TP1 0,64880)"
+ "fixes": [
+  "ETHUSD-S-1797882184 açık sinyal grafikle tazelendi: TP1"
  ],
- "finished": 1797884956,
+ "skipped": [
+  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 57 < 76)",
+  "XAUUSD: geç kalmış: giriş 3.629,48 fiyattan 1.06 ATR uzakta (> 1.0) — geri çekilme çok uzak",
+  "US30: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 49.798,0 · TP1 49.815,3)",
+  "ETHUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64882 · TP1 0,64882)"
+ ],
+ "finished": 1797885041,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
