@@ -203,6 +203,8 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
         # sembolün çözülmesini bekle (symbol_resolved) — sonra seri isteği gönder
         deadline = time.time() + min(6.0, float(timeout))
         resolved = False
+        sym_id = ref
+        sym_p = ""
         while time.time() < deadline and not resolved:
             raw = ws.recv_message()
             if raw is None:
@@ -225,11 +227,15 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 if m == "symbol_error":
                     raise TVError("sembol hatası: " + str(js.get("p"))[:80])
                 if m == "symbol_resolved":
+                    p = js.get("p") or []
+                    sym_p = str(p)[:90]
+                    if len(p) >= 2 and p[1]:
+                        sym_id = str(p[1])
                     resolved = True
                     break
         if not resolved:
             raise TVError("sembol çözülmedi (alınan: " + ",".join(seen[-5:]) + ")")
-        ws.send_json({"m": "create_series", "p": [cs, ser, ref, ser, str(resolution), n_bars]})
+        ws.send_json({"m": "create_series", "p": [cs, ser, sym_id, ser, str(resolution), n_bars]})
         deadline = time.time() + timeout
         bars = {}
         done = False
@@ -251,7 +257,7 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 if m:
                     seen.append(str(m))
                 if m in ("critical_error", "protocol_error"):
-                    raise TVError(str(js.get("p"))[:100] + " | alınan: " + ",".join(seen[-4:]))
+                    raise TVError(str(js.get("p"))[:80] + " | sym=" + sym_id + " | res=" + sym_p[:70])
                 if m == "symbol_error":
                     raise TVError("sembol hatası: " + str(js.get("p"))[:80])
                 if m == "series_error":

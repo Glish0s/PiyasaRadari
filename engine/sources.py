@@ -291,7 +291,7 @@ def _tv_bars(tv_symbol, resolution, count):
         return bars
     except Exception as e:  # noqa: BLE001
         _TV["fails"] += 1
-        raise SourceError(str(e)[:100])
+        raise SourceError(str(e)[:190])
 
 
 def fine_bars(inst, now, prefer=None):
@@ -364,7 +364,7 @@ def load_market(inst, now, diag, cfg):
             market = {"d1": d1b, "h1": h1b, "price": h1b[-1]["c"],
                       "meta": {"symbol": tv_sym}, "source": "tradingview"}
         except Exception as e:  # noqa: BLE001
-            log["warnings"].append("tradingview: " + str(e)[:120])
+            log["warnings"].append("tradingview: " + str(e)[:220])
     # 1) Yahoo (yedek; gecikmeli ~10-15 dk — TradingView başarısız olursa)
     if market is None:
         try:
