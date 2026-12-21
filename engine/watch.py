@@ -107,6 +107,7 @@ def main():
           flush=True)
     git("config", "user.name", "piyasa-radari-bot")
     git("config", "user.email", "bot@users.noreply.github.com")
+    phase = now % STEP   # kendi fazımız: iki nöbetçi (itme + zamanlama) aynı saniyede taramasın
     scans = 0
     skips = 0
     while int(time.time()) < end:
@@ -128,7 +129,7 @@ def main():
             print("[%s] atla: son tarama %d sn once" % (
                 time.strftime("%H:%M:%SZ", time.gmtime(t0)), int(age)), flush=True)
             skips += 1
-        nxt = (int(time.time()) // STEP + 1) * STEP
+        nxt = ((int(time.time()) - phase) // STEP + 1) * STEP + phase
         if nxt > end:
             break
         time.sleep(max(5, nxt - int(time.time())))

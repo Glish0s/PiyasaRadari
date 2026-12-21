@@ -5,7 +5,8 @@ name: Piyasa Radari
 # saat ayakta kalir ve her 5 dakikada bir engine/main.py'yi kosup durumu commit eder. Kosu
 # bitmeden yeni zamanlama gelirse concurrency grubu onu siraya alir -> kesintisiz 5 dk tarama.
 # Push / elle tetiklenen kosular kendi grubunda aninda calisir (kod degisince hemen tarama) ve
-# kisa bir nobetci dongusu (30 dk) birakir: boylece deploy sonrasi 5 dk tarama hemen geri gelir.
+# nobetci dongusunu (5 sa 20 dk) onlar da birakir: boylece deploy sonrasi 5 dk tarama kesintisiz
+# surer. Donguler kendi fazlarinda uyanir (watch.py phase); ayni anda iki tarama yazmaz.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -36,11 +37,10 @@ jobs:
         run: python3 -m pip install --quiet --disable-pip-version-check curl_cffi || true
       - name: Motor selftest
         run: python3 engine/selftest.py
-      - name: "Tarama + kisa nobet (push / elle, 5 dk)"
+      - name: "Tarama + nobet (push / elle, 5 dk)"
         if: github.event_name != 'schedule'
         env:
           PYTHONIOENCODING: utf-8
-          RADAR_WATCH_SECONDS: "1800"
         run: python3 engine/watch.py
       - name: Nobetci tarama dongusu (5 dk)
         if: github.event_name == 'schedule'
