@@ -1,15 +1,15 @@
 {
- "updated": 1797860052,
+ "updated": 1797860353,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.178,
+  "dxy": 106.158,
   "dxy_dir": 1,
   "dxy_ema20": 105.038,
   "dxy_ema50": 103.698,
-  "vix": 17.36,
+  "vix": 17.35,
   "vix_chg": -0.2,
-  "tnx": 4.98,
+  "tnx": 5.01,
   "risk": "risk-on (iştah açık)"
  },
  "active_signals": [
@@ -214,207 +214,6 @@
    "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/GBPUSD-S-1797846300-kontrol.png"
   },
   {
-   "id": "USOIL-S-1797841801",
-   "instrument": "USOIL",
-   "name": "Ham Petrol (WTI)",
-   "tv": "TVC:USOIL",
-   "dir": -1,
-   "dir_label": "SHORT",
-   "grade": "A",
-   "score": 57.5,
-   "setup": "REVERSAL",
-   "setup_label": "Dönüş denemesi (karşı trend)",
-   "group": "energy",
-   "created_at": 1797841801,
-   "expires_at": 1797885001,
-   "entry": 80.37,
-   "entry_type": "market",
-   "entry_zone": [
-    80.57,
-    80.42
-   ],
-   "market_entry": 80.37,
-   "sl": 81.49,
-   "invalid": 81.51,
-   "risk": 1.117599,
-   "tps": [
-    {
-     "label": "TP1",
-     "price": 79.81,
-     "r": 0.5,
-     "portion": 1.0
-    },
-    {
-     "label": "TP2",
-     "price": 78.13,
-     "r": 2.0,
-     "portion": 0.0
-    },
-    {
-     "label": "TP3",
-     "price": 76.79,
-     "r": 3.2,
-     "portion": 0.0
-    }
-   ],
-   "portions": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "rr2": 2.0,
-   "rr3": 3.2,
-   "trail_r": 0.0,
-   "trail_from": 99,
-   "be_at_r": 0.5,
-   "be_lock_r": 0.1,
-   "lots": 0.08,
-   "risk_usd": 100.0,
-   "point_value": 1000.0,
-   "decimals": 2,
-   "invalidate_text": "H1 kapanış 81,51 üzerinde olursa kurgu iptal",
-   "scenarios": [
-    "Yapı bozulması: H1 kapanış 81,51 üzerinde → kurgu iptal, işlem açmayın (SL 81,49).",
-    "Trend zayıflaması: H4 kapanış 79,98 üzerinde (EMA50) → TP1'de kısmi kâr alın, kalanı başabaşa çekin.",
-    "Dolar kırılması: DXY'de H4 kapanış 103,698 üzerine → dolar güçlenir, Ham Petrol (WTI) üzerinde baskı; sinyalden vazgeçin.",
-    "Hacim/CVD tersine dönerse (fiyat yükselirken CVD düşerse = dağıtım) → TP1'de kısmi kâr alın, kalanı başabaşa çekin."
-   ],
-   "advice": [
-    "Piyasa girişi: Ham Petrol (WTI) 80,37 seviyesinden 0.08 lot girilebilir; 81,51 üzerinde H1 kapanışta çıkın.",
-    "Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin."
-   ],
-   "reasons": [
-    "MACD(H4) histogramı işlem yönüne dönüyor",
-    "ADX(H4) 26: trend güçlü",
-    "Fiyat fibonacci 0.382–0.618 değer bölgesinde",
-    "H1 daha düşük zirve + yönlü kapanış",
-    "Aktif seans (Londra/NY)",
-    "DXY ters korelasyonu sinyali destekliyor (dolar güçleniyor)",
-    "RSI ayrışması işlem yönünü destekliyor",
-    "CVD akışı hafifçe işlem yönünde",
-    "CVD/fiyat ayrışması: birikim-dağıtım işlem yönünü destekliyor"
-   ],
-   "factors": [
-    {
-     "key": "trend",
-     "label": "Trend uyumu (D1/H4/H1)",
-     "points": 8,
-     "max": 24
-    },
-    {
-     "key": "structure",
-     "label": "Piyasa yapısı",
-     "points": 3,
-     "max": 14
-    },
-    {
-     "key": "momentum",
-     "label": "Momentum",
-     "points": 7,
-     "max": 12
-    },
-    {
-     "key": "volatility",
-     "label": "Oynaklık / ADX",
-     "points": 6,
-     "max": 8
-    },
-    {
-     "key": "level",
-     "label": "Seviye konfluensi",
-     "points": 8,
-     "max": 12
-    },
-    {
-     "key": "candle",
-     "label": "Mum onayı",
-     "points": 6,
-     "max": 12
-    },
-    {
-     "key": "session",
-     "label": "Seans zamanlaması",
-     "points": 3,
-     "max": 4
-    },
-    {
-     "key": "rr",
-     "label": "Risk / ödül",
-     "points": 8,
-     "max": 10
-    },
-    {
-     "key": "regime",
-     "label": "Kross-piyasa rejimi",
-     "points": 4,
-     "max": 4
-    },
-    {
-     "key": "div",
-     "label": "RSI ayrışması",
-     "points": 5,
-     "max": 5
-    },
-    {
-     "key": "flow",
-     "label": "Order flow (hacim/CVD/VWAP)",
-     "points": 7,
-     "max": 12
-    },
-    {
-     "key": "liquidity",
-     "label": "Likidite & dengesizlik",
-     "points": 10,
-     "max": 10
-    }
-   ],
-   "factor_shares": {
-    "trend": 0.1179,
-    "structure": 0.0468,
-    "momentum": 0.1035,
-    "volatility": 0.0933,
-    "level": 0.0902,
-    "candle": 0.085,
-    "session": 0.0424,
-    "rr": 0.1124,
-    "regime": 0.0508,
-    "div": 0.0706,
-    "flow": 0.0745,
-    "liquidity": 0.1125
-   },
-   "status": "FILLED",
-   "stage": 0,
-   "filled": true,
-   "filled_at": 1797841801,
-   "last_bar_t": 1797858900,
-   "source": "yahoo",
-   "ma_r": -0.913,
-   "mf_r": 0.161,
-   "risk_pct": 1.0,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 80.94,
-    "poc": 82.05,
-    "vah": 83.6,
-    "val": 77.8,
-    "rvol": 0.44,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "news_wait": null,
-   "snap": "state/snaps/USOIL-S-1797841801.png",
-   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/USOIL-S-1797841801.png",
-   "best_px": 80.190002,
-   "control_snap": "state/snaps/USOIL-S-1797841801-kontrol.png",
-   "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/USOIL-S-1797841801-kontrol.png",
-   "closed_at": null,
-   "exit": null,
-   "r": null,
-   "be_moved": false,
-   "fine_on": true,
-   "seq": "FILLED"
-  },
-  {
    "id": "XAGUSD-S-1797842952",
    "instrument": "XAGUSD",
    "name": "Gümüş / Dolar",
@@ -589,8 +388,8 @@
    "filled_at": 1797842952,
    "last_bar_t": 1797858900,
    "source": "yahoo",
-   "ma_r": -0.464,
-   "mf_r": 0.144,
+   "ma_r": -0.397,
+   "mf_r": 0.127,
    "risk_pct": 1.0,
    "flow": {
     "vol_ok": true,
@@ -608,12 +407,203 @@
    "closed_at": null,
    "exit": null,
    "r": null,
-   "best_px": 42.595,
+   "best_px": 42.6095,
    "be_moved": false,
    "fine_on": true,
    "seq": "FILLED",
    "control_snap": "state/snaps/XAGUSD-S-1797842952-kontrol.png",
    "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAGUSD-S-1797842952-kontrol.png"
+  },
+  {
+   "id": "DXY-L-1797860353",
+   "instrument": "DXY",
+   "name": "Dolar Endeksi",
+   "tv": "TVC:DXY",
+   "dir": 1,
+   "dir_label": "LONG",
+   "grade": "A",
+   "score": 53.2,
+   "setup": "MOMENTUM",
+   "setup_label": "Trend devamı (momentum)",
+   "group": "dollar",
+   "created_at": 1797860353,
+   "expires_at": 1797903553,
+   "entry": 106.206,
+   "entry_type": "market",
+   "entry_zone": [
+    106.161,
+    106.195
+   ],
+   "market_entry": 106.206,
+   "sl": 106.066,
+   "invalid": 106.089,
+   "risk": 0.140451,
+   "tps": [
+    {
+     "label": "TP1",
+     "price": 106.276,
+     "r": 0.5,
+     "portion": 1.0
+    },
+    {
+     "label": "TP2",
+     "price": 106.487,
+     "r": 2.0,
+     "portion": 0.0
+    },
+    {
+     "label": "TP3",
+     "price": 106.655,
+     "r": 3.2,
+     "portion": 0.0
+    }
+   ],
+   "portions": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "rr2": 2.0,
+   "rr3": 3.2,
+   "trail_r": 0.0,
+   "trail_from": 99,
+   "be_at_r": 0.5,
+   "be_lock_r": 0.1,
+   "lots": 0.71,
+   "risk_usd": 100.0,
+   "point_value": 1000.0,
+   "decimals": 3,
+   "invalidate_text": "H1 kapanış 106,089 altında olursa kurgu iptal",
+   "scenarios": [
+    "Yapı bozulması: H1 kapanış 106,089 altında → kurgu iptal, işlem açmayın (SL 106,066).",
+    "Trend zayıflaması: H4 kapanış 105,868 altında (EMA50) → TP1'de kısmi kâr alın, kalanı başabaşa çekin."
+   ],
+   "advice": [
+    "Piyasa girişi: Dolar Endeksi 106,206 seviyesinden 0.71 lot girilebilir; 106,089 altında H1 kapanışta çıkın.",
+    "Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin."
+   ],
+   "reasons": [
+    "D1 EMA50/EMA200 işlem yönüyle uyumlu",
+    "D1 fiyat EMA200'ün doğru tarafında",
+    "D1 yapısı: HH/HL (yükseliş yapısı)",
+    "H4 EMA20/EMA50 uyumlu",
+    "ADX(H4) 21: trend orta",
+    "Londra + New York ortası (en likit)",
+    "DXY kendi trendiyle uyumlu",
+    "Likidite süpürmesi (stop avı) dip tarafında — geri dönüş başladı",
+    "Fiyat işlem aralığının iskonto yarısında (alım için uygun)"
+   ],
+   "factors": [
+    {
+     "key": "trend",
+     "label": "Trend uyumu (D1/H4/H1)",
+     "points": 22,
+     "max": 24
+    },
+    {
+     "key": "structure",
+     "label": "Piyasa yapısı",
+     "points": 3,
+     "max": 14
+    },
+    {
+     "key": "momentum",
+     "label": "Momentum",
+     "points": 5,
+     "max": 12
+    },
+    {
+     "key": "volatility",
+     "label": "Oynaklık / ADX",
+     "points": 6,
+     "max": 8
+    },
+    {
+     "key": "level",
+     "label": "Seviye konfluensi",
+     "points": 5,
+     "max": 12
+    },
+    {
+     "key": "candle",
+     "label": "Mum onayı",
+     "points": 0,
+     "max": 12
+    },
+    {
+     "key": "session",
+     "label": "Seans zamanlaması",
+     "points": 4,
+     "max": 4
+    },
+    {
+     "key": "rr",
+     "label": "Risk / ödül",
+     "points": 8,
+     "max": 10
+    },
+    {
+     "key": "regime",
+     "label": "Kross-piyasa rejimi",
+     "points": 4,
+     "max": 4
+    },
+    {
+     "key": "div",
+     "label": "RSI ayrışması",
+     "points": 4,
+     "max": 5
+    },
+    {
+     "key": "flow",
+     "label": "Order flow (hacim/CVD/VWAP)",
+     "points": 0,
+     "max": 12
+    },
+    {
+     "key": "liquidity",
+     "label": "Likidite & dengesizlik",
+     "points": 5,
+     "max": 10
+    }
+   ],
+   "factor_shares": {
+    "trend": 0.3443,
+    "structure": 0.0507,
+    "momentum": 0.08,
+    "volatility": 0.1012,
+    "level": 0.0615,
+    "candle": 0.0,
+    "session": 0.0616,
+    "rr": 0.1219,
+    "regime": 0.0556,
+    "div": 0.0616,
+    "flow": 0.0,
+    "liquidity": 0.0615
+   },
+   "status": "FILLED",
+   "stage": 0,
+   "filled": true,
+   "filled_at": 1797860353,
+   "seq": "FILLED",
+   "last_bar_t": 1797860353,
+   "source": "yahoo",
+   "ma_r": 0.0,
+   "mf_r": 0.0,
+   "risk_pct": 1.0,
+   "flow": {
+    "vol_ok": false,
+    "vwap": 106.268,
+    "poc": 104.697,
+    "vah": 106.03,
+    "val": 104.559,
+    "rvol": null,
+    "sweep_bull": true,
+    "sweep_bear": false
+   },
+   "news_wait": null,
+   "snap": "state/snaps/DXY-L-1797860353.png",
+   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/DXY-L-1797860353.png"
   }
  ],
  "watch": [
@@ -621,7 +611,7 @@
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 45022.5,
+   "price": 45006.5,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -735,11 +725,11 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27848,
+   "price": 1.27807,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 63.2,
+   "score": 63.9,
    "grade": "A",
    "setup": "Trend devamı (momentum)",
    "tf": {
@@ -751,12 +741,12 @@
    "adx": 34.3,
    "atr_pct": 63.0,
    "supports": [
-    1.27823,
-    1.27801
+    1.27801,
+    1.27792
    ],
    "resistance": [
-    1.27862,
-    1.27872
+    1.27823,
+    1.27862
    ],
    "needs": [
     "H4'te ters RSI ayrışması yok",
@@ -781,10 +771,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.27848,
+    "entry": 1.27807,
     "entry_type": "market",
     "sl": 1.28005,
-    "tp2": 1.27533,
+    "tp2": 1.2741,
     "rr2": 2.0
    }
   },
@@ -792,7 +782,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.68,
+   "price": 161.688,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -838,10 +828,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 161.68,
+    "entry": 161.688,
     "entry_type": "market",
     "sl": 161.351,
-    "tp2": 162.338,
+    "tp2": 162.362,
     "rr2": 2.0
    }
   },
@@ -849,13 +839,13 @@
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1482.86,
+   "price": 1482.08,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
    "score": 59.6,
    "grade": "A",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -895,10 +885,10 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 1482.86,
-    "entry_type": "market",
-    "sl": 1522.92,
-    "tp2": 1402.74,
+    "entry": 1485.02,
+    "entry_type": "limit",
+    "sl": 1525.08,
+    "tp2": 1404.91,
     "rr2": 2.0
    }
   },
@@ -906,13 +896,13 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 42.66,
+   "price": 42.62,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
    "score": 58.3,
    "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -922,12 +912,12 @@
    "adx": 9.8,
    "atr_pct": 2.0,
    "supports": [
-    42.476,
-    42.186
+    42.421,
+    42.13
    ],
    "resistance": [
-    42.808,
-    42.902
+    42.753,
+    42.847
    ],
    "needs": [
     "Skor eşiği (70) aşıldı",
@@ -943,19 +933,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 43.298,
-    "poc": 43.018,
-    "vah": 45.351,
-    "val": 41.913,
+    "vwap": 43.243,
+    "poc": 42.963,
+    "vah": 45.296,
+    "val": 41.858,
     "rvol": 0.66,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 42.705,
-    "entry_type": "limit",
-    "sl": 43.447,
-    "tp2": 41.223,
+    "entry": 42.62,
+    "entry_type": "market",
+    "sl": 43.361,
+    "tp2": 41.137,
     "rr2": 2.0
    }
   },
@@ -963,11 +953,11 @@
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3639.51,
+   "price": 3637.27,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 54.0,
+   "score": 55.3,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -979,17 +969,17 @@
    "adx": 15.2,
    "atr_pct": 0.0,
    "supports": [
-    3637.5,
-    3617.91
+    3633.03,
+    3613.43
    ],
    "resistance": [
-    3654.57,
-    3674.11
+    3650.1,
+    3669.63
    ],
    "needs": [
     "Skor eşiği (70) aşıldı",
-    "Seviye konfluensi (0/12)",
-    "Piyasa yapısı (3/14)"
+    "Piyasa yapısı (3/14)",
+    "Seviye konfluensi (2/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -1000,53 +990,53 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3678.53,
-    "poc": 3805.76,
-    "vah": 3826.47,
-    "val": 3702.22,
+    "vwap": 3674.06,
+    "poc": 3801.29,
+    "vah": 3821.99,
+    "val": 3697.74,
     "rvol": 0.89,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 3654.57,
+    "entry": 3650.1,
     "entry_type": "limit",
-    "sl": 3688.68,
-    "tp2": 3586.37,
+    "sl": 3684.2,
+    "tp2": 3581.9,
     "rr2": 2.0
    }
   },
   {
-   "id": "US500",
-   "name": "S&P 500",
-   "tv": "OANDA:SPX500USD",
-   "price": 7410.75,
-   "decimals": 2,
+   "id": "DXY",
+   "name": "Dolar Endeksi",
+   "tv": "TVC:DXY",
+   "price": 106.206,
+   "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 53.6,
-   "grade": "B",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "score": 53.2,
+   "grade": "A",
+   "setup": "Trend devamı (momentum)",
    "tf": {
-    "D1": -1,
+    "D1": 1,
     "H4": 1,
-    "H1": 1
+    "H1": 0
    },
-   "rsi": 74.9,
-   "adx": 36.4,
-   "atr_pct": 1.0,
+   "rsi": 49.8,
+   "adx": 20.8,
+   "atr_pct": 52.0,
    "supports": [
-    7408.67,
-    7391.01
+    106.195,
+    106.098
    ],
    "resistance": [
-    7435.67,
-    7468.5
+    106.231,
+    106.268
    ],
    "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
     "Skor eşiği (70) aşıldı",
-    "Mum onayı (0/12)"
+    "Mum onayı (0/12)",
+    "Order flow (hacim/CVD/VWAP) (0/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -1056,20 +1046,20 @@
    "threshold": 70,
    "news_wait": null,
    "flow": {
-    "vol_ok": true,
-    "vwap": 7391.01,
-    "poc": 7245.95,
-    "vah": 7276.77,
-    "val": 7050.7,
-    "rvol": 0.25,
-    "sweep_bull": false,
-    "sweep_bear": true
+    "vol_ok": false,
+    "vwap": 106.268,
+    "poc": 104.697,
+    "vah": 106.03,
+    "val": 104.559,
+    "rvol": null,
+    "sweep_bull": true,
+    "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 7410.75,
+    "entry": 106.206,
     "entry_type": "market",
-    "sl": 7367.7,
-    "tp2": 7496.85,
+    "sl": 106.066,
+    "tp2": 106.487,
     "rr2": 2.0
    }
   },
@@ -1131,71 +1121,14 @@
    }
   },
   {
-   "id": "DXY",
-   "name": "Dolar Endeksi",
-   "tv": "TVC:DXY",
-   "price": 106.185,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 51.9,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 0
-   },
-   "rsi": 49.8,
-   "adx": 20.8,
-   "atr_pct": 52.0,
-   "supports": [
-    106.098,
-    106.03
-   ],
-   "resistance": [
-    106.195,
-    106.231
-   ],
-   "needs": [
-    "Skor eşiği (70) aşıldı",
-    "Mum onayı (0/12)",
-    "Order flow (hacim/CVD/VWAP) (0/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "yahoo",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 70,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": 106.268,
-    "poc": 104.697,
-    "vah": 106.03,
-    "val": 104.559,
-    "rvol": null,
-    "sweep_bull": true,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 106.098,
-    "entry_type": "limit",
-    "sl": 106.012,
-    "tp2": 106.27,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 28232.5,
+   "price": 28216.0,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 51.4,
+   "score": 52.7,
    "grade": "A",
    "setup": "Order block geri testi",
    "tf": {
@@ -1207,12 +1140,12 @@
    "adx": 41.9,
    "atr_pct": 1.0,
    "supports": [
-    28220.0,
-    28209.65
+    28209.65,
+    28204.38
    ],
    "resistance": [
-    28287.62,
-    28386.25
+    28220.0,
+    28287.62
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
@@ -1248,13 +1181,13 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.07022,
+   "price": 1.06996,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
    "score": 50.6,
    "grade": "A",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -1294,10 +1227,67 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 1.07022,
-    "entry_type": "market",
+    "entry": 1.07032,
+    "entry_type": "limit",
     "sl": 1.07161,
-    "tp2": 1.06744,
+    "tp2": 1.06774,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "US500",
+   "name": "S&P 500",
+   "tv": "OANDA:SPX500USD",
+   "price": 7408.5,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 50.4,
+   "grade": "B",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1
+   },
+   "rsi": 74.9,
+   "adx": 36.4,
+   "atr_pct": 1.0,
+   "supports": [
+    7391.01,
+    7382.93
+   ],
+   "resistance": [
+    7408.67,
+    7435.67
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (70) aşıldı",
+    "Seviye konfluensi (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "yahoo",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 70,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 7391.01,
+    "poc": 7245.95,
+    "vah": 7276.77,
+    "val": 7050.7,
+    "rvol": 0.25,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 7391.01,
+    "entry_type": "limit",
+    "sl": 7348.7,
+    "tp2": 7475.62,
     "rr2": 2.0
    }
   },
@@ -1305,11 +1295,11 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 81.39,
+   "price": 81.54,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 50.0,
+   "score": 48.7,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1321,12 +1311,12 @@
    "adx": 25.5,
    "atr_pct": 22.0,
    "supports": [
-    81.28,
-    81.26
+    81.46,
+    81.28
    ],
    "resistance": [
-    81.46,
-    82.05
+    82.05,
+    82.2
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
@@ -1351,10 +1341,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 81.28,
+    "entry": 81.46,
     "entry_type": "limit",
-    "sl": 80.1,
-    "tp2": 83.66,
+    "sl": 80.28,
+    "tp2": 83.83,
     "rr2": 2.0
    }
   }
@@ -1397,6 +1387,105 @@
   "INVALID": "Geçersiz oldu (kurgu bozuldu)"
  },
  "postmortems": [
+  {
+   "id": "USOIL-S-1797841801",
+   "instrument": "USOIL",
+   "name": "Ham Petrol (WTI)",
+   "dir": -1,
+   "dir_label": "SHORT",
+   "grade": "A",
+   "score": 57.5,
+   "setup": "REVERSAL",
+   "setup_label": "Dönüş denemesi (karşı trend)",
+   "entry": 80.37,
+   "sl": 81.49,
+   "exit": 81.49,
+   "r": -1.002,
+   "decimals": 2,
+   "t_in": 1797841801,
+   "t_out": 1797860353,
+   "causes": [
+    {
+     "code": "dir_against_d1",
+     "label": "D1 trendine karşı işlem",
+     "detail": "D1 trendi yukarı (EMA50/EMA200 (D1)); sinyal SHORT idi"
+    },
+    {
+     "code": "dir_against_h4",
+     "label": "H4 trendine karşı işlem",
+     "detail": "H4 EMA20/EMA50 yukarı; sinyal SHORT idi"
+    },
+    {
+     "code": "weak_trend",
+     "label": "Zayıf trend (ADX < 20)",
+     "detail": "ADX(H1) giriş anında 18.6"
+    }
+   ],
+   "lessons": [
+    "Kurulum D1 trendine karşıydı; trende karşı kurgularda skor eşiği yükseltilmeli.",
+    "ADX(H1) 18.6 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
+   ],
+   "news": [
+    {
+     "t": 1797858107,
+     "title": "Fatih Birol’dan 2027 için petrol, doğal gaz ve elektrik uyarısı",
+     "source": "EKOTÜRK"
+    },
+    {
+     "t": 1797856143,
+     "title": "Oil Prices Hold Steady as Middle East Supply Risks Offset Global Oversupply Concerns",
+     "source": "EnergyNow.com"
+    },
+    {
+     "t": 1797855988,
+     "title": "Above $80: WTI Oil maintains gains as Hormuz attacks rekindle supply concerns",
+     "source": "www.tmgm.com"
+    }
+   ],
+   "forums": [
+    {
+     "t": 1797855850,
+     "title": "Bullish on WTI",
+     "sub": "TradingView Fikirleri"
+    },
+    {
+     "t": 1797851688,
+     "title": "USOIL",
+     "sub": "TradingView Fikirleri"
+    }
+   ],
+   "guards": [
+    {
+     "kind": "block_setup",
+     "instrument": "USOIL",
+     "dir": -1,
+     "setup": "REVERSAL",
+     "hours": 12,
+     "until": 1797903553,
+     "why": "D1 trendine karşı REVERSAL stop oldu: 12 sa aynı kurgu kapatıldı",
+     "id": "USOIL-S-1797841801:block_setup:USOIL:-1:REVERSAL:",
+     "created": 1797860353,
+     "source": "USOIL-S-1797841801"
+    }
+   ],
+   "metrics": {
+    "risk_atr": 2.6,
+    "adv3_r": 0.51,
+    "stopbar_atr": 0.0,
+    "day_chg_pct": 0.42,
+    "after_n": 0,
+    "reverted_bars": null,
+    "counterfactual": [],
+    "adx_fill": 18.6,
+    "atr_fill": 0.430581,
+    "continued_r": null,
+    "d1_dir": 1,
+    "h4_dir": 1,
+    "dxy_chg_pct": -0.1
+   },
+   "complete": false,
+   "phase": "new"
+  },
   {
    "id": "GBPUSD-S-1797845037",
    "instrument": "GBPUSD",
@@ -1791,100 +1880,6 @@
    },
    "complete": true,
    "phase": "update"
-  },
-  {
-   "id": "EURUSD-S-1797829201",
-   "instrument": "EURUSD",
-   "name": "Euro / Dolar",
-   "dir": -1,
-   "dir_label": "SHORT",
-   "grade": "A+",
-   "score": 79.3,
-   "setup": "SWEEP",
-   "setup_label": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "entry": 1.06798,
-   "sl": 1.0699,
-   "exit": 1.067788,
-   "r": null,
-   "decimals": 5,
-   "t_in": 1797829801,
-   "t_out": 1797840000,
-   "causes": [
-    {
-     "code": "unexplained",
-     "label": "Belirgin tetikleyici yok",
-     "detail": "Ölçülen faktörlerde eşiği aşan sebep yok (trend uyumlu, ani momentum yok, haber yok)"
-    }
-   ],
-   "lessons": [
-    "Kayıp olağan dağılım içinde; kural değişikliği gerekmiyor."
-   ],
-   "news": [
-    {
-     "t": 1797841020,
-     "title": "35 dev bankadan 2027 dolar ve euro tahmini: Rakamı resmen açıkladılar, biri zirveyi görecek biri dipten dönecek!",
-     "source": "SuperHaber"
-    },
-    {
-     "t": 1797839890,
-     "title": "1.05 in 12 months: Danske Bank expects Euro to fall against US Dollar",
-     "source": "www.tmgm.com"
-    },
-    {
-     "t": 1797839880,
-     "title": "Danske Bank'tan Euro/dolar paritesinde düşüş beklentisi",
-     "source": "Ekonomim"
-    }
-   ],
-   "forums": [
-    {
-     "t": 1797840710,
-     "title": "DeGRAM | EURUSD — Buyers Eye a Recovery",
-     "sub": "TradingView Fikirleri"
-    },
-    {
-     "t": 1797840601,
-     "title": "EURUSD 21/12: Support Under Pressure",
-     "sub": "TradingView Fikirleri"
-    }
-   ],
-   "guards": [],
-   "metrics": {
-    "risk_atr": 1.81,
-    "adv3_r": 0.42,
-    "stopbar_atr": 1.19,
-    "day_chg_pct": 0.06,
-    "after_n": 2,
-    "reverted_bars": null,
-    "counterfactual": [
-     {
-      "sl_r": 1.25,
-      "sl": 1.070379,
-      "survives": true,
-      "tp1_bar": null
-     },
-     {
-      "sl_r": 1.5,
-      "sl": 1.070858,
-      "survives": true,
-      "tp1_bar": null
-     },
-     {
-      "sl_r": 2.0,
-      "sl": 1.071818,
-      "survives": true,
-      "tp1_bar": null
-     }
-    ],
-    "adx_fill": 23.7,
-    "atr_fill": 0.001058,
-    "continued_r": 0.0,
-    "d1_dir": -1,
-    "h4_dir": -1,
-    "dxy_chg_pct": -0.01
-   },
-   "complete": true,
-   "phase": "update"
   }
  ],
  "learning": {
@@ -1936,6 +1931,18 @@
     "id": "USDJPY-L-1797837600:score_bump:USDJPY:1::4",
     "created": 1797842952,
     "source": "USDJPY-L-1797837600"
+   },
+   {
+    "kind": "block_setup",
+    "instrument": "USOIL",
+    "dir": -1,
+    "setup": "REVERSAL",
+    "hours": 12,
+    "until": 1797903553,
+    "why": "D1 trendine karşı REVERSAL stop oldu: 12 sa aynı kurgu kapatıldı",
+    "id": "USOIL-S-1797841801:block_setup:USOIL:-1:REVERSAL:",
+    "created": 1797860353,
+    "source": "USOIL-S-1797841801"
    }
   ],
   "by_cause": {
@@ -1955,21 +1962,26 @@
     "label": "Short sıkışması (kısa tasfiye)"
    },
    "dir_against_h4": {
-    "n": 1,
-    "last": 1797779156,
+    "n": 2,
+    "last": 1797860353,
     "label": "H4 trendine karşı işlem"
    },
    "weak_trend": {
-    "n": 5,
-    "last": 1797846300,
+    "n": 6,
+    "last": 1797860353,
     "label": "Zayıf trend (ADX < 20)"
    },
    "unexplained": {
     "n": 1,
     "last": 1797845037,
     "label": "Belirgin tetikleyici yok"
+   },
+   "dir_against_d1": {
+    "n": 1,
+    "last": 1797860353,
+    "label": "D1 trendine karşı işlem"
    }
   },
-  "losses": 11
+  "losses": 12
  }
 }
