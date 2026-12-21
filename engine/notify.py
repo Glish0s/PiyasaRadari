@@ -97,7 +97,16 @@ def event_notification(sig, kind):
     if tps:
         lines.append("Hedefler: " + " / ".join(f"{t['label']} {fmt_num(t['price'], dec)}" for t in tps))
     if kind == "FILLED":
-        lines.append("Yönetim: TP1'de %30 kapat ve SL'yi başabaşa çek; TP2'de %40 kapat ve SL'yi TP1'e çek.")
+        parts = sig.get("portions") or [0.30, 0.40, 0.30]
+        try:
+            single = float(parts[0] or 0.0) >= 0.999
+        except Exception:  # noqa: BLE001
+            single = False
+        if single:
+            lines.append("Yönetim: tek hedef planı — TP1'de tüm pozisyonu kapat "
+                         "(başabaş kilidi: fiyat TP1'in yarısına gelince SL girişe +0,1R).")
+        else:
+            lines.append("Yönetim: TP1'de %30 kapat ve SL'yi başabaşa çek; TP2'de %40 kapat ve SL'yi TP1'e çek.")
     if sig.get("advice"):
         lines.append("Tavsiye: " + sig["advice"][0])
     return title, "\n".join(lines), prio, tags

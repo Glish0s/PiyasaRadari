@@ -24,7 +24,7 @@ from util import read_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEP = 300                               # 5 dakika (grafik doğrulama sıklığı)
-MIN_GAP = 150                            # son tarama bundan yeniyse bu tur atlanır
+MIN_GAP = 240                             # son tarama bundan yeniyse bu tur atlanır (iki nöbetçi üst üste taramasın)
 DEFAULT_SECONDS = 5 * 3600 + 20 * 60     # 5 sa 20 dk (koşu sınırı 6 sa)
 
 

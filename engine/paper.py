@@ -48,8 +48,20 @@ def default(cfg):
     }
 
 
-def _pnl(entry, price, d, lots, pv):
-    return (float(price) - float(entry)) * int(d) * float(lots) * float(pv)
+def _pnl(entry, price, d, lots, pv, div=1.0):
+    """P&L (USD). `div`: kotasyon para birimi USD değilse (ör. USDJPY → JPY) fiyat çarpanı
+    (backtest'teki `pnl_div == "price"` kuralıyla aynı: fiyat farkı işlem fiyatına bölünür)."""
+    return (float(price) - float(entry)) * int(d) * float(lots) * float(pv) / (float(div) or 1.0)
+
+
+def _div_of(t):
+    """İşlemin USD çevrim böleni: JPY kotasyonlu paritede giriş fiyatı, diğerlerinde 1."""
+    if str(t.get("pnl_div") or "") == "price":
+        try:
+            return float(t.get("entry") or 0.0) or 1.0
+        except Exception:  # noqa: BLE001
+            return 1.0
+    return 1.0
 
 
 def money(x):
@@ -65,6 +77,8 @@ def _new_trade(sig, a, now):
     lots = float(a["lots"])
     entry = float(sig["entry"])
     sl = float(sig["sl"])
+    pnl_div = sig.get("pnl_div") or None
+    div = entry if str(pnl_div or "") == "price" else 1.0
     tps = []
     for i, t in enumerate((sig.get("tps") or [])[:3]):
         tps.append({"label": t.get("label") or f"TP{i + 1}", "price": float(t["price"]),
@@ -74,10 +88,10 @@ def _new_trade(sig, a, now):
         "instrument": sig.get("instrument"), "name": sig.get("name"), "tv": sig.get("tv"),
         "dir": int(sig["dir"]), "dir_label": "LONG" if int(sig["dir"]) > 0 else "SHORT",
         "grade": sig.get("grade"), "score": sig.get("score"), "setup": sig.get("setup"),
-        "lots": lots, "point_value": pv, "decimals": int(sig.get("decimals") or 2),
+        "lots": lots, "point_value": pv, "pnl_div": pnl_div, "decimals": int(sig.get("decimals") or 2),
         "entry": entry, "sl": sl, "invalid": float(sig.get("invalid") or 0), "tps": tps,
         "risk_px": abs(entry - sl),
-        "risk_usd": round(abs(entry - sl) * lots * pv, 2),
+        "risk_usd": round(abs(entry - sl) * lots * pv / div, 2),
         "created_at": int(sig.get("created_at") or now), "expires_at": int(sig.get("expires_at") or 0),
         "status": "PENDING", "stage": 0, "filled": False, "filled_at": None,
         "pnl": 0.0, "closed": False, "closed_at": None, "exit": None,
@@ -92,6 +106,7 @@ def _sync_trade(t, sig, now, out):
     d = t["dir"]
     lots = t["lots"]
     pv = t["point_value"]
+    div = _div_of(t)
     entry = t["entry"]
     # 1) giriş dolumu
     if not t["filled"] and sig.get("filled"):
@@ -108,7 +123,7 @@ def _sync_trade(t, sig, now, out):
         i = t["stage"]
         price = t["tps"][i]["price"]
         portion = float((t.get("portions") or PORTIONS)[i])
-        pnl_p = round(_pnl(entry, price, d, lots * portion, pv), 2)
+        pnl_p = round(_pnl(entry, price, d, lots * portion, pv, div), 2)
         t["pnl"] = round(t["pnl"] + pnl_p, 2)
         t["stage"] = i + 1
         t["status"] = f"TP{i + 1}"
@@ -145,7 +160,7 @@ def _sync_trade(t, sig, now, out):
         else:
             exitp = float(sig.get("exit") if sig.get("exit") is not None else entry)
             rem = 1.0 - sum((t.get("portions") or PORTIONS)[:t["stage"]])
-            pnl_p = round(_pnl(entry, exitp, d, lots * rem, pv), 2) if rem > 1e-9 else 0.0
+            pnl_p = round(_pnl(entry, exitp, d, lots * rem, pv, div), 2) if rem > 1e-9 else 0.0
             t["pnl"] = round(t["pnl"] + pnl_p, 2)
             t["exit"] = exitp
             t["status"] = st
@@ -224,6 +239,49 @@ def _notify(cfg, pp, ev, diag):
                                           "id": ev.get("trade_id"), "ok": tr.get("ok")})
 
 
+def _fix_legacy_div(pp):
+    """Eski kâğıt hesapta JPY kotasyonlu işlemler (USDJPY) JPY kârı USD sanılmıştı.
+
+    Backtest `pnl_div: price` kuralını uygular ama canlı kâğıt hesap uygulamıyordu →
+    USDJPY kâğıt işlemleri ~161 kat büyük görünüyordu (ör. 25 pip SL −250 $ yerine −1,55 $).
+    Bir kez düzeltir: para alanları giriş fiyatına bölünür, istatistikler yeniden kurulur."""
+    if pp.get("usd_div_fixed"):
+        return
+    trades = pp.get("trades") or []
+    by_id = {t.get("id"): t for t in trades}
+    fixed_any = False
+    for t in trades:
+        legacy_jpy = str(t.get("instrument") or "").upper() == "USDJPY"
+        if t.get("usd_fixed") or (str(t.get("pnl_div") or "") != "price" and not legacy_jpy):
+            continue
+        entry = float(t.get("entry") or 0.0)
+        if entry <= 0:
+            continue
+        for k in ("risk_usd", "pnl", "mf_usd", "ma_usd", "float_usd"):
+            if t.get(k) is not None:
+                t[k] = round(float(t.get(k)) / entry, 2)
+        t["pnl_div"] = "price"
+        t["usd_fixed"] = True
+        fixed_any = True
+    if fixed_any:
+        for ev in pp.get("events") or []:
+            tid = ev.get("trade_id")
+            t = by_id.get(tid) if tid else None
+            if not t or t.get("pnl_div") != "price" or ev.get("usd_fixed"):
+                continue
+            entry = float(t.get("entry") or 0.0)
+            if entry > 0 and ev.get("pnl") is not None:
+                ev["pnl"] = round(float(ev.get("pnl")) / entry, 2)
+            ev["usd_fixed"] = True
+        st = {"n": 0, "wins": 0, "losses": 0, "be": 0, "pnl": 0.0, "gross_win": 0.0,
+              "gross_loss": 0.0, "best": 0.0, "worst": 0.0, "risk_sum": 0.0,
+              "win_rate": 0, "profit_factor": None}
+        for t in trades:
+            _bump(st, t)
+        pp["stats"] = st
+    pp["usd_div_fixed"] = True
+
+
 def sync(pp, cfg, live, markets, now, diag=None, send=True):
     """Kâğıt hesabı canlı sinyallerle senkronize eder.
 
@@ -243,6 +301,7 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
     pp.setdefault("events", [])
     pp.setdefault("open", [])
     pp.setdefault("trades", [])
+    _fix_legacy_div(pp)
     if not pp.get("started"):
         pp["started"] = now
         start_ev = {"t": now, "kind": "START", "instrument": ",".join(a["symbols"]),
@@ -311,7 +370,8 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
         if px and t.get("filled"):
             rem = 1.0 - sum((t.get("portions") or PORTIONS)[:int(t.get("stage") or 0)])
             t["cur_price"] = px
-            t["float_usd"] = round(_pnl(t["entry"], px, t["dir"], t["lots"] * rem, t["point_value"]), 2) \
+            t["float_usd"] = round(_pnl(t["entry"], px, t["dir"], t["lots"] * rem,
+                                       t["point_value"], _div_of(t)), 2) \
                 if rem > 1e-9 else 0.0
             flt += float(t["float_usd"])
         else:

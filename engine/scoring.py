@@ -675,10 +675,14 @@ def plan_for(C, d):
     else:
         setup, setup_label = "REVERSAL", "Dönüş denemesi (karşı trend)"
     pv = float(inst.get("point_value") or 1.0)
+    # ters kotasyonlu parite (ör. USDJPY → JPY): kâr/zarar fiyat farkı × fiyat → fiyata bölünür
+    # (backtest'teki `pnl_div == "price"` kuralıyla aynı; lot hesabı da USD riskine göre olur)
+    pnl_div = inst.get("pnl_div") or None
+    pv_usd = (pv / price) if (pnl_div == "price" and price) else pv
     account = float(cfg.get("account_size") or 10000)
     risk_pct = float(cfg.get("risk_percent") or 1.0)
     risk_usd = account * risk_pct / 100.0
-    lots = risk_usd / (risk * pv) if risk > 0 and pv > 0 else 0.0
+    lots = risk_usd / (risk * pv_usd) if risk > 0 and pv_usd > 0 else 0.0
     lots = int(lots * 100) / 100.0
     if lots < 0.01:
         lots = 0.01
@@ -707,6 +711,7 @@ def plan_for(C, d):
         "be_at_r": float(ex.get("be_at_r", 0.0) or 0.0),
         "be_lock_r": float(ex.get("be_lock_r", 0.0) or 0.0),
         "lots": lots, "risk_usd": round(risk_usd, 2), "point_value": pv,
+        "pnl_div": pnl_div,
         "tp2_usd": round(rr2 * risk_usd, 2), "tp3_usd": round(rr3 * risk_usd, 2),
         "dist_to_entry_atr": round(abs(price - entry) / atr_h1, 2) if atr_h1 else 0,
     }

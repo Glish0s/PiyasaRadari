@@ -217,6 +217,26 @@ def run():
             chk("kagit kapanis", pp["stats"].get("n") == 1
                 and abs(float(pp["account"]["balance"]) - 5000.6) < 0.05,
                 f"bakiye {pp['account']['balance']} n {pp['stats'].get('n')}")
+            # --- USDJPY (JPY kotasyon): kâğıt hesap kâr/zararı USD'ye çevirmeli (fiyata böl) ---
+            pcfg2 = {"paper": {"enabled": True, "account_size": 5000, "lots": 0.01,
+                               "symbols": ["USDJPY"]}}
+            pp2 = paper_mod.default(pcfg2)
+            jsig = {"id": "J1", "instrument": "USDJPY", "name": "Dolar / Yen", "dir": 1,
+                    "entry": 160.0, "sl": 159.5, "invalid": 159.55, "point_value": 100000,
+                    "pnl_div": "price", "decimals": 3, "grade": "A", "status": "FILLED",
+                    "stage": 1, "filled": True, "filled_at": now - 3600, "created_at": now - 3600,
+                    "expires_at": now + 3600, "exit": 160.0,
+                    "tps": [{"label": "TP1", "price": 160.5, "r": 0.5, "portion": 0.3},
+                            {"label": "TP2", "price": 162.0, "r": 2.0, "portion": 0.4},
+                            {"label": "TP3", "price": 163.2, "r": 3.2, "portion": 0.3}]}
+            paper_mod.sync(pp2, pcfg2, {"J1": jsig}, {"USDJPY": {"price": 160.6}},
+                           now, None, send=False)
+            jt = (pp2.get("open") or [{}])[0]
+            chk("kagit usd cevrimi",
+                abs(float(jt.get("risk_usd") or 0) - 3.125) < 0.02
+                and abs(float(jt.get("pnl") or 0) - 0.94) < 0.02
+                and abs(float(jt.get("float_usd") or 0) - 2.62) < 0.03,
+                f"risk_usd {jt.get('risk_usd')} pnl {jt.get('pnl')} yüzen {jt.get('float_usd')}")
             # --- kayıp otopsisi: RSS okuma, stop avı ölçümü, geniş SL, kural ---
             import postmortem as pm_mod
             rss = ('<rss><channel>'

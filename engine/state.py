@@ -309,6 +309,7 @@ def recompute_perf(perf, records, now):
         cum += r
         eq.append({"t": rec.get("closed_at") or now, "cum_r": round(cum, 3), "r": round(r, 3)})
     perf["stats"] = stats
+    perf.setdefault("counts", {})["closed"] = int(stats.get("n", 0))
     perf["by_instrument"] = by_i
     perf["by_setup"] = by_s
     perf["by_grade"] = by_g

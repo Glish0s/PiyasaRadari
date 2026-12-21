@@ -119,6 +119,7 @@ def build_signal(res, cfg, now):
         "trail_r": p.get("trail_r", 0.0), "trail_from": p.get("trail_from", 99),
         "be_at_r": p.get("be_at_r", 0.0), "be_lock_r": p.get("be_lock_r", 0.0),
         "lots": p["lots"], "risk_usd": p["risk_usd"], "point_value": p["point_value"],
+        "pnl_div": p.get("pnl_div"),
         "decimals": dec,
         "invalidate_text": res["invalidate_text"],
         "scenarios": res["scenarios"], "advice": res["advice"], "reasons": res["reasons"],

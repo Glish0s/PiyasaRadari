@@ -38,6 +38,8 @@ jobs:
         run: python3 -m pip install --quiet --disable-pip-version-check curl_cffi || true
       - name: Motor selftest
         run: python3 engine/selftest.py
+      - name: Tum motor dosyalari derlenir (py_compile)
+        run: python3 -m py_compile engine/*.py
       - name: "Tarama + nobet (push / elle, 5 dk)"
         if: github.event_name != 'schedule'
         env:
@@ -56,11 +58,27 @@ jobs:
           git add state/ || true
           if git diff --cached --quiet; then
             echo "durum degismedi"
-          else
-            git commit -m "state: tarama $(date -u +%FT%TZ)"
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || (git rebase --abort; git fetch origin "${GITHUB_REF_NAME}"; git merge -X ours --no-edit "origin/${GITHUB_REF_NAME}")
-            git push || (sleep 5; git pull --rebase --autostash || true; git push)
+            exit 0
           fi
+          git commit -m "state: tarama $(date -u +%FT%TZ)"
+          # rebase cakisirsa (baska tarama ayni state dosyalarini yazdiysa) iptal et, birlestir
+          # (-X ours: cakisan durumda bu taramanin durumu kalir) ve tekrar dene
+          for i in 1 2; do
+            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}"; then
+              if git push; then exit 0; fi
+            else
+              git rebase --abort
+              git fetch origin "${GITHUB_REF_NAME}"
+              if git merge -X ours --no-edit "origin/${GITHUB_REF_NAME}"; then
+                if git push; then exit 0; fi
+              else
+                git merge --abort
+              fi
+            fi
+            sleep 5
+          done
+          echo "durum kaydedilemedi (push reddedildi) — sonraki tarama yine kaydeder"
+          exit 0
       - name: Tani
         if: always()
         run: python3 engine/diagnose.py

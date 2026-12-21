@@ -766,10 +766,14 @@ ile açılır (`enabled: true`, `account_size: 5000`, `lots: 0.01`, `symbols: ["
 - **Olaylar birebir canlı sinyalden gelir**: kâğıt hesap kendi başına mum okumaz; sinyalin
   `state/signals.json` içindeki durumunu izler (giriş doldu → `FILLED`, TP1/TP2/TP3, SL, süre
   dolumu, iptal, kaçırıldı) — aynı fiyat, aynı sıra.
-- **Para matematiği**: P&L = (çıkış − giriş) × yön × lot × sözleşme büyüklüğü (XAUUSD `point_value`
-  = 100 → 0.01 lot = 1 ons). Kısmi çıkışlar motorun %30/%40/%30 kuralıyla uygulanır; 0.01 lotun
-  %30'u = 0.003 lot olduğu için **kısmi paylar sanaldır** (broker'da 0.01 altı lot yok) — panelde
-  not olarak yazar. Spread/komisyon hariçtir.
+- **Para matematiği**: P&L = (çıkış − giriş) × yön × lot × sözleşme büyüklüğü
+  (XAUUSD `point_value` = 100 → 0.01 lot = 1 ons). **Ters kotasyonlu paritede** (USDJPY → JPY)
+  P&L fiyat farkı × fiyat → **fiyata bölünür** (`watchlist.json → pnl_div: "price"`, backtest'le
+  aynı kural; 0.01 lot 25 pip SL = −1,55 $, −250 $ değil; lot hesabı da USD riskine göre).
+  Eski kayıtlarda JPY sayılmış USDJPY işlemleri ilk taramada bir kez düzeltilir
+  (`usd_div_fixed`). Kısmi çıkışlar motor kuralıyla %30 / %40 / %30 uygulanır (0.01 lotun
+  %30'u = 0.003 lot; broker'da 0.01 altı lot yoktur, bu yüzden kısmi paylar **sanal**
+  hesaplanır ve panelde yazar).
 - **Bildirim**: hesap başladığında ve her olayda (giriş doldu / TP1 / TP2 / TP3 / SL / süre doldu /
   iptal) ntfy'ye "📄 Kâğıt: ..." başlıklı push gider (işlem sonucu $, bakiye, özkaynak). Yeni sinyal
   bildirimi ayrıca normal akıştan gelir (`notify_signals: false` ile kâğıt tarafında tekrarlanmaz).
