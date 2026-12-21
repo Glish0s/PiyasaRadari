@@ -345,10 +345,14 @@ Depo oluşturup dosyaları push ettikten sonra:
      (bu depoda gözlem: `*/10` yazmasına rağmen koşular ~3 saatte bir geldi; 20 Aralık 2026'da
      zamanlanmış koşular 17:50, 20:40, 23:34, 02:17, 08:18 UTC — arada 6 saat boşluk oldu).
      Bu yüzden zamanlanmış koşu artık **nöbetçi döngüsü** çalıştırır (`engine/watch.py`): koşu
-     ~5 sa 20 dk ayakta kalır, her 10 dakikada bir `engine/main.py`'yi koşar ve durumu commit eder.
+     ~5 sa 20 dk ayakta kalır, her dakikada bir `engine/main.py`'yi koşar ve durumu commit eder.
      Koşu bitmeden yeni zamanlama gelirse `concurrency` grubu onu sıraya alır → tarama kesintisiz
-     ~10 dakikada bir döner. Push / elle tetiklenen koşular kendi grubunda anında tek tarama yapar.
-   - Nöbetçi, başka bir tarama son 4 dakika içinde yaptıysa o turu atlar (iki tarama aynı anda
+     her dakika döner. Push / elle tetiklenen koşular kendi grubunda anında tek tarama yapar.
+   - **Tekilleştirme**: bizden önce başlamış başka bir nöbetçi koşu hâlâ sürüyorsa (GitHub API,
+     `GITHUB_TOKEN` ile) uzun döngü açılmaz — tek tur atılıp çıkılır. Böylece her push yeni bir
+     nöbetçi doğurmaz; yalnız en eski nöbetçi döngü açık kalır ve kodu her turda `sync_origin()`
+     ile tazelediğinden sonraki tarama yeni kodla döner.
+   - Nöbetçi, başka bir tarama son 55 saniye içinde yaptıysa o turu atlar (iki tarama aynı anda
      durum yazıp işlemi çift saymasın diye).
    - 10 dk'nın kazancı **gecikme**: H1 mumu kapanır kapanmaz (30 dk'lık düzende ortalama 15 dk
      sonra) motor cevap verir; haber penceresi (±15 dk), haber sonrası teyit (5 dk) ve kâğıt hesap
@@ -843,8 +847,9 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (takılı kalmış rebase/birleştirme iptal edilir, `state/` altındaki sahipsiz dosyalar temizlenir);
   push çakışırsa rebase yerine `merge -X ours` yapılır — çakışan durum dosyalarında **bu taramanın**
   (en yeni) durumu kalır. Push / elle tetiklenen koşu da nöbetçi döngüsünü (5 sa 20 dk) bırakır:
-  deploy sonrası 5 dk tarama kesintisiz sürer. Her döngü kendi fazında uyanır (`phase`), böylece
-  iki nöbetçi aynı anda taramaz; biri biterse öbürü devralır.
+  deploy sonrası 1 dk tarama kesintisiz sürer. Bizden önce başlamış bir nöbetçi hâlâ sürüyorsa
+  uzun döngü açılmaz (tek tur atılıp çıkılır) — iki nöbetçi aynı anda tarama yapmaz; en eski
+  nöbetçi her turda kodu `sync_origin()` ile tazeler.
 - **Veri TradingView (canlıya yakın)**: H1/D1 `tvws` WebSocket (tvdatafeed düzeni:
   `create_series [chart, seri, seri, sembol, çözünürlük, bar]`), 15 dk barlar yine TradingView
   (önce), anlık fiyat TradingView scanner; Yahoo yalnız **yedek** (gecikmesi yüzünden yanlış
@@ -889,6 +894,10 @@ Bir sinyal **SL** ile kapandığında motor o kaybı kendi başına inceler (`en
    barlarla sessizce güncellenir (stop avı / trend dönüşü ayrımı bu güncellemede netleşir) ve
    "🩺 Kayıp raporu güncellendi" bildirimi **yalnız rapor tamamlanınca (kayıp başına 1 kez)**
    gider — her taramada değil (eskiden her denemede gidiyordu → bildirim spamı).
+8. Raporun `r` değeri güncellemede korunur (güncelleme sırasında kaybolup panelde +0,00R
+   görünmesi düzeltildi). Grafik doğrulama (15 dk yolu) bir kaydı sonradan düzelttiyse
+   (ör. SL → TP1/FULL), stop raporu arşivlenir (`phase: corrected`): dashboard listesinden
+   kalkar, o rapordan doğan korumalar ve sebep sayacı geri alınır — kayıp olarak sayılmaz.
 
 ---
 

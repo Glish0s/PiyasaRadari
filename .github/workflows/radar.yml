@@ -45,11 +45,13 @@ jobs:
         if: github.event_name != 'schedule'
         env:
           PYTHONIOENCODING: utf-8
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 engine/watch.py
       - name: Nobetci tarama dongusu (5 dk)
         if: github.event_name == 'schedule'
         env:
           PYTHONIOENCODING: utf-8
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 engine/watch.py
       - name: Durumu kaydet (push / elle)
         if: always() && github.event_name != 'schedule'

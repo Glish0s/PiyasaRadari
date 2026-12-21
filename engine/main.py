@@ -558,7 +558,8 @@ def main():
                    "signal_valid_hours": cfg.get("signal_valid_hours", 12)},
         "disclaimer": "Yatırım tavsiyesi değildir; sistem kural bazlı olasılık analizi üretir.",
         "status_text": STATUS_TEXT,
-        "postmortems": [postmortem.trim(_r) for _r in (pm_store.get("reports") or [])[:5]],
+        "postmortems": [postmortem.trim(_r) for _r in (pm_store.get("reports") or [])
+                        if str(_r.get("phase") or "") != "corrected"][:5],
         "learning": {"guards": postmortem.active_guards(learn, now)[:8],
                      "by_cause": learn.get("by_cause") or {},
                      "losses": int(learn.get("losses") or 0)},

@@ -11,8 +11,12 @@ tazelenir) ve kapanan sinyaller 15 dk yoluyla baştan ölçülüp yanlış kayı
 (`engine/verify.py`).
 
 Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 55 sn önce)
-o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın. Eski (5 dk'lık)
-nöbetçiler dakikada bir taranan yeni nöbetçinin yanında `MIN_GAP` yüzünden atlar.
+o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın. Bizden önce
+başlamış başka bir nöbetçi koşu hâlâ sürüyorsa (GitHub API) uzun döngü açılmaz —
+tek tur atılıp çıkılır; böylece iki nöbetçi aynı anda tarama yapmaz (her push yeni
+bir 5 sa 20 dk döngü açıp taramaları çoğaltmaz). Eski bir nöbetçi farklı adımla
+(ör. 5 dk) çalışıyorsa: döngü açan taraf her turda `sync_origin()` ile kodu
+tazelediğinden yeni nöbetçi onun yanında 1 dakikalık taramaya devam eder.
 """
 import os
 import subprocess
@@ -121,7 +125,12 @@ def other_older_loop():
            % (parts[-2], parts[-1]))
     try:
         from util import get_json
-        d = get_json(api, timeout=12, retries=0)
+        tok = os.environ.get("GITHUB_TOKEN") or ""
+        kw = {}
+        if tok:
+            kw = {"headers": {"Authorization": "Bearer " + tok,
+                              "Accept": "application/vnd.github+json"}}
+        d = get_json(api, timeout=12, retries=0, **kw)
     except Exception:  # noqa: BLE001
         return False
     for r in d.get("workflow_runs") or []:
@@ -137,10 +146,12 @@ def other_older_loop():
 
 def main():
     now = int(time.time())
-    dur = int(os.environ.get("RADAR_WATCH_SECONDS") or DEFAULT_SECONDS)
+    solo = other_older_loop()
+    dur = STEP if solo else int(os.environ.get("RADAR_WATCH_SECONDS") or DEFAULT_SECONDS)
     end = now + max(STEP, dur)
-    print("nobetci basladi: %s | sure %d dk | adim %d dk"
-          % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), dur // 60, STEP // 60),
+    print("nobetci basladi: %s | sure %d dk | adim %d dk%s"
+          % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), dur // 60, STEP // 60,
+             " | tek tur (baska nobetci suruyor)" if solo else ""),
           flush=True)
     git("config", "user.name", "piyasa-radari-bot")
     git("config", "user.email", "bot@users.noreply.github.com")
