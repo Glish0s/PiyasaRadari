@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797834001,
+ "started": 1797834287,
  "errors": [],
  "instruments": {
   "XAUUSD": {
@@ -11,8 +11,9 @@
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 3673.6 → tv 3659.23",
-    "Spot baz düzeltmesi uygulandı: +0.22 (kaynak → canlı spot)"
+    "tradingview: ['cs_pr290266', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_pr290266, s1, 60, 300]\"",
+    "tv fiyat farkı: yahoo 3675.8 → tv 3656.91",
+    "Spot baz düzeltmesi uygulandı: +2.05 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,8 +23,9 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 43.11 → tv 42.994",
-    "Spot baz düzeltmesi uygulandı: -0.04 (kaynak → canlı spot)"
+    "tradingview: ['cs_pr292955', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_pr292955, s1, 60, 300]\"",
+    "tv fiyat farkı: yahoo 43.155 → tv 42.963",
+    "Spot baz düzeltmesi uygulandı: -0.00 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -33,6 +35,7 @@
    "grade": "B",
    "dir": 1,
    "warnings": [
+    "tradingview: art arda hata (bu taramada atlandı)",
     "tv: HTTP Error 404: "
    ]
   },
@@ -43,6 +46,7 @@
    "grade": "B",
    "dir": 1,
    "warnings": [
+    "tradingview: art arda hata (bu taramada atlandı)",
     "tv: HTTP Error 404: "
    ]
   },
@@ -53,7 +57,8 @@
    "grade": "B",
    "dir": 1,
    "warnings": [
-    "tv fiyat farkı: yahoo 50009.0 → tv 49579.9475"
+    "tradingview: art arda hata (bu taramada atlandı)",
+    "tv fiyat farkı: yahoo 50010.0 → tv 49579.9475"
    ]
   },
   "EURUSD": {
@@ -62,7 +67,9 @@
    "score": 70.8,
    "grade": "A+",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tradingview: art arda hata (bu taramada atlandı)"
+   ]
   },
   "GBPUSD": {
    "ok": true,
@@ -70,7 +77,9 @@
    "score": 69.8,
    "grade": "A",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tradingview: art arda hata (bu taramada atlandı)"
+   ]
   },
   "USDJPY": {
    "ok": true,
@@ -78,20 +87,24 @@
    "score": 58.0,
    "grade": "A",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tradingview: art arda hata (bu taramada atlandı)"
+   ]
   },
   "AUDUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 71.2,
+   "score": 70.6,
    "grade": "A+",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tradingview: art arda hata (bu taramada atlandı)"
+   ]
   },
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 55.6,
+   "score": 55.0,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -107,11 +120,11 @@
   "USOIL": {
    "ok": true,
    "source": "yahoo",
-   "score": 60.1,
+   "score": 62.1,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 80.91 → tv 80.77"
+    "tradingview: art arda hata (bu taramada atlandı)"
    ]
   },
   "DXY": {
@@ -120,19 +133,50 @@
    "score": 55.5,
    "grade": "A",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tradingview: art arda hata (bu taramada atlandı)"
+   ]
   }
  },
  "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "XAUUSD-S-1797829201",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
   {
    "kind": "postmortem_update",
    "id": "BTCUSD-S-1797822600",
    "ok": true,
    "status": 200,
    "err": null
+  },
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1797834287",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "XAUUSD-S-1797829201",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-XAUUSD-S-1797829201",
+   "ok": true,
+   "status": 200,
+   "err": null
   }
  ],
- "duration": 31.9,
+ "duration": 38.8,
  "selftest": {
   "ok": true,
   "checks": [
@@ -239,7 +283,12 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797834001), ('TP1', 1797834001), ('TP2', 1797837601), ('TP3', 1797841201)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797834287), ('TP1', 1797834287), ('TP2', 1797837887), ('TP3', 1797841487)]"
+   },
+   {
+    "name": "ince yol TP once",
+    "ok": true,
+    "extra": "['TP1', 'SL'] r=0.3 durum=SL"
    },
    {
     "name": "order flow paketi",
@@ -332,16 +381,15 @@
  "skipped": [
   "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "USOIL: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 80,77 · TP1 80,86)",
-  "USDJPY: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 161,895 · TP1 161,848)",
+  "USOIL: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 80,74 · TP1 80,86)",
+  "USDJPY: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 161,896 · TP1 161,848)",
   "ETHUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 58 < 76)",
-  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 56 < 76)",
-  "XAGUSD: aynı gruptan aktif sinyal var (korelasyon)"
+  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 55 < 76)"
  ],
- "finished": 1797834033,
+ "finished": 1797834325,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
