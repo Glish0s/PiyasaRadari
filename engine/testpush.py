@@ -27,6 +27,16 @@ def main():
                               click=cfg.get("dashboard_url"))
     print("ntfy:", res)
     ok = bool(res.get("ok"))
+    # örnek olay bildirimi: "Giriş doldu" biçimi (TP1/TP2/TP3 satırıyla) — canlıyla aynı yol
+    sample = {"id": "TEST", "instrument": "XAUUSD", "name": "Altın / Dolar", "dir": 1, "decimals": 2,
+              "entry": 3650.0, "sl": 3630.0, "r": None, "exit": None,
+              "tps": [{"label": "TP1", "price": 3660.0}, {"label": "TP2", "price": 3690.0},
+                      {"label": "TP3", "price": 3714.0}]}
+    t2, x2, p2, _tags = notify.event_notification(sample, "FILLED")
+    res2 = notify.ntfy_publish(cfg, "🧪 Test · " + t2, x2, priority=p2, tags=None,
+                               click=cfg.get("dashboard_url"))
+    print("ntfy ornek olay:", res2)
+    ok = ok and bool(res2.get("ok"))
     if cfg.get("telegram_bot_token") and cfg.get("telegram_chat_id"):
         tr = notify.telegram_send(cfg, title + "\n\n" + text)
         print("telegram:", tr)
