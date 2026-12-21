@@ -144,6 +144,9 @@ def _fix_for(text):
     if "404" in t or t.startswith("tv:") or "tradingview" in t:
         return ("TradingView fiyat kaynağı yanıt vermedi; motor Yahoo fiyatını kullanıyor, sinyallere etkisi yok. "
                 "Bir şey yapmana gerek yok.")
+    if "haber" in t and ("kullanıldı" in t or "kullanildi" in t):
+        return ("Haber takvimi kaynağı geçici olarak yanıt vermedi; motor yedek takvimi kullandı, "
+                "haber penceresi aynen çalışır. Bir şey yapmana gerek yok.")
     if "haber" in t:
         return ("Haber takvimi alınamadı; sonraki taramada yeniden denenir. Sürerse Actions → Piyasa Radari → "
                 "son koşunun loglarında 'haber' satırına bak.")
@@ -351,6 +354,8 @@ def collect(root, cfg, day, now):
         add_problem("Uyarı", "Tanı dosyası yok — henüz tarama yapılmamış olabilir.")
     for e in (dg.get("errors") or [])[:5]:
         add_problem("Hata", e)
+    for w in (dg.get("warnings") or [])[:4]:
+        add_problem("Uyarı", w)
     st = dg.get("selftest") if isinstance(dg.get("selftest"), dict) else {}
     for c in (st.get("checks") or []):
         if isinstance(c, dict) and not c.get("ok"):

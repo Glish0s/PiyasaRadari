@@ -14,9 +14,17 @@ def main():
     st = diag.get("selftest") or {}
     print("Piyasa Radari tani raporu")
     print("ok:", diag.get("ok"), "| hata sayisi:", len(diag.get("errors") or []),
+          "| uyari sayisi:", len(diag.get("warnings") or []),
           "| sure:", diag.get("duration"), "sn")
+    src = diag.get("sources") or {}
+    if src:
+        print(" kaynaklar: tradingview", src.get("tv"), "| binance", src.get("binance"),
+              "| yahoo", src.get("market_yahoo"), "| haber", src.get("news"),
+              ("(tamam)" if src.get("news_ok") is not False else "(takvim alinamadi)"))
     for e in (diag.get("errors") or [])[:12]:
         print(" HATA:", e)
+    for w in (diag.get("warnings") or [])[:12]:
+        print(" NOT:", w)
     for c in st.get("checks") or []:
         if not c.get("ok"):
             print(" SELFTEST:", c.get("name"), "|", c.get("extra"))

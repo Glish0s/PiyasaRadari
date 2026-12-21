@@ -435,12 +435,22 @@
     qs("#scan-time").textContent = "son tarama: " + (st.updated ? clockTR(st.updated) + " · " + relTime(st.updated) : "—");
     var src = st.sources || {};
     var bits = [];
-    var yahooOk = (st.watch || []).some(function (w) { return w.source === "yahoo"; });
-    bits.push("Yahoo " + (yahooOk ? "✓" : "—"));
+    if (src.tv !== undefined) {
+      bits.push("TradingView " + (Number(src.tv) || "—"));
+      if (Number(src.binance)) bits.push("Binance " + Number(src.binance));
+      if (Number(src.market_yahoo)) bits.push("Yahoo " + Number(src.market_yahoo));
+    } else {
+      // eski durum dosyası: enstrümanların gerçek kaynağından say
+      var cnt = {};
+      (st.watch || []).forEach(function (w) { if (w && w.source) cnt[w.source] = (cnt[w.source] || 0) + 1; });
+      if (cnt.tradingview) bits.push("TradingView " + cnt.tradingview);
+      if (cnt.binance) bits.push("Binance " + cnt.binance);
+      if (cnt.yahoo) bits.push("Yahoo " + cnt.yahoo);
+    }
     if (src.dxy) bits.push("DXY ✓");
     if (src.vix) bits.push("VIX ✓");
     if (src.tnx) bits.push("TNX ✓");
-    bits.push("haber " + (src.news || 0));
+    bits.push(src.news_ok === false ? "haber —" : "haber " + (Number(src.news) || 0));
     qs("#data-src").textContent = bits.join(" · ");
   }
 
@@ -1121,11 +1131,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "15") {
-      fl.setAttribute("data-ver", "15");
+    if (fl && fl.getAttribute("data-ver") !== "16") {
+      fl.setAttribute("data-ver", "16");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 15';
+        'sürüm 16';
     }
   }
 

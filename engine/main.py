@@ -205,7 +205,7 @@ def main():
         thcur.setdefault("per_instrument", {})
     prev = read_json(sig_path, {}) or {}
     prev_active = prev.get("active_signals") or []
-    diag = {"ok": True, "version": VERSION, "started": now, "errors": [],
+    diag = {"ok": True, "version": VERSION, "started": now, "errors": [], "warnings": [],
             "instruments": {}, "notifications": [], "duration": 0}
     learn = postmortem.load_learning(root)
     st = selftest.run()
@@ -248,6 +248,20 @@ def main():
         diag["instruments"][iid] = {"ok": True, "source": mk["source"], "score": res["score"],
                                     "grade": res["grade"], "dir": res["dir"],
                                     "warnings": mk["log"]["warnings"]}
+
+    # Veri kaynakları: enstrümanlar hangi kaynaktan geldi (panel üst satırı + tanı)
+    src_counts = {}
+    for _mk in markets.values():
+        s_ = str(_mk.get("source") or "")
+        if s_:
+            src_counts[s_] = src_counts.get(s_, 0) + 1
+    sources_out = dict(ctx.get("sources_out") or {})
+    sources_out["tv"] = src_counts.get("tradingview", 0)
+    sources_out["binance"] = src_counts.get("binance", 0)
+    sources_out["market_yahoo"] = src_counts.get("yahoo", 0)
+    sources_out["yahoo"] = bool(sources_out.get("yahoo")) or sources_out["market_yahoo"] > 0
+    ctx["sources_out"] = sources_out
+    diag["sources"] = sources_out
 
     # --- 1) aktif sinyalleri ilerlet ---
     active = []
@@ -579,6 +593,8 @@ def main():
               f"RR {r['plan']['rr2']:.2f} kaynak {r.get('source')}")
     for e in diag["errors"][:10]:
         print("HATA:", e)
+    for w in (diag.get("warnings") or [])[:10]:
+        print("NOT:", w)
     print("durum:", "BASARILI" if diag["ok"] else "KISMEN BASARILI / HATALI")
     return 0
 

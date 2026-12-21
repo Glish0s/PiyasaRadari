@@ -53,7 +53,7 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 | **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** (tüm altın/gümüş seviyeleri spot referansına hizalanır) |
 | **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği (düşük çözünürlük modu) |
 | **Stooq** | Günlük OHLC CSV | Son çare yedek (düşük çözünürlük modu) |
-| **FairEconomy / Forex Factory takvimi** | Bu haftanın yüksek/orta etkili haberleri | Haber penceresi |
+| **FairEconomy / Forex Factory takvimi** → **TradingView ekonomik takvimi** → son yanıt önbelleği | Bu haftanın yüksek/orta etkili haberleri | Haber penceresi (kaynak 429/403 verirse otomatik yedek; tarama hata sayılmaz) |
 | **TradingView** (dashboard) | Grafikler | Görsel grafik |
 
 **Yedek zinciri:** Kripto → Binance (TradingView BINANCE ile aynı) → Coinbase. Kripto dışı →
@@ -65,20 +65,20 @@ yön/plan üretir, `warnings` içine "H1 verisi yok" yazar ve **A+ verilmez** (e
 veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
 
 **Dürüstlük notları (önemli):**
-- **Birincil veri TradingView'dır (denenir)**: `engine/tvws.py` kullanıcının grafikte gördüğü
+- **Birincil veri TradingView'dır**: `engine/tvws.py` kullanıcının grafikte gördüğü
   sembollerin (OANDA:XAUUSD, OANDA:NAS100USD, TVC:DXY …) H1 + D1 mumlarını TradingView grafik
   WebSocket'inden ister: bağlanır, `resolve_symbol` ile sembolü çözer (`symbol_resolved` gelir),
-  sonra `create_series` gönderir. **Şu an TradingView `create_series` isteğini "unknown symbol id"
-  ile reddediyor** (birden çok protokol argüman düzeni denendi; 3. taraf oturum/veri şartı olabilir)
-  → motor otomatik olarak Yahoo zincirine düşer ve bunu `warnings` içinde
-  "tradingview: ..." diye yazar (günlük raporda gösterilmez). Kripto ise **Binance kline** ile
-  (TradingView'daki BINANCE grafiğiyle aynı borsa) canlıya yakın gelir.
-- TradingView WS çalışmadığı için H1/D1 şu an Yahoo'dan gelir (gecikmeli ~10-15 dk): XAUUSD/XAGUSD
-  COMEX vadeli (GC=F / SI=F) serisinden hesaplanır ve **canlı spot fiyatla baz farkı otomatik
-  düzeltilir** (spot − kaynak son fiyat, tüm OHLC'ye eklenir; baz farkı %3'ten büyükse düzeltme
-  yapılmaz ve uyarı eklenir), US100/US500/US30 vadeli (NQ=F / ES=F / YM=F) olur. TradingView
-  anlık fiyatı (`tv_quote`, scanner) her taramada ayrıca kullanılır — kullanıcının gördüğü anlık
-  fiyat buradan gelir.
+  sonra `create_series` gönderir (kabul edilen düzen: stil 3, 7 argüman; yanıt `du` /
+  `timescale_update` içindeki `s` listesindeki `v` barlarından okunur). TradingView WebSocket art
+  arda 2 hatada o tarama için atlanır (`warnings`: "tradingview: ...") ve Yahoo zinciri devreye
+  girer; o da olmazsa Twelve Data → Coinbase → Frankfurter → Stooq yedekleri denenir. Kripto ise
+  **Binance kline** ile (TradingView'daki BINANCE grafiğiyle aynı borsa) canlıya yakın gelir.
+- **Yahoo yedeği** (TradingView çalışmadığında; gecikmeli ~10-15 dk): XAUUSD/XAGUSD COMEX vadeli
+  (GC=F / SI=F) serisinden hesaplanır ve **canlı spot fiyatla baz farkı otomatik düzeltilir**
+  (spot − kaynak son fiyat, tüm OHLC'ye eklenir; baz farkı %3'ten büyükse düzeltme yapılmaz ve
+  uyarı eklenir), US100/US500/US30 vadeli (NQ=F / ES=F / YM=F) olur. TradingView anlık fiyatı
+  (`tv_quote`, scanner) her taramada ayrıca kullanılır — kullanıcının gördüğü anlık fiyat buradan
+  gelir (mumlar zaten TradingView'dan geldiyse bu istek başarısız olsa da uyarı yazılmaz).
 - **Canlı H1 için en kolay yol (öneri)**: Twelve Data'da **10 saniyede ücretsiz anahtar** alıp
   `config.json → twelvedata_key` alanına yaz — o zaman Yahoo/TV olmasa da tüm enstrümanlarda gerçek
   H1 + 15 dk verisi gelir (dol/TP/SL anında işlenir). Exness'in herkese açık REST fiyat API'si yok
@@ -100,6 +100,12 @@ veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
   penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır. Ayrıca **yüksek etkili haberden önceki
   `news_pre_minutes` (varsayılan 60) dakika içinde yeni sinyal açılmaz** (haber öncesi giriş yok) ve
   haberden sonra ilk H1 mumu yönü teyit edene kadar sinyal "haber sonrası teyit bekliyor" olur.
+  Takvim sırası: Forex Factory haftalık JSON → TradingView ekonomik takvimi (`newscal`, geçmiş
+  testle aynı kaynak) → son başarılı Forex Factory yanıtının önbelleği
+  (`state/ff_calendar_cache.json`, en fazla 2 gün). Kaynak 429/403 verirse tarama hata sayılmaz
+  (motor "çalışıyor" kalır), `state/diagnostics.json → warnings` içine not düşülür; hiçbiri
+  alınamazsa panel üst satırında "haber —" yazar. Forex Factory hata verdiğinde 10 dakika
+  yeniden denenmez (aynı 429 için her dakika tekrar istek atılmaz).
 - **Yahoo'nun bot koruması, GitHub sunucusu (Azure) IP'lerinden `urllib` isteklerine 429
   "Too Many Requests" döndürebilir.** İş akışı bu yüzden taramadan önce `curl_cffi` adlı küçük
   yardımcı paketi kurmayı dener (`pip install curl_cffi`; kurulamazsa motor yine `urllib` ile

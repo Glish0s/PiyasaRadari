@@ -8,13 +8,17 @@ Yedekler: Yahoo Finance chart API (gecikmeli ~10-15 dk; query1 + query2, çerezl
 Twelve Data (isteğe bağlı ücretsiz anahtar), Coinbase (PAXG altın token, BTC, ETH),
 Frankfurter (günlük FX), Stooq (günlük), gold-api (altın/gümüş canlı spot → baz düzeltmesi).
 `fine_bars`: sinyali ilerletmek için 15 dakikalık barlar (aynı kaynağın ince verisi).
-H1 verisi hiçbir kaynaktan gelmezse "düşük çözünürlük" moduna düşer (günlük barlar; A+ verilmez)."""
+H1 verisi hiçbir kaynaktan gelmezse "düşük çözünürlük" moduna düşer (günlük barlar; A+ verilmez).
+Haber takvimi: Forex Factory haftalık JSON → TradingView ekonomik takvimi (`newscal`) →
+son başarılı Forex Factory yanıtı (`state/ff_calendar_cache.json`); kaynak hatası taramayı
+hata saymaz, `diag["warnings"]`e not düşer."""
+import os
 import time
 import urllib.error
 import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 
-from util import get_json, http_get, closed_bars, warm_cookies
+from util import get_json, http_get, closed_bars, warm_cookies, read_json, write_json
 import tvws
 
 
@@ -24,6 +28,10 @@ class SourceError(Exception):
 
 _YH = {"fails": 0, "opened": False, "last": 0.0}
 _TV = {"fails": 0}
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NEWS_FF_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+NEWS_CACHE = "ff_calendar_cache.json"
 
 
 def _yh_request(path):
@@ -419,7 +427,9 @@ def load_market(inst, now, diag, cfg):
             market["price"] = round(float(tq["price"]), 6)
             log["sources"].append("tv-fiyat")
     except Exception as e:  # noqa: BLE001
-        log["warnings"].append("tv: " + str(e)[:100])
+        # TradingView'dan zaten mumlar geldiyse (fiyat aynı beslemeden) fiyat uyarısı gürültü olur
+        if market.get("source") != "tradingview":
+            log["warnings"].append("tv: " + str(e)[:100])
     market["d1"] = closed_bars(market["d1"], 86400, now)
     market["degraded"] = False
     if market.get("h1"):
@@ -439,10 +449,124 @@ def load_market(inst, now, diag, cfg):
     return market
 
 
+def _ff_events(raw):
+    """Forex Factory haftalık JSON → yüksek/orta etkili olaylar (pencere süzülmeden)."""
+    out = []
+    for ev in raw or []:
+        if not isinstance(ev, dict):
+            continue
+        impact = (ev.get("impact") or "").lower()
+        if impact not in ("high", "medium"):
+            continue
+        try:
+            ts = int(datetime.fromisoformat(str(ev.get("date"))).timestamp())
+        except Exception:  # noqa: BLE001
+            continue
+        title = str(ev.get("title") or "").strip()
+        if not title:
+            continue
+        out.append({"t": ts, "title": title[:120], "country": ev.get("country") or "",
+                    "impact": impact, "forecast": ev.get("forecast") or "",
+                    "previous": ev.get("previous") or ""})
+    return out
+
+
+def _news_window(events, now):
+    """Olayları pencereye süz (şimdiden 1 sa öncesi → 3 gün sonrası; tekrar yok)."""
+    lo = int(now) - 3600
+    hi = int(now) + 3 * 86400
+    seen = set()
+    out = []
+    for e in sorted(events or [], key=lambda x: int(x.get("t") or 0)):
+        try:
+            t = int(e.get("t") or 0)
+        except Exception:  # noqa: BLE001
+            continue
+        if t < lo or t > hi:
+            continue
+        k = (t, e.get("title"))
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(e)
+    return out
+
+
+def _tv_news(now):
+    """TradingView ekonomik takvimi (newscal; önbellek parçaları dahil) — haber yedeği."""
+    try:
+        import newscal
+        errs = []
+        evs = newscal.ensure(ROOT, int(now) - 86400, int(now) + 3 * 86400, errs)
+    except Exception:  # noqa: BLE001
+        return None
+    if not evs and errs:
+        return None
+    out = []
+    for e in evs or []:
+        try:
+            out.append({"t": int(e["t"]), "title": str(e.get("title") or "")[:120],
+                        "country": e.get("country") or "",
+                        "impact": "high" if e.get("impact") == "high" else "medium",
+                        "forecast": "", "previous": ""})
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
+def news_calendar(now, diag):
+    """Bu haftanın yüksek/orta etkili haber takvimi.
+
+    Sıra: Forex Factory haftalık JSON → TradingView ekonomik takvimi (`newscal`) →
+    son başarılı Forex Factory yanıtının önbelleği (`state/ff_calendar_cache.json`,
+    en fazla 2 günlük). Kaynak geçici olarak hata verirse (429/403) tarama "hata"
+    saymaz: `diag["warnings"]`e not düşülür; Forex Factory 10 dk yeniden denenmez.
+    Hiçbiri çalışmazsa `news_ok=False` döner (panelde "haber —"). Döner: (olaylar, ok)."""
+    path = os.path.join(ROOT, "state", NEWS_CACHE)
+    cached = read_json(path, None) or {}
+    if not isinstance(cached, dict):
+        cached = {}
+    try:
+        fail_age = int(now) - int(cached.get("fail_at") or 0)
+    except Exception:  # noqa: BLE001
+        fail_age = 10 ** 9
+    err = None
+    if not (0 <= fail_age < 600):  # FF yakın zamanda hata verdiyse 10 dk aranmaz
+        try:
+            raw = get_json(NEWS_FF_URL, timeout=15, retries=1)
+            events = _ff_events(raw)
+            if not events:
+                raise SourceError("haber: boş yanıt")
+            write_json(path, {"updated": int(now), "events": events})
+            return _news_window(events, now), True
+        except Exception as e:  # noqa: BLE001
+            err = e
+            cached = dict(cached)
+            cached["fail_at"] = int(now)
+            write_json(path, cached)
+    tv = _tv_news(now)
+    if tv is not None:
+        diag.setdefault("warnings", []).append(
+            "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (%d olay)" % len(tv))
+        return _news_window(tv, now), True
+    try:
+        age = int(now) - int(cached.get("updated") or 0)
+    except Exception:  # noqa: BLE001
+        age = 10 ** 9
+    if cached.get("events") and 0 <= age <= 2 * 86400:
+        diag.setdefault("warnings", []).append(
+            "haber: FF yanıt vermedi — önbellek kullanıldı (%d sa önce)" % (age // 3600))
+        return _news_window(cached["events"], now), True
+    diag.setdefault("warnings", []).append("haber: takvim alınamadı — " + repr(err)[:110])
+    return [], False
+
+
 def load_context(now, diag):
     ctx = {"dxy": None, "dxy_dir": 0, "dxy_ema20": None, "dxy_ema50": None, "dxy_ok": False,
            "vix": None, "vix_chg": None, "tnx": None, "news": [],
            "regime_out": {}, "sources_out": {}, "notes": []}
+    vix_ok = False
+    tnx_ok = False
     try:
         d = yahoo_bars("DX-Y.NYB", "1d", "6mo")
         bars = closed_bars(d["bars"], 86400, now)
@@ -465,44 +589,17 @@ def load_context(now, diag):
         ctx["vix"] = round(v["price"], 2)
         if prev_c:
             ctx["vix_chg"] = round((v["price"] - prev_c) / prev_c * 100.0, 1)
+        vix_ok = True
     except Exception as e:  # noqa: BLE001
         diag["errors"].append("bağlam vix: " + repr(e)[:160])
     try:
         t = yahoo_bars("^TNX", "1d", "3mo")
         ctx["tnx"] = round(t["price"], 2)
+        tnx_ok = True
     except Exception as e:  # noqa: BLE001
         diag["errors"].append("bağlam tnx: " + repr(e)[:160])
-    # Ekonomik takvim (bu hafta, yüksek/orta etkili)
-    events = []
-    try:
-        raw = get_json("https://nfs.faireconomy.media/ff_calendar_thisweek.json", timeout=22, retries=1)
-    except Exception as e:  # noqa: BLE001
-        diag["errors"].append("haber: " + repr(e)[:120])
-        raw = []
-    for ev in raw or []:
-        if not isinstance(ev, dict):
-            continue
-        try:
-            ts = int(datetime.fromisoformat(ev.get("date")).timestamp())
-        except Exception:  # noqa: BLE001
-            continue
-        impact = (ev.get("impact") or "").lower()
-        if impact not in ("high", "medium"):
-            continue
-        if ts < now - 3600 or ts > now + 3 * 86400:
-            continue
-        events.append({"t": ts, "title": ev.get("title"), "country": ev.get("country"),
-                       "impact": impact, "forecast": ev.get("forecast") or "",
-                       "previous": ev.get("previous") or ""})
-    seen = set()
-    dedup = []
-    for e in sorted(events, key=lambda x: x["t"]):
-        k = (e["t"], e["title"])
-        if k in seen:
-            continue
-        seen.add(k)
-        dedup.append(e)
-    ctx["news"] = dedup
+    # Ekonomik takvim (bu hafta, yüksek/orta etkili): FF → TradingView → önbellek
+    ctx["news"], news_ok = news_calendar(now, diag)
     regime = "karışık"
     if ctx["vix"] is not None:
         if ctx["vix"] < 18:
@@ -514,7 +611,9 @@ def load_context(now, diag):
         "dxy_ema50": ctx["dxy_ema50"], "vix": ctx["vix"], "vix_chg": ctx["vix_chg"],
         "tnx": ctx["tnx"], "risk": regime,
     }
-    ctx["sources_out"] = {"yahoo": True, "dxy": ctx["dxy_ok"],
-                          "vix": ctx["vix"] is not None, "tnx": ctx["tnx"] is not None,
-                          "news": len(ctx["news"])}
+    # Panel üst satırı: gerçekte hangi kaynak çalıştı (enstrüman sayıları main'de eklenir)
+    ctx["sources_out"] = {"tv": 0, "binance": 0, "market_yahoo": 0,
+                          "yahoo": bool(ctx["dxy_ok"] or vix_ok or tnx_ok),
+                          "dxy": ctx["dxy_ok"], "vix": vix_ok, "tnx": tnx_ok,
+                          "news": len(ctx["news"]), "news_ok": news_ok}
     return ctx
