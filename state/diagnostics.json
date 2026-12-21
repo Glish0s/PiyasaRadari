@@ -1,38 +1,35 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797810600,
- "errors": [
-  "USOIL veri: veri alınamadı: yahoo: HTTP 401; stooq: stooq: beklenmeyen yanıt (cl.f)",
-  "DXY veri: veri alınamadı: yahoo: HTTP 401"
- ],
+ "started": 1797811200,
+ "errors": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 59.6,
-   "grade": "A",
+   "score": 45.6,
+   "grade": "B",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 3685.8 → tv 3672.05",
-    "Spot baz düzeltmesi uygulandı: -0.18 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 3690.0 → tv 3673.03",
+    "Spot baz düzeltmesi uygulandı: -0.24 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 45.8,
+   "score": 45.4,
    "grade": "B",
-   "dir": -1,
+   "dir": 1,
    "warnings": [
-    "tv fiyat farkı: yahoo 43.49 → tv 43.3078",
-    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 43.52 → tv 43.3255",
+    "Spot baz düzeltmesi uygulandı: -0.01 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "yahoo",
-   "score": 49.2,
+   "score": 59.8,
    "grade": "B",
    "dir": 1,
    "warnings": [
@@ -42,7 +39,7 @@
   "US500": {
    "ok": true,
    "source": "yahoo",
-   "score": 58.9,
+   "score": 58.8,
    "grade": "B",
    "dir": 1,
    "warnings": [
@@ -52,11 +49,11 @@
   "US30": {
    "ok": true,
    "source": "yahoo",
-   "score": 48.3,
-   "grade": "A",
+   "score": 45.5,
+   "grade": "B",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 50046.0 → tv 49579.9475"
+    "tv fiyat farkı: yahoo 50044.0 → tv 49579.9475"
    ]
   },
   "EURUSD": {
@@ -86,7 +83,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 68.4,
+   "score": 67.7,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -94,7 +91,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 60.6,
+   "score": 52.4,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -102,22 +99,45 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 58.7,
+   "score": 53.2,
    "grade": "A",
    "dir": -1,
    "warnings": []
   },
   "USOIL": {
-   "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP 401; stooq: stooq: beklenmeyen yanıt (cl.f)"
+   "ok": true,
+   "source": "yahoo",
+   "score": 44.7,
+   "grade": "B",
+   "dir": 1,
+   "warnings": []
   },
   "DXY": {
-   "ok": false,
-   "error": "veri alınamadı: yahoo: HTTP 401"
+   "ok": true,
+   "source": "yahoo",
+   "score": 68.8,
+   "grade": "A",
+   "dir": 1,
+   "warnings": []
   }
  },
- "notifications": [],
- "duration": 26.8,
+ "notifications": [
+  {
+   "kind": "FILLED",
+   "id": "DXY-L-1797807600",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_FILLED",
+   "id": "P-DXY-L-1797807600",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 32.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -224,7 +244,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797810600), ('TP1', 1797810600), ('TP2', 1797814200), ('TP3', 1797817800)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797811200), ('TP1', 1797811200), ('TP2', 1797814800), ('TP3', 1797818400)]"
    },
    {
     "name": "order flow paketi",
@@ -315,13 +335,13 @@
   "errors": []
  },
  "skipped": [
-  "BTCUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 61 < 74)",
-  "ETHUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 59 < 76)"
+  "ETHUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 53 < 76)",
+  "BTCUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 52 < 74)"
  ],
- "finished": 1797810627,
+ "finished": 1797811233,
  "signals": {
   "active": 1,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
