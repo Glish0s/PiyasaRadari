@@ -1,20 +1,20 @@
 # Gün Sonu Raporu — 21 Aralık 2026 Pazartesi
 
-**Bugün kâğıt hesap 193,90 $ kaybetti.**
-26 işlem kapandı: 13 kârlı, 5 zararlı, 8 başabaş · 29 yeni sinyal
+**Bugün kâğıt hesap 17,83 $ kazandı.**
+27 işlem kapandı: 14 kârlı, 5 zararlı, 8 başabaş · 30 yeni sinyal
 
-- **Bugün:** -193,90 $ (26 işlem kapandı)
-- **Kâğıt hesap:** 4.798,52 $ (başlangıçtan -201,48 $)
-- **Bugün kazanan:** 13 / 26 (kârlı / kapanan)
+- **Bugün:** +17,83 $ (27 işlem kapandı)
+- **Kâğıt hesap:** 5.010,25 $ (başlangıçtan +10,25 $)
+- **Bugün kazanan:** 14 / 27 (kârlı / kapanan)
 - **Açık sinyal:** 3 (toplam risk %3,0)
 
 ## Bugün ne oldu?
-- Bugün 26 işlem kapandı: 13 tanesi kârlı, 5 tanesi zararlı, 8 tanesi başabaş.
-- Bugün 29 yeni sinyal açıldı.
-- En iyi işlem: Dolar AL, 37,26 $ kazandırdı.
-- En kötü işlem: Dolar AL, 250,00 $ kaybettirdi.
+- Bugün 27 işlem kapandı: 14 tanesi kârlı, 5 tanesi zararlı, 8 tanesi başabaş.
+- Bugün 30 yeni sinyal açıldı.
+- En iyi işlem: Gümüş SAT, 19,00 $ kazandırdı.
+- En kötü işlem: Ham Petrol (WTI) SAT, 11,20 $ kaybettirdi.
 - Şu an 3 açık sinyal var (toplam risk %3,0).
-- Hesap 4.798,52 $ oldu (başlangıçtan -201,48 $).
+- Hesap 5.010,25 $ oldu (başlangıçtan +10,25 $).
 
 ## Hatalar ve çözümü
 - Sorun yok — motor, veri ve bildirimlerde her şey yolunda.
@@ -23,8 +23,6 @@
 
 | İşlem | Yön | Sonuç | Kâr/Zarar |
 |---|---|---|---|
-| Dolar | AL | zararla kapandı | -250,00 $ (-1,00R) |
-| Dolar | AL | zararla kapandı | +37,26 $ (+0,10R) |
 | Gümüş | SAT | hedefe ulaştı, kârla kapandı | +19,00 $ (+0,50R) |
 | Ham Petrol (WTI) | SAT | zararla kapandı | -11,20 $ (-1,00R) |
 | Gümüş | SAT | zararla kapandı | +4,22 $ (+0,10R) |
@@ -32,13 +30,16 @@
 | Altın | SAT | zararla kapandı | +3,90 $ (+0,10R) |
 | Sterlin | SAT | zararla kapandı | -2,10 $ (-1,00R) |
 | Euro | SAT | zararla kapandı | -1,91 $ (-1,00R) |
+| Dolar | AL | zararla kapandı | -1,55 $ (-1,00R) |
 | Dolar Endeksi | AL | zararla kapandı | -1,40 $ (-1,00R) |
 | Bitcoin | SAT | zararla kapandı | +1,14 $ (+0,10R) |
 | Euro | SAT | hedefe ulaştı, kârla kapandı | +0,71 $ (+0,50R) |
 | Sterlin | SAT | hedefe ulaştı, kârla kapandı | +0,62 $ (+0,50R) |
 | Sterlin | SAT | hedefe ulaştı, kârla kapandı | +0,62 $ (+0,50R) |
 | Dolar Endeksi | AL | hedefe ulaştı, kârla kapandı | +0,43 $ (+0,49R) |
+| Sterlin | SAT | zararla kapandı | +0,31 $ (+0,10R) |
 | Dolar Endeksi | AL | zararla kapandı | +0,25 $ (+0,10R) |
+| Dolar | AL | zararla kapandı | +0,23 $ (+0,10R) |
 | Sterlin | SAT | zararla kapandı | +0,21 $ (+0,10R) |
 | Euro | SAT | zararla kapandı | +0,19 $ (+0,10R) |
 | Altın | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
