@@ -10,10 +10,9 @@ barlar TP1-3/SL seviyeleriyle kıyaslanır (grafik görüntüsü `state/snaps/<s
 tazelenir) ve kapanan sinyaller 15 dk yoluyla baştan ölçülüp yanlış kayıt düzeltilir
 (`engine/verify.py`).
 
-Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 4 dk önce)
-o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın. Bizden önce
-başlamış başka bir nöbetçi koşu hâlâ sürüyorsa (GitHub API) uzun döngü açılmaz —
-tek tur atılıp çıkılır; böylece iki nöbetçi aynı anda 5 dk'lık tarama yapmaz.
+Başka bir tarama (ör. push tetikli koşu) çok yeni yaptıysa (son tarama < 55 sn önce)
+o tur atlanır: iki tarama aynı anda durum yazıp işlemi çift saymasın. Eski (5 dk'lık)
+nöbetçiler dakikada bir taranan yeni nöbetçinin yanında `MIN_GAP` yüzünden atlar.
 """
 import os
 import subprocess
@@ -26,7 +25,7 @@ from util import read_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEP = 60                                 # 1 dakika (grafik her dakikada okunur — canlı veri)
-MIN_GAP = 40                              # son tarama bundan yeniyse bu tur atlanır (iki nöbetçi üst üste taramasın)
+MIN_GAP = 55                              # son tarama bundan yeniyse bu tur atlanır (dakikada tek tarama)
 DEFAULT_SECONDS = 5 * 3600 + 20 * 60     # 5 sa 20 dk (koşu sınırı 6 sa)
 
 
@@ -138,12 +137,10 @@ def other_older_loop():
 
 def main():
     now = int(time.time())
-    solo = other_older_loop()
-    dur = STEP if solo else int(os.environ.get("RADAR_WATCH_SECONDS") or DEFAULT_SECONDS)
+    dur = int(os.environ.get("RADAR_WATCH_SECONDS") or DEFAULT_SECONDS)
     end = now + max(STEP, dur)
-    print("nobetci basladi: %s | sure %d dk | adim %d dk%s"
-          % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), dur // 60, STEP // 60,
-             " | tek tur (baska nobetci suruyor)" if solo else ""),
+    print("nobetci basladi: %s | sure %d dk | adim %d dk"
+          % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), dur // 60, STEP // 60),
           flush=True)
     git("config", "user.name", "piyasa-radari-bot")
     git("config", "user.email", "bot@users.noreply.github.com")
