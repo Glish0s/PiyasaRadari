@@ -392,6 +392,8 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
         for ev in new_events:
             if ev.get("kind") == "SIGNAL" and not p.get("notify_signals", False):
                 continue
+            if ev.get("kind") == "FILLED" and not p.get("notify_filled", False):
+                continue  # kâğıt girişi bildirimi istenmiyor ("giriş doldu" bidaha gelmesin)
             try:
                 _notify(cfg, pp, ev, diag)
             except Exception as e:  # noqa: BLE001

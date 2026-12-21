@@ -500,7 +500,7 @@ engine/
   daily_report.py            gün sonu raporu: topla → reports/<gün>/ yaz → mesaj gönder (dashboard'sız)
   main.py                    orkestrasyon (tek tarama) + portföy risk kalkanı + görsel + hata bildirimi
   verify.py                  grafik doğrulama (5 dk): açık sinyalleri baştan ölç/tazele, kapananı düzelt
-  watch.py                   nöbetçi: ~5,5 saat ayakta kalıp 5 dakikada bir main.py koşar (cron az tetikliyor)
+  watch.py                   nöbetçi: ~5,5 saat ayakta kalıp her dakika main.py koşar (cron az tetikliyor)
   backtest.py                walk-forward geçmiş test (son ~2 yıl)
   selftest.py                ağsız kendi kendini test
   diagnose.py                tani raporu
@@ -813,9 +813,9 @@ MFE/MAE, süre, not, kurgu, risk %, ayrıca **sıra** ve **sonuç grafiği**). D
   son ~110 H1 barı içindeyse; TP seviyeleri eski kayıtta yoksa giriş/SL + çıkış ayarından türetilir
   — yaklaşıktır). Yine de kayıt yoksa kartta "eski" rozeti görünür.
 
-### 5 dakikalık grafik doğrulama (canlı + düzeltme)
+### 1 dakikalık grafik doğrulama (canlı + düzeltme)
 
-Tarama artık **5 dakikada bir** döner (`engine/watch.py` adım 300 sn; nöbetçi koşu ~5,5 saat):
+Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi koşu ~5,5 saat):
 - **Açık sinyal doğrulaması** (`verify.replay_open`): her taramada açık sinyal **karar
   anından itibaren** TradingView anlık fiyatı + 15 dk barlarla baştan ölçülür: dolum, TP1-3,
   SL, MFE/MAE ve en iyi fiyat tazelenir. Panelde eksik kalan seviye (ör. fiyat TP1'e değmiş
@@ -839,6 +839,19 @@ Tarama artık **5 dakikada bir** döner (`engine/watch.py` adım 300 sn; nöbet�
   (en yeni) durumu kalır. Push / elle tetiklenen koşu da nöbetçi döngüsünü (5 sa 20 dk) bırakır:
   deploy sonrası 5 dk tarama kesintisiz sürer. Her döngü kendi fazında uyanır (`phase`), böylece
   iki nöbetçi aynı anda taramaz; biri biterse öbürü devralır.
+- **Veri TradingView (canlıya yakın)**: H1/D1 `tvws` WebSocket (tvdatafeed düzeni:
+  `create_series [chart, seri, seri, sembol, çözünürlük, bar]`), 15 dk barlar yine TradingView
+  (önce), anlık fiyat TradingView scanner; Yahoo yalnız **yedek** (gecikmesi yüzünden yanlış
+  "kaçtı" bildirimleri oluyordu).
+- **Kısa bildirimler**: yeni sinyal → başlık "A+ SİNYAL · Gümüş / Dolar SHORT", altında
+  `Giriş … (limit) · SL …` ve `TP1 … · TP2 … · TP3 …`; olaylar kısa: `🎯 TP1 · XAGUSD SHORT`
+  + `+0,50R · çıkış …`, `🛑 STOP`, `⏭️ Kaçtı (TP1)` (girişe değmeden TP1), `❌ Geçersiz`.
+  Kâğıt "giriş doldu" (`FILLED`) bildirimi artık gitmez (`paper.notify_filled`, varsayılan
+  kapalı). Düz canlı fiyat örneğiyle (bar yolu değil) INVALID/MISSED kesinleşmez — yolu
+  15 dk barlar söyler.
+- **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
+  Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
+  Günlük Raporlar (sürüm 15).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

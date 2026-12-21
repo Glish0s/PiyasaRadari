@@ -139,8 +139,13 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
                     sig["be_moved"] = True
         return s
 
-    def step(hi, lo, op, cl, t):
-        """Tek barı işler. Kapanış olduysa True döner."""
+    def step(hi, lo, op, cl, t, flat_live=False):
+        """Tek barı işler. Kapanış olduysa True döner.
+
+        `flat_live=True`: TradingView anlık fiyatından tek nokta (bar yolu değil) — bu
+        örnekte dolum/TP/SL sayılır ama INVALID/MISSED **kesinleştirilmez**: fiyat girişe
+        değip TP'ye gitmiş olabilir; yolu 15 dk barlar söyler (yanlış "kaçtı" bildirimi
+        gitmesin — Yahoo'nun gecikmesi yüzünden oluyordu)."""
         nonlocal best
         if not sig.get("filled"):
             if d > 0:
@@ -156,6 +161,8 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
                 if abs(invalid - op) < abs(entry - op):
                     hit_entry = False
             if hit_invalid and not hit_entry:
+                if flat_live:
+                    return False
                 sig["status"] = "INVALID"
                 sig["closed_at"] = t
                 sig["r"] = None
@@ -163,6 +170,10 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
                 return True
             if not hit_entry:
                 if hit_tp1:
+                    if flat_live:
+                        # girişe değmeden TP göründü şüphesi → bar yolu beklenir
+                        sig["tp1_seen"] = t
+                        return False
                     sig["status"] = "MISSED"
                     sig["closed_at"] = t
                     sig["r"] = None
@@ -247,7 +258,7 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
     # anlık fiyat (TradingView): son kapanmış barın ardından düz kontrol (sayaç ilerlemez)
     if live and sig.get("status") not in TERMINAL:
         lp = float(live)
-        if step(lp, lp, lp, lp, int(now)):
+        if step(lp, lp, lp, lp, int(now), flat_live=True):
             return events
     # süre dolumu
     if now > int(sig.get("expires_at") or 0):

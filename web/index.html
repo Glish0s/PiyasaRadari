@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070a12">
 <title>Piyasa Radarı</title>
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
 </head>
 <body>
 <div id="app">
@@ -46,7 +46,7 @@
 
   <section id="stats" class="stats grid-4"></section>
 
-  <section>
+  <section data-sec="signals">
     <div class="section-head">
       <h2>Aktif Sinyaller</h2>
       <span class="hint" id="signals-hint"></span>
@@ -54,7 +54,7 @@
     <div id="signals" class="cards"></div>
   </section>
 
-  <section>
+  <section data-sec="paper">
     <div class="section-head">
       <h2>Kâğıt Hesap</h2>
       <span class="hint" id="paper-hint"></span>
@@ -71,7 +71,7 @@
     </div>
   </section>
 
-  <section>
+  <section data-sec="pm">
     <div class="section-head">
       <h2>Kayıp Raporları</h2>
       <span class="hint" id="pm-hint"></span>
@@ -83,7 +83,7 @@
     </div>
   </section>
 
-  <section>
+  <section data-sec="scanner">
     <div class="section-head">
       <h2>Tarayıcı</h2>
       <span class="hint">Skora göre sıralı · satıra dokun → grafik</span>
@@ -91,7 +91,7 @@
     <div class="table-wrap"><table id="scanner" class="scanner"></table></div>
   </section>
 
-  <section>
+  <section data-sec="chart">
     <div class="section-head">
       <h2>Grafik</h2>
       <span class="hint">TradingView · gerçek veri</span>
@@ -100,7 +100,7 @@
     <div id="tv-chart" class="tv-chart"></div>
   </section>
 
-  <section>
+  <section data-sec="perf">
     <div class="section-head">
       <h2>Performans</h2>
       <span class="hint" id="perf-hint"></span>
@@ -123,7 +123,7 @@
     </div>
   </section>
 
-  <section>
+  <section data-sec="backtest">
     <div class="section-head">
       <h2>Geçmiş Test</h2>
       <span class="hint">walk-forward · son ~2 yıl · ilk %70 eğitim, son %30 test</span>
@@ -131,7 +131,7 @@
     <div id="backtest" class="backtest"></div>
   </section>
 
-  <section>
+  <section data-sec="news">
     <div class="section-head">
       <h2>Haberler &amp; Rejim</h2>
       <span class="hint">Yüksek etkili takvim (bu hafta)</span>
@@ -140,7 +140,7 @@
     <div id="news" class="news"></div>
   </section>
 
-  <section>
+  <section data-sec="settings">
     <div class="section-head"><h2>Ayarlar &amp; Bildirim</h2></div>
     <div class="panel settings">
       <label>Hesap büyüklüğü ($)
@@ -186,14 +186,22 @@
     <button id="btn-drawer-close" class="icon-btn" title="Kapat" aria-label="Menüyü kapat">✕</button>
   </div>
   <nav class="drawer-nav">
-    <button class="drawer-item on" data-view="home" type="button"><span class="di-ic">🏠</span>Anasayfa</button>
+    <button class="drawer-item on" data-view="home" data-sec="signals" type="button"><span class="di-ic">🏠</span>Anasayfa</button>
+    <button class="drawer-item" data-view="home" data-sec="paper" type="button"><span class="di-ic">📄</span>Kâğıt Hesap</button>
+    <button class="drawer-item" data-view="home" data-sec="pm" type="button"><span class="di-ic">🩺</span>Kayıp Raporları</button>
+    <button class="drawer-item" data-view="home" data-sec="scanner" type="button"><span class="di-ic">🔎</span>Tarayıcı</button>
+    <button class="drawer-item" data-view="home" data-sec="chart" type="button"><span class="di-ic">📈</span>Grafik</button>
+    <button class="drawer-item" data-view="home" data-sec="perf" type="button"><span class="di-ic">🏆</span>Performans</button>
+    <button class="drawer-item" data-view="home" data-sec="backtest" type="button"><span class="di-ic">🧪</span>Geçmiş Test</button>
+    <button class="drawer-item" data-view="home" data-sec="news" type="button"><span class="di-ic">📰</span>Haberler &amp; Rejim</button>
+    <button class="drawer-item" data-view="home" data-sec="settings" type="button"><span class="di-ic">⚙️</span>Ayarlar &amp; Bildirim</button>
     <button class="drawer-item" data-view="reports" type="button"><span class="di-ic">📊</span>Günlük Raporlar</button>
   </nav>
   <div class="drawer-foot">Her gün 23:50'de (TR) o günün raporu burada hazır olur; rapor gelince ntfy'den <b>Günün raporu geldi</b> mesajı düşer.</div>
 </aside>
 
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<script src="config.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

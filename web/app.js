@@ -22,6 +22,7 @@
     newCount: 0,
     settingsInit: false,
     view: "home",
+    sec: "signals",
     reports: null,
   };
 
@@ -213,17 +214,31 @@
     if (b) { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); }
   }
 
-  function setView(name) {
+  function setView(name, sec) {
     state.view = name === "reports" ? "reports" : "home";
+    if (state.view === "home") state.sec = sec || state.sec || "signals";
     var home = qs("#view-home"), rep = qs("#view-reports");
     if (home) home.classList.toggle("hidden", state.view !== "home");
     if (rep) rep.classList.toggle("hidden", state.view !== "reports");
+    if (state.view === "home") setSection(state.sec);
     $$(".drawer-item").forEach(function (b) {
-      b.classList.toggle("on", b.getAttribute("data-view") === state.view);
+      var on = state.view === "reports"
+        ? b.getAttribute("data-view") === "reports"
+        : (b.getAttribute("data-view") === "home"
+           && (b.getAttribute("data-sec") || "signals") === state.sec);
+      b.classList.toggle("on", on);
     });
     closeDrawer();
     if (state.view === "reports") loadReports();
     try { window.scrollTo(0, 0); } catch (e) { /* yoksay */ }
+  }
+
+  /* Ana ekran bölümleri menüye ayrıştırıldı: seçilen bölüm görünür, diğerleri gizli */
+  function setSection(sec) {
+    state.sec = sec || "signals";
+    $$("#view-home section[data-sec]").forEach(function (s) {
+      s.classList.toggle("hidden", s.getAttribute("data-sec") !== state.sec);
+    });
   }
 
   function refresh(manual) {
@@ -1106,11 +1121,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "14") {
-      fl.setAttribute("data-ver", "14");
+    if (fl && fl.getAttribute("data-ver") !== "15") {
+      fl.setAttribute("data-ver", "15");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 14';
+        'sürüm 15';
     }
   }
 
@@ -1313,7 +1328,9 @@
     var ov = qs("#drawer-overlay");
     if (ov) ov.addEventListener("click", closeDrawer);
     $$(".drawer-item").forEach(function (b) {
-      b.addEventListener("click", function () { setView(b.getAttribute("data-view")); });
+      b.addEventListener("click", function () {
+        setView(b.getAttribute("data-view"), b.getAttribute("data-sec"));
+      });
     });
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") closeDrawer();
@@ -1369,6 +1386,7 @@
 
   function init() {
     bind();
+    setSection(state.sec);
     refresh();
     // TP/SL olunca panel kendiliğinden tazelensin: 20 sn'de bir + sayfa öne gelince/dokununca
     setInterval(function () { refreshIfStale(9000); }, Math.max(15, Number(CFG.refreshSeconds) || 20) * 1000);

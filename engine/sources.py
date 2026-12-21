@@ -295,39 +295,28 @@ def _tv_bars(tv_symbol, resolution, count):
 
 
 def fine_bars(inst, now, prefer=None):
-    """Sinyal ilerletme için 15 dakikalık barlar (ince yol).
+    """Sinyal ilerletme için 15 dakikalık barlar (ince yol) — **TradingView önce**.
 
-    Önce piyasanın ana kaynağının 15m'si denenir (ayrı hesap/veri olmasın diye):
-    Binance kripto → TradingView (tercih tradingview) → Coinbase PAXG (tercih coinbase-paxg)
-    → Yahoo 15m → boş. Günlük kaynaklarda (frankfurter/stooq) boş döner."""
+    Sıra: Binance kripto → TradingView 15 dk (kullanıcının grafiğiyle aynı, canlıya yakın)
+    → Coinbase PAXG → Yahoo 15m (gecikmeli yedek). Yahoo'nun ~10-15 dk gecikmesi yüzden
+    "girişe değmeden TP1 görüldü" (yanlış kaçtı) bildirimleri oluyordu; önce TV denenir."""
     inst = inst or {}
     tv_sym = str(inst.get("tv") or "")
     alt = inst.get("alt") or {}
     bars = None
-    prefer = str(prefer or "")
     if tv_sym.upper().startswith("BINANCE:"):
         try:
             bars = binance_bars(tv_sym.split(":", 1)[1], "15m", 400)
         except Exception:  # noqa: BLE001
             bars = None
-    if bars is None and prefer == "yahoo" and inst.get("yahoo"):
+    if bars is None and tv_sym and not tv_sym.upper().startswith("BINANCE:"):
         try:
-            bars = yahoo_bars(inst["yahoo"], "15m", "5d")["bars"]
-        except Exception:  # noqa: BLE001
-            bars = None
-    if bars is None and prefer == "tradingview" and tv_sym:
-        try:
-            bars = _tv_bars(tv_sym, "15", 200)
+            bars = _tv_bars(tv_sym, "15", 300)
         except Exception:  # noqa: BLE001
             bars = None
     if bars is None and alt.get("kind") == "coinbase" and alt.get("symbol"):
         try:
             bars = coinbase_bars(alt["symbol"], 900)
-        except Exception:  # noqa: BLE001
-            bars = None
-    if bars is None and tv_sym and not tv_sym.upper().startswith("BINANCE:"):
-        try:
-            bars = _tv_bars(tv_sym, "15", 200)
         except Exception:  # noqa: BLE001
             bars = None
     if bars is None and inst.get("yahoo"):

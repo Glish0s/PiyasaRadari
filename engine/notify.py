@@ -32,84 +32,59 @@ def telegram_send(cfg, text):
 
 
 def format_signal(sig):
-    """A+ sinyal raporu (Türkçe, kopyala-yapıştır kullanılabilir)."""
+    """Kısa sinyal mesajı: enstrüman + giriş/SL/TP (kısa; uzun gerekçe/tavsiye yok)."""
     dec = int(sig.get("decimals", 2))
     side = "LONG" if int(sig["dir"]) > 0 else "SHORT"
     p = sig["plan"] if "plan" in sig else sig
     tps = p["tps"]
-    e = float(p["entry"])
-    risk = float(p["risk"])
-    rp = (risk / e * 100.0) if e else 0.0
+    et = str(p.get("entry_type") or "")
+    tip = "limit" if et == "limit" else "piyasa"
     lines = [
-        f"{'🟢' if int(sig['dir']) > 0 else '🔴'} {sig['grade']} SİNYAL — {sig['name']} {side}",
-        f"Skor: {float(sig['score']):.0f}/100 · Kurgu: {sig['setup_label']}",
-        f"Giriş: {fmt_num(p['entry'], dec)} ({p['entry_type']})"
-        + (f" · bölge {fmt_num(p['entry_zone'][0], dec)}–{fmt_num(p['entry_zone'][1], dec)}" if p["entry_type"] == "limit" else ""),
-        f"SL: {fmt_num(p['sl'], dec)} · Risk: {fmt_num(risk, dec)} (%{rp:.2f})",
-        f"TP1: {fmt_num(tps[0]['price'], dec)} ({tps[0]['r']:.2f}R) · TP2: {fmt_num(tps[1]['price'], dec)} ({tps[1]['r']:.2f}R) · TP3: {fmt_num(tps[2]['price'], dec)} ({tps[2]['r']:.2f}R)",
-        f"R:R 1:{float(p['rr2']):.2f} · Pozisyon: {p['lots']} lot (risk {fmt_num(p['risk_usd'], 2)}$)",
-        f"İptal: {sig.get('invalidate_text', '')}",
-        f"Geçerlilik: {max(0, (int(sig['expires_at']) - int(sig['created_at'])) // 3600)} saat",
+        f"{sig.get('instrument') or sig.get('name')} {side}",
+        f"Giriş {fmt_num(p['entry'], dec)} ({tip}) · SL {fmt_num(p['sl'], dec)}",
+        f"TP1 {fmt_num(tps[0]['price'], dec)} · TP2 {fmt_num(tps[1]['price'], dec)}"
+        f" · TP3 {fmt_num(tps[2]['price'], dec)}",
     ]
-    for a in (sig.get("advice") or [])[:2]:
-        lines.append("Tavsiye: " + a)
-    fl = sig.get("flow") or {}
-    if fl.get("vol_ok") and (fl.get("vwap") is not None or fl.get("poc") is not None):
-        bits = []
-        if fl.get("vwap") is not None:
-            bits.append("VWAP " + fmt_num(fl["vwap"], dec))
-        if fl.get("poc") is not None:
-            bits.append("POC " + fmt_num(fl["poc"], dec))
-        if fl.get("rvol") is not None:
-            bits.append(f"RVOL {fl['rvol']:.1f}")
-        if bits:
-            lines.append("Order flow: " + " · ".join(bits))
-    if sig.get("reasons"):
-        lines.append("Gerekçe: " + "; ".join(sig["reasons"][:4]))
     return "\n".join(lines)
 
 
 EVENT_TITLES = {
     "FILLED": ("✅ Giriş doldu", 3, ["white_check_mark"]),
-    "TP1": ("🎯 TP1 alındı", 4, ["dart"]),
-    "TP2": ("🎯 TP2 alındı", 4, ["dart"]),
-    "TP3": ("🏁 TP3 alındı — kapatıldı", 4, ["checkered_flag"]),
-    "FULL": ("🏁 TP1 hedefi doldu — kapatıldı", 4, ["checkered_flag"]),
-    "SL": ("🛑 STOP oldu", 4, ["octagonal_sign"]),
-    "EXPIRED": ("⌛ Süresi doldu", 2, ["hourglass"]),
-    "MISSED": ("⏭️ Kaçırıldı (giriş dolmadan TP1)", 2, ["fast_forward"]),
-    "INVALID": ("❌ Geçersiz (kurgu bozuldu)", 3, ["no_entry"]),
+    "TP1": ("🎯 TP1", 4, ["dart"]),
+    "TP2": ("🎯 TP2", 4, ["dart"]),
+    "TP3": ("🏁 TP3", 4, ["checkered_flag"]),
+    "FULL": ("🏁 TP1 hedefi", 4, ["checkered_flag"]),
+    "SL": ("🛑 STOP", 4, ["octagonal_sign"]),
+    "EXPIRED": ("⌛ Süre doldu", 2, ["hourglass"]),
+    "MISSED": ("⏭️ Kaçtı (TP1)", 2, ["fast_forward"]),
+    "INVALID": ("❌ Geçersiz", 3, ["no_entry"]),
 }
 
 
 def event_notification(sig, kind):
+    """Kısa olay mesajı: enstrüman + sonuç (R / çıkış)."""
     dec = int(sig.get("decimals", 2))
     side = "LONG" if int(sig["dir"]) > 0 else "SHORT"
     title_base, prio, tags = EVENT_TITLES.get(kind, (kind, 3, ["bell"]))
+    code = sig.get("instrument") or sig.get("name")
+    title = f"{title_base} · {code} {side}"
     r = sig.get("r")
     rtxt = f"{float(r):+.2f}R" if r is not None else "—"
-    title = f"{title_base} · {sig['name']} {side}"
-    lines = [
-        f"{title}",
-        f"Sonuç: {rtxt} · Giriş {fmt_num(sig['entry'], dec)} · SL {fmt_num(sig['sl'], dec)}",
-    ]
-    tps = sig.get("tps") or []
-    if tps:
-        lines.append("Hedefler: " + " / ".join(f"{t['label']} {fmt_num(t['price'], dec)}" for t in tps))
+    ex = sig.get("exit")
+    ex_txt = f" · çıkış {fmt_num(ex, dec)}" if ex is not None else ""
     if kind == "FILLED":
-        parts = sig.get("portions") or [0.30, 0.40, 0.30]
-        try:
-            single = float(parts[0] or 0.0) >= 0.999
-        except Exception:  # noqa: BLE001
-            single = False
-        if single:
-            lines.append("Yönetim: tek hedef planı — TP1'de tüm pozisyonu kapat "
-                         "(başabaş kilidi: fiyat TP1'in yarısına gelince SL girişe +0,1R).")
-        else:
-            lines.append("Yönetim: TP1'de %30 kapat ve SL'yi başabaşa çek; TP2'de %40 kapat ve SL'yi TP1'e çek.")
-    if sig.get("advice"):
-        lines.append("Tavsiye: " + sig["advice"][0])
-    return title, "\n".join(lines), prio, tags
+        text = f"Giriş {fmt_num(sig['entry'], dec)} · SL {fmt_num(sig['sl'], dec)}"
+    elif kind in ("TP1", "TP2", "FULL", "TP3", "SL"):
+        text = rtxt + ex_txt
+    elif kind == "MISSED":
+        text = "Girişe değmeden TP1 göründü"
+    elif kind == "INVALID":
+        text = "Kurgu bozuldu (geçersiz)"
+    elif kind == "EXPIRED":
+        text = rtxt + " · süre doldu"
+    else:
+        text = rtxt
+    return title, text, prio, tags
 
 
 def notify_new(sig, cfg, diag):
@@ -120,7 +95,6 @@ def notify_new(sig, cfg, diag):
     acts = []
     if sig.get("snap_url"):
         acts.append({"action": "view", "label": "Grafiği gör", "url": sig["snap_url"]})
-        text += "\nGrafik: " + sig["snap_url"]
     if cfg.get("dashboard_url"):
         acts.append({"action": "view", "label": "Dashboard", "url": cfg["dashboard_url"]})
     res = ntfy_publish(cfg, title, text, priority=(5 if is_a_plus else 4),
@@ -131,7 +105,8 @@ def notify_new(sig, cfg, diag):
          "status": res.get("status"),
          "err": res.get("error") or (res.get("text") if not res.get("ok") else None)})
     if cfg.get("telegram_bot_token") and cfg.get("telegram_chat_id"):
-        tr = telegram_send(cfg, f"{title}\n\n{text}")
+        ttext = text + ("\n" + sig["snap_url"] if sig.get("snap_url") else "")
+        tr = telegram_send(cfg, f"{title}\n\n{ttext}")
         diag["notifications"].append({"kind": "telegram", "id": sig["id"], "ok": tr.get("ok")})
 
 

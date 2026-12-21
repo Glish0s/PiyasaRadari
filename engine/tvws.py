@@ -182,25 +182,36 @@ def _echo(ws, part):
 
 
 def _series_args(style, cs, sym_id, ser, symbol, resolution, n_bars):
-    """create_series argümanları — TradingView protokol varyantları (sırayla denenir)."""
+    """create_series argümanları — TradingView protokol varyantları (sırayla denenir).
+
+    tvdatafeed düzeni: [chart, seri, seri, sembol_id, çözünürlük, bar] — 3. arg seri adı,
+    4. arg resolve_symbol'da verilen sembol kimliği. (Eski denemelerde sembol kimliği 3.
+    argümandaydı → TV "unknown symbol id" diyordu.)"""
     r = str(resolution)
+    ri = int(r) if r.isdigit() else r
     if style == 0:
-        return [cs, ser, sym_id, ser, r, n_bars]
+        return [cs, ser, ser, sym_id, r, n_bars]
     if style == 1:
-        return [cs, ser, sym_id, r, n_bars]
+        return [cs, ser, ser, sym_id, ri, n_bars]
     if style == 2:
-        return [cs, sym_id, ser, r, n_bars]
+        return [cs, ser, ser, sym_id, r, n_bars, {"with_volume": True, "with_dividends": False}]
     if style == 3:
-        return [cs, ser, sym_id, "1", r, n_bars]
+        return [cs, ser, ser, sym_id, r, n_bars, ""]
     if style == 4:
-        return [cs, ser, symbol, ser, r, n_bars]
+        return [cs, ser, ser, symbol, r, n_bars]
     if style == 5:
-        return [cs, ser, symbol, r, n_bars]
+        return [cs, ser, sym_id, ser, r, n_bars]
     if style == 6:
-        return [cs, ser, sym_id, ser, r, n_bars, "regular"]
+        return [cs, ser, sym_id, r, n_bars]
     if style == 7:
-        return [cs, ser, sym_id, ser, int(r) if r.isdigit() else r, n_bars]
-    return [cs, ser, sym_id, ser, r, n_bars]
+        return [cs, sym_id, ser, r, n_bars]
+    if style == 8:
+        return [cs, ser, symbol, ser, r, n_bars]
+    if style == 9:
+        return [cs, ser, sym_id, "1", r, n_bars]
+    if style == 10:
+        return [cs, ser, sym_id, ser, r, n_bars, "regular"]
+    return [cs, ser, ser, sym_id, r, n_bars]
 
 
 def _attempt(symbol, resolution, n_bars, style, timeout):
@@ -320,7 +331,7 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
         raise TVError("sembol yok")
     total = time.time() + max(6.0, float(timeout))
     last = None
-    for style in range(9):
+    for style in range(12):
         left = total - time.time()
         if left < 1.2:
             break
