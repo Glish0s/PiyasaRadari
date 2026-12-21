@@ -742,7 +742,7 @@
    "bias": "SAT",
    "score": 63.3,
    "grade": "A",
-   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -911,7 +911,7 @@
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 55.1,
+   "score": 54.5,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1192,12 +1192,12 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 81.52,
+   "price": 81.48,
    "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 50.0,
-   "grade": "A",
+   "dir": 1,
+   "bias": "AL",
+   "score": 50.7,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -1218,7 +1218,7 @@
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
     "Skor eşiği (70) aşıldı",
-    "Trend uyumu (D1/H4/H1) (8/24)"
+    "Mum onayı (0/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -1238,10 +1238,67 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 81.83,
+    "entry": 81.22,
     "entry_type": "limit",
-    "sl": 82.28,
-    "tp2": 80.93,
+    "sl": 80.02,
+    "tp2": 83.64,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "US500",
+   "name": "S&P 500",
+   "tv": "OANDA:SPX500USD",
+   "price": 7402.0,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 50.5,
+   "grade": "B",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1
+   },
+   "rsi": 73.7,
+   "adx": 37.4,
+   "atr_pct": 31.0,
+   "supports": [
+    7382.93,
+    7347.12
+   ],
+   "resistance": [
+    7404.13,
+    7408.67
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (70) aşıldı",
+    "Mum onayı (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "yahoo",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 70,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 7404.13,
+    "poc": 7237.07,
+    "vah": 7279.76,
+    "val": 7044.98,
+    "rvol": 2.26,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 7382.93,
+    "entry_type": "limit",
+    "sl": 7363.1,
+    "tp2": 7422.58,
     "rr2": 2.0
    }
   },
