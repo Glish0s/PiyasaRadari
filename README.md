@@ -787,9 +787,20 @@ motor hatası**" bildirimi gider (ilk 5 hata özeti) — motor sessiz kalmaz.
 ### Sonuç ekranı
 
 Kapanan her sinyal `performance.json → history` içine yazılır (yön, giriş, SL, çıkış, durum, R,
-MFE/MAE, süre, not, kurgu, risk %). Dashboard'daki **Sonuçlar** panelinde liste halinde görünür;
-enstrüman filtresi seçilince liste, R eğrisi (filtrelenmiş R'lerden yeniden çizilir) ve öğrenme
-günlüğü de filtrelenir; günlük kayıtları sinyal `id`'siyle ilişkilendirilir.
+MFE/MAE, süre, not, kurgu, risk %, ayrıca **sıra** ve **sonuç grafiği**). Dashboard'daki
+**Sonuçlar** panelinde liste halinde görünür; enstrüman filtresi seçilince liste, R eğrisi
+(filtrelenmiş R'lerden yeniden çizilir) ve öğrenme günlüğü de filtrelenir; günlük kayıtları sinyal
+`id`'siyle ilişkilendirilir.
+
+**Doğrulama (sistem doğru mu, yanlış mı?)** — her kapanan sinyalin altında:
+- **Sıra**: motorun gördüğü olay sırası (ör. `Giriş → TP1 → Stop`) — TP1 stop'tan önce miymiş,
+  yoksa stop ilk mi gelmiş, doğrudan görünür (`seq` alanı).
+- **Sonuç grafiği**: kapanan sinyalin H1 mumları (son 120) giriş/SL/TP1-3 çizgileriyle PNG'ye
+  çizilir (`state/snaps/<sinyal>-sonuc.png`, `result_snap_url`); kartta küçük görsel, dokununca
+  büyük hâli açılır — kullanıcı kendi TradingView grafiğiyle karşılaştırıp kararı doğrulayabilir.
+- Grafik/sıra kaydı olmayan eski kapanışlar için motor geriye dönük grafik çizmeyi dener (barlar
+  son ~110 H1 barı içindeyse; TP seviyeleri eski kayıtta yoksa giriş/SL + çıkış ayarından türetilir
+  — yaklaşıktır). Yine de kayıt yoksa kartta "eski" rozeti görünür.
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

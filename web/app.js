@@ -596,6 +596,9 @@
     renderResults(perf);
   }
 
+  var SEQ_TR = { FILLED: "Giriş", TP1: "TP1", TP2: "TP2", TP3: "TP3", SL: "Stop",
+    FULL: "Hedef", EXPIRED: "Süre doldu", MISSED: "Kaçtı", INVALID: "İptal" };
+
   function resSeries(perf) {
     var list = (perf.history || []).slice();
     if (state.resFilter) list = list.filter(function (h) { return h.instrument === state.resFilter; });
@@ -624,6 +627,19 @@
       var dec = Number(h.decimals) || 2;
       var r = Number(h.r) || 0;
       var dur = Math.max(0, (Number(h.closed_at) || 0) - (Number(h.created_at) || 0)) / 3600;
+      var seq = String(h.seq || "");
+      var seqTxt = seq ? seq.split(">").map(function (k) { return SEQ_TR[k] || k; }).join(" → ") : "";
+      var snapU = h.result_snap_url || "";
+      var verify = seq
+        ? '<div class="res-verify"><span class="chip good">sıra</span> ' + esc(seqTxt) +
+          ' <span class="muted">· motor böyle gördü, grafikle karşılaştır</span></div>'
+        : (snapU
+          ? '<div class="res-verify"><span class="chip">grafik</span> <span class="muted">sıra kaydı yok — sonuç grafiğinden kontrol et</span></div>'
+          : '<div class="res-verify"><span class="chip">eski</span> <span class="muted">sıra/grafik kaydı yok — bundan sonraki kapanışlarda otomatik eklenir</span></div>');
+      var snapHTML = snapU
+        ? '<a class="res-snap-link" href="' + esc(snapU) + '" target="_blank" rel="noopener">' +
+          '<img class="res-snap" src="' + esc(snapU) + '" alt="sonuç grafiği ' + esc(h.name || h.instrument) + '" loading="lazy"></a>'
+        : "";
       return '<div class="res-item ' + (r > 0 ? "win" : (r < 0 ? "loss" : "be")) + '">' +
         '<span class="dir-pill ' + (Number(h.dir) > 0 ? "long" : "short") + '">' + (Number(h.dir) > 0 ? "▲" : "▼") + '</span>' +
         '<span class="res-name">' + esc(h.name || h.instrument) + '</span>' +
@@ -633,6 +649,7 @@
         '<span class="res-r ' + (r > 0 ? "pos" : (r < 0 ? "neg" : "")) + '">' + fmtR(r) + '</span>' +
         '<span class="res-mfe muted">MFE ' + fmtR(h.mf_r) + ' · MAE ' + fmtR(h.ma_r) + '</span>' +
         '<span class="muted">' + dur.toFixed(1) + ' sa</span>' +
+        verify + snapHTML +
         '</div>';
     }).join("");
     if (state.resFilter) {
@@ -1042,11 +1059,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "11") {
-      fl.setAttribute("data-ver", "11");
+    if (fl && fl.getAttribute("data-ver") !== "12") {
+      fl.setAttribute("data-ver", "12");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 11';
+        'sürüm 12';
     }
   }
 

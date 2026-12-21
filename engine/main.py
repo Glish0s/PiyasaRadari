@@ -296,7 +296,21 @@ def main():
                 ev = []
             for kind, ts in ev:
                 events_all.append((sig, kind, ts))
+                s0_ = str(sig.get("seq") or "")
+                sig["seq"] = (s0_ + ">" if s0_ else "") + str(kind)
         if sig.get("status") in TERMINAL:
+            # sonuç grafiği: kapanan sinyalin yolu (giriş/SL/TP1-3 işaretli) — doğrulama için
+            try:
+                if (bool(cfg.get("snapshots", True)) and not sig.get("result_snap_url")
+                        and mk and mk.get("h1")):
+                    sb_s = (cfg.get("snap_base")
+                            or "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/").rstrip("/") + "/"
+                    rel_s = f"state/snaps/{sig['id']}-sonuc.png"
+                    if snapshot.render_signal(sig, mk["h1"], os.path.join(root, rel_s)):
+                        sig["result_snap"] = rel_s
+                        sig["result_snap_url"] = sb_s + rel_s
+            except Exception as e:  # noqa: BLE001
+                diag["errors"].append(f"{sig.get('id')} sonuc gorsel: {repr(e)[:140]}")
             if counted_signal(sig):
                 try:
                     update_performance(perf, sig, cfg)
@@ -307,6 +321,51 @@ def main():
                 append_jsonl(hist_path, sig)
         else:
             active.append(sig)
+
+    # --- 1.2) sonuç doğrulama grafiği (geriye dönük): grafiği olmayan kapanmış sinyaller ---
+    try:
+        if bool(cfg.get("snapshots", True)):
+            sb_h = (cfg.get("snap_base")
+                    or "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/").rstrip("/") + "/"
+            ex_ = cfg.get("exits") or {}
+            for h_ in (perf.get("history") or [])[-15:]:
+                if not isinstance(h_, dict) or h_.get("result_snap_url"):
+                    continue
+                mk_ = markets.get(h_.get("instrument"))
+                if not mk_ or not mk_.get("h1"):
+                    continue
+                bars_h = mk_["h1"]
+                c_at = int(h_.get("created_at") or 0)
+                cl_at = int(h_.get("closed_at") or 0)
+                if not c_at or not cl_at:
+                    continue
+                # barlar işlem penceresini kapsamalı ve kapanış son ~110 H1 barı içinde olmalı
+                # (render_signal son 120 barı çizer)
+                if bars_h[0]["t"] > c_at or bars_h[-1]["t"] + 3600 < cl_at:
+                    continue
+                if bars_h[-1]["t"] - cl_at > 110 * 3600:
+                    continue
+                dir_ = int(h_.get("dir") or 1)
+                ent_ = float(h_.get("entry") or 0)
+                sl_ = float(h_.get("sl") or 0)
+                rk_ = abs(ent_ - sl_)
+                tps_ = h_.get("tps")
+                ok_tps = (isinstance(tps_, list) and len(tps_) >= 3
+                          and isinstance(tps_[0], dict) and tps_[0].get("price"))
+                if not ok_tps:
+                    # eski kayıtta TP yok: giriş/SL ve çıkış ayarından türet (yaklaşık)
+                    tps_ = [
+                        {"label": "TP1", "price": round(ent_ + dir_ * rk_ * float(ex_.get("tp1_r", 0.5) or 0.5), 6)},
+                        {"label": "TP2", "price": round(ent_ + dir_ * rk_ * float(ex_.get("tp2_r", 2.0) or 2.0), 6)},
+                        {"label": "TP3", "price": round(ent_ + dir_ * rk_ * float(ex_.get("tp3_r", 3.2) or 3.2), 6)},
+                    ]
+                sig_draw = {"id": h_.get("id"), "dir": dir_, "entry": ent_, "sl": sl_, "tps": tps_}
+                rel_h = f"state/snaps/{h_.get('id')}-sonuc.png"
+                if snapshot.render_signal(sig_draw, bars_h, os.path.join(root, rel_h)):
+                    h_["result_snap"] = rel_h
+                    h_["result_snap_url"] = sb_h + rel_h
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("sonuc gorsel geriye: " + repr(e)[:140])
 
     # --- 1.5) kayıp otopsisi: her STOP için internet araştırmalı rapor + kural ---
     # (yeni sinyallerden ÖNCE çalışır ki o kayıptan doğan koruma aynı taramada geçerli olsun)

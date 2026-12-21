@@ -350,6 +350,9 @@ def update_performance(perf, sig, cfg):
         "mf_r": sig.get("mf_r"), "ma_r": sig.get("ma_r"),
         "created_at": sig.get("created_at"), "closed_at": sig.get("closed_at") or int(time.time()),
         "decimals": sig.get("decimals", 2), "risk_pct": sig.get("risk_pct"),
+        "seq": sig.get("seq"), "result_snap": sig.get("result_snap"),
+        "result_snap_url": sig.get("result_snap_url"),
+        "tps": [{"label": t.get("label"), "price": t.get("price")} for t in (sig.get("tps") or [])[:3]],
     })
     if len(hist) > 60:
         del hist[:-60]
