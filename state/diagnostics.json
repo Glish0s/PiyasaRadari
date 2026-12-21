@@ -1,37 +1,37 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797864253,
+ "started": 1797864553,
  "errors": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 59.7,
+   "score": 57.0,
    "grade": "A",
    "dir": -1,
    "warnings": [
     "tradingview: style 8: ['cs_1', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_1, s1, 60, 300]\"']",
-    "tv fiyat farkı: yahoo 3640.7 → tv 3625.085",
-    "Spot baz düzeltmesi uygulandı: +3.04 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 3645.8 → tv 3633.905",
+    "Spot baz düzeltmesi uygulandı: -3.29 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 59.4,
+   "score": 57.4,
    "grade": "A",
    "dir": -1,
    "warnings": [
     "tradingview: style 8: ['cs_1', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_1, s1, 60, 300]\"']",
-    "tv fiyat farkı: yahoo 42.41 → tv 42.0405",
-    "Spot baz düzeltmesi uygulandı: +0.20 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 42.405 → tv 42.1895",
+    "Spot baz düzeltmesi uygulandı: -0.11 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "yahoo",
-   "score": 55.5,
+   "score": 55.4,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -53,18 +53,18 @@
   "US30": {
    "ok": true,
    "source": "yahoo",
-   "score": 46.4,
+   "score": 48.9,
    "grade": "B",
-   "dir": -1,
+   "dir": 1,
    "warnings": [
     "tradingview: art arda hata (bu taramada atlandı)",
-    "tv fiyat farkı: yahoo 50257.0 → tv 49715.9811"
+    "tv fiyat farkı: yahoo 50181.0 → tv 49811.9707"
    ]
   },
   "EURUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 49.9,
+   "score": 51.2,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -74,7 +74,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 57.8,
+   "score": 58.5,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -84,7 +84,7 @@
   "USDJPY": {
    "ok": true,
    "source": "yahoo",
-   "score": 62.5,
+   "score": 61.2,
    "grade": "A",
    "dir": 1,
    "warnings": [
@@ -94,7 +94,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 56.9,
+   "score": 58.8,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -104,7 +104,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 52.5,
+   "score": 53.8,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -112,7 +112,7 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 50.2,
+   "score": 48.2,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -130,7 +130,7 @@
   "DXY": {
    "ok": true,
    "source": "yahoo",
-   "score": 53.8,
+   "score": 53.1,
    "grade": "A",
    "dir": 1,
    "warnings": [
@@ -138,8 +138,23 @@
    ]
   }
  },
- "notifications": [],
- "duration": 53.3,
+ "notifications": [
+  {
+   "kind": "FILLED",
+   "id": "XAGUSD-S-1797862752",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_FILLED",
+   "id": "P-XAGUSD-S-1797862752",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 59.6,
  "selftest": {
   "ok": true,
   "checks": [
@@ -246,7 +261,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797864253), ('TP1', 1797864253), ('TP2', 1797867853), ('TP3', 1797871453)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797864553), ('TP1', 1797864553), ('TP2', 1797868153), ('TP3', 1797871753)]"
    },
    {
     "name": "ince yol TP once",
@@ -346,19 +361,22 @@
   ],
   "errors": []
  },
- "skipped": [
-  "USDJPY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 62 < 74)",
-  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64848 · TP1 0,64851)",
-  "US100: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 52 < 76)",
-  "ETHUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "EURUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ "fixes": [
+  "XAGUSD-S-1797862752 açık sinyal grafikle tazelendi: FILLED"
  ],
- "finished": 1797864306,
+ "skipped": [
+  "USDJPY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 61 < 74)",
+  "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "XAUUSD: geç kalmış: giriş 3.646,48 fiyattan 1.14 ATR uzakta (> 1.0) — geri çekilme çok uzak",
+  "US100: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 54 < 76)",
+  "EURUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "ETHUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1797864612,
  "signals": {
   "active": 3,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
