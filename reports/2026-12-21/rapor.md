@@ -1,19 +1,20 @@
 # Gün Sonu Raporu — 21 Aralık 2026 Pazartesi
 
-**Bugün kâğıt hesap 43,01 $ kazandı.**
-7 işlem kapandı: 4 kârlı, 0 zararlı, 3 başabaş · 10 yeni sinyal
+**Bugün kâğıt hesap 193,90 $ kaybetti.**
+26 işlem kapandı: 13 kârlı, 5 zararlı, 8 başabaş · 29 yeni sinyal
 
-- **Bugün:** +43,01 $ (7 işlem kapandı)
-- **Kâğıt hesap:** 5.035,43 $ (başlangıçtan +35,43 $)
-- **Bugün kazanan:** 4 / 7 (kârlı / kapanan)
+- **Bugün:** -193,90 $ (26 işlem kapandı)
+- **Kâğıt hesap:** 4.798,52 $ (başlangıçtan -201,48 $)
+- **Bugün kazanan:** 13 / 26 (kârlı / kapanan)
 - **Açık sinyal:** 3 (toplam risk %3,0)
 
 ## Bugün ne oldu?
-- Bugün 7 işlem kapandı: 4 tanesi kârlı, 0 tanesi zararlı, 3 tanesi başabaş.
-- Bugün 10 yeni sinyal açıldı.
+- Bugün 26 işlem kapandı: 13 tanesi kârlı, 5 tanesi zararlı, 8 tanesi başabaş.
+- Bugün 29 yeni sinyal açıldı.
 - En iyi işlem: Dolar AL, 37,26 $ kazandırdı.
+- En kötü işlem: Dolar AL, 250,00 $ kaybettirdi.
 - Şu an 3 açık sinyal var (toplam risk %3,0).
-- Hesap 5.035,43 $ oldu (başlangıçtan +35,43 $).
+- Hesap 4.798,52 $ oldu (başlangıçtan -201,48 $).
 
 ## Hatalar ve çözümü
 - Sorun yok — motor, veri ve bildirimlerde her şey yolunda.
@@ -22,18 +23,38 @@
 
 | İşlem | Yön | Sonuç | Kâr/Zarar |
 |---|---|---|---|
+| Dolar | AL | zararla kapandı | -250,00 $ (-1,00R) |
 | Dolar | AL | zararla kapandı | +37,26 $ (+0,10R) |
+| Gümüş | SAT | hedefe ulaştı, kârla kapandı | +19,00 $ (+0,50R) |
+| Ham Petrol (WTI) | SAT | zararla kapandı | -11,20 $ (-1,00R) |
+| Gümüş | SAT | zararla kapandı | +4,22 $ (+0,10R) |
+| Gümüş | SAT | zararla kapandı | +4,16 $ (+0,10R) |
 | Altın | SAT | zararla kapandı | +3,90 $ (+0,10R) |
+| Sterlin | SAT | zararla kapandı | -2,10 $ (-1,00R) |
+| Euro | SAT | zararla kapandı | -1,91 $ (-1,00R) |
+| Dolar Endeksi | AL | zararla kapandı | -1,40 $ (-1,00R) |
 | Bitcoin | SAT | zararla kapandı | +1,14 $ (+0,10R) |
 | Euro | SAT | hedefe ulaştı, kârla kapandı | +0,71 $ (+0,50R) |
+| Sterlin | SAT | hedefe ulaştı, kârla kapandı | +0,62 $ (+0,50R) |
+| Sterlin | SAT | hedefe ulaştı, kârla kapandı | +0,62 $ (+0,50R) |
+| Dolar Endeksi | AL | hedefe ulaştı, kârla kapandı | +0,43 $ (+0,49R) |
+| Dolar Endeksi | AL | zararla kapandı | +0,25 $ (+0,10R) |
+| Sterlin | SAT | zararla kapandı | +0,21 $ (+0,10R) |
+| Euro | SAT | zararla kapandı | +0,19 $ (+0,10R) |
 | Altın | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
 | Sterlin | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
 | Bitcoin | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
+| Dolar Endeksi | AL | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
+| Dolar Endeksi | AL | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
+| Nasdaq 100 | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
+| Nasdaq 100 | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
+| S&P 500 | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
 
 ## Yarın için
-- Ethereum için yeni SAT sinyalde gereken skor 6 puan daha yüksek (geçici koruma).
-- Ethereum için yeni SAT sinyalde gereken skor 8 puan daha yüksek (geçici koruma).
 - Bitcoin için yeni SAT sinyalde gereken skor 6 puan daha yüksek (geçici koruma).
+- Dolar için yeni AL sinyalde gereken skor 4 puan daha yüksek (geçici koruma).
+- Ham Petrol (WTI) için REVERSAL kurgusu kısa süre devre dışı (geçici koruma).
+- Ham Petrol (WTI) için yeni SAT sinyalde gereken skor 8 puan daha yüksek (geçici koruma).
 
 Rapor (grafiklerle): https://raw.githack.com/Glish0s/PiyasaRadari/main/reports/2026-12-21/rapor.html
 
