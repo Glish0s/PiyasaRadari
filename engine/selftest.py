@@ -151,6 +151,26 @@ def run():
             ks = [k for k, _ in ev2]
             chk("ince yol TP once", "TP1" in ks and sig2.get("r") is not None and sig2["r"] > 0.0,
                 f"{ks} r={sig2.get('r')} durum={sig2.get('status')}")
+            # açık sinyal doğrulaması: panelde "Pozisyon açık / TP yok" kalmış açık sinyal,
+            # karar anından itibaren 15 dk yoluyla baştan ölçülünce TP1 yakalanır, panel tazelenir
+            import verify as verify_mod
+            sig3 = {"id": "S3", "dir": 1, "entry": 100.0, "sl": 98.0, "invalid": 97.5,
+                    "risk": 2.0, "tps": [{"label": "TP1", "price": 102.0, "r": 1.0, "portion": 0.3},
+                                         {"label": "TP2", "price": 104.0, "r": 2.0, "portion": 0.4},
+                                         {"label": "TP3", "price": 106.4, "r": 3.2, "portion": 0.3}],
+                    "portions": [0.3, 0.4, 0.3], "entry_type": "limit",
+                    "status": "FILLED", "stage": 0, "filled": True, "filled_at": now - 3600,
+                    "seq": "FILLED", "last_bar_t": now - 3500, "created_at": now - 3600,
+                    "expires_at": now + 3600}
+            f15b = [
+                {"t": now - 2700, "o": 100.2, "h": 100.5, "l": 99.9, "c": 100.1, "v": 1.0},
+                {"t": now - 1800, "o": 100.1, "h": 102.4, "l": 99.8, "c": 102.2, "v": 1.0},
+            ]
+            ev3 = verify_mod.replay_open(sig3, h1b, 100.4, now - 900, f15b)
+            k3 = [k for k, _ in ev3]
+            chk("acik sinyal dogrulama", k3 == ["TP1"] and sig3.get("stage") == 1
+                and sig3.get("status") == "TP1" and str(sig3.get("seq") or "") == "FILLED",
+                f"{k3} durum={sig3.get('status')} seq={sig3.get('seq')}")
             # --- order flow testleri ---
             of = orderflow.build(bars)
             chk("order flow paketi", of is not None and "cvd" in of and len(of["cvd"]) == len(of["bars"]))

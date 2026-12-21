@@ -179,8 +179,13 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
         stage = int(sig.get("stage", 0))
         cur_sl = cur_sl_at(stage)
         if risk > 0:
-            fav = (hi - entry) * d / risk
-            adv = (lo - entry) * d / risk
+            if d > 0:
+                fav = (hi - entry) / risk
+                adv = (lo - entry) / risk
+            else:
+                # short: lehte = fiyat aşağı (entry - lo), aleyhte = fiyat yukarı (entry - hi)
+                fav = (entry - lo) / risk
+                adv = (entry - hi) / risk
             sig["mf_r"] = max(float(sig.get("mf_r", 0.0)), round(fav, 3))
             sig["ma_r"] = min(float(sig.get("ma_r", 0.0)), round(adv, 3))
         tp_i = None

@@ -499,7 +499,7 @@ engine/
   report_view.py             gün sonu raporu çizimi (HTML + satır içi SVG, Markdown, PNG)
   daily_report.py            gün sonu raporu: topla → reports/<gün>/ yaz → mesaj gönder (dashboard'sız)
   main.py                    orkestrasyon (tek tarama) + portföy risk kalkanı + görsel + hata bildirimi
-  verify.py                  grafik doğrulama (5 dk): kapanan sinyalleri 15 dk yoluyla ölç, yanlış kaydı düzelt
+  verify.py                  grafik doğrulama (5 dk): açık sinyalleri baştan ölç/tazele, kapananı düzelt
   watch.py                   nöbetçi: ~5,5 saat ayakta kalıp 5 dakikada bir main.py koşar (cron az tetikliyor)
   backtest.py                walk-forward geçmiş test (son ~2 yıl)
   selftest.py                ağsız kendi kendini test
@@ -806,10 +806,16 @@ MFE/MAE, süre, not, kurgu, risk %, ayrıca **sıra** ve **sonuç grafiği**). D
 ### 5 dakikalık grafik doğrulama (canlı + düzeltme)
 
 Tarama artık **5 dakikada bir** döner (`engine/watch.py` adım 300 sn; nöbetçi koşu ~5,5 saat):
+- **Açık sinyal doğrulaması** (`verify.replay_open`): her taramada açık sinyal **karar
+  anından itibaren** TradingView anlık fiyatı + 15 dk barlarla baştan ölçülür: dolum, TP1-3,
+  SL, MFE/MAE ve en iyi fiyat tazelenir. Panelde eksik kalan seviye (ör. fiyat TP1'e değmiş
+  ama sinyal hâlâ "Pozisyon açık" görünüyor) yakalanırsa sinyal güncellenir ve yeni olay
+  (`🎯 TP1 alındı` / `🛑 STOP oldu` …) bildirilir; kapanan sinyalin sonuç grafiği çizilir.
+  Piyasa girişli sinyaller doğuştan "Pozisyon açık" (`FILLED`) sayılır.
 - **Açık sinyal kontrol grafiği**: her taramada `state/snaps/<sinyal>-kontrol.png` tazelenir
-  (`control_snap_url`; sinyal kartında "5 dk kontrol — her taramada tazelenir"). TradingView anlık
-  fiyatı + 15 dk barlar giriş/SL/TP1-3 seviyeleriyle kıyaslanır: TP'ye değince panel güncellenir,
-  stopa değince kapanır. Görsel aynı veriden çizildiği için değişmediyse commit'e girmez.
+  (`control_snap_url`; sinyal kartında "5 dk kontrol — her taramada tazelenir"). TradingView
+  anlık fiyatı + 15 dk barlar giriş/SL/TP1-3 seviyeleriyle kıyaslanır. Görsel aynı veriden
+  çizildiği için değişmediyse commit'e girmez.
 - **Kapanmış sinyal düzeltmesi** (`engine/verify.py`): son ~36 saatte kapanmış sinyaller
   (history.jsonl) 15 dk yoluyla **baştan** simüle edilir — fiyat önce TP'ye mi SL'ye mi değmiş?
   Kayıtlı sonuç farklıysa (ör. "SL" yazılmış ama önce TP'ye değmişse) kayıt düzeltilir:

@@ -1,8 +1,10 @@
-"""Grafik doğrulama — her 5 dakikalık taramada kapanan sinyalleri yeniden ölçüp düzeltir.
+"""Grafik doğrulama — her 5 dakikalık taramada sinyalleri yeniden ölçüp düzeltir.
 
-- Açık sinyallerin kontrol grafiği her taramada tazelenir (`state/snaps/<id>-kontrol.png`):
-  TradingView anlık fiyatı + 15 dakikalık barlar, giriş/SL/TP1-3 seviyeleriyle kıyaslanır;
-  TP'ye değince panel güncellenir, stopa değince kapanır.
+- Açık sinyaller her taramada **karar anından itibaren baştan ölçülür** (`replay_open`):
+  TradingView anlık fiyatı + 15 dakikalık barlar giriş/SL/TP1-3 seviyeleriyle kıyaslanır;
+  dolum, TP1-3, SL, MFE/MAE ve en iyi fiyat tazelenir. Panelde eksik kalmış seviye (ör.
+  TP1'e değmiş ama hâlâ "Pozisyon açık" görünen) yakalanırsa sinyal güncellenir, yeni
+  olaylar bildirilir; kontrol grafiği `state/snaps/<id>-kontrol.png` her taramada tazelenir.
 - Son ~36 saatte kapanmış sinyaller (history.jsonl — kalıcı kayıt) 15 dakikalık barlarla
   **baştan simüle edilir**: fiyat önce TP'ye mi SL'ye mi değmiş? Kayıtlı sonuç (status/R)
   farklıysa (ör. TP önce vurulmuş ama "SL" yazılmışsa) kayıt düzeltilir:
@@ -37,6 +39,75 @@ PLAIN_OUTCOME = {
 
 def _plain(st):
     return PLAIN_OUTCOME.get(str(st or ""), str(st or ""))
+
+
+# baştan ölçümde sinyalden kopyalanacak durum alanları (sıra `seq` main'de eklenir)
+STATE_KEYS = ("status", "stage", "filled", "filled_at", "closed_at", "exit", "r",
+              "last_bar_t", "best_px", "be_moved", "mf_r", "ma_r", "fine_on")
+
+
+def _seq_kinds(v):
+    return [k for k in str(v or "").split(">") if k]
+
+
+def fresh_state(sig, c_at):
+    """Sinyali karar anındaki hâline döndürür (kopya) — baştan ölçüm için.
+
+    Piyasa girişi anında doludur (`FILLED`); limit girişte girişin dolması beklenir."""
+    s = dict(sig)
+    s["status"] = "ACTIVE"
+    s["stage"] = 0
+    s["r"] = None
+    s["exit"] = None
+    s["closed_at"] = None
+    s["last_bar_t"] = c_at
+    s["best_px"] = None
+    s["be_moved"] = False
+    s["mf_r"] = 0.0
+    s["ma_r"] = 0.0
+    s["fine_on"] = False
+    s["seq"] = None
+    if str(s.get("entry_type") or "") == "market":
+        s["filled"] = True
+        s["filled_at"] = c_at
+        s["status"] = "FILLED"
+    else:
+        s["filled"] = False
+        s["filled_at"] = None
+    return s
+
+
+def _replay(s, h1, price, now, fine=None, live=None):
+    """Baştan ölçüm simülasyonu: piyasa girişli sinyalde dolum olayı başta sayılır
+    (sıra kaydı `FILLED>...` olsun diye). Döner: [(kind, t)]"""
+    ev = simulate_signal(s, h1 or [], price, now, fine=fine, live=live)
+    if str(s.get("entry_type") or "") == "market":
+        ev = [("FILLED", int(s.get("filled_at") or s.get("created_at") or now))] + list(ev)
+    return ev
+
+
+def replay_open(sig, h1, price, now, fine, live=None):
+    """Açık sinyali karar anından itibaren 15 dk yoluyla (varsa canlı fiyatla) baştan ölçer.
+
+    Kapanmış kayıtlardaki gibi: saklanan sıra (`seq`) yeni ölçümün başıysa sinyalin durumu
+    yerinde tazelenir (dolum, TP1-3, SL, MFE/MAE, en iyi fiyat) ve **yalnız yeni olaylar**
+    döner; sıra kaydını çağıran (main) ekler. İnce barlar sinyalin başlangıcını kapsamıyorsa
+    ya da saklanan sıra yeni ölçümle uyuşmuyorsa (ör. canlı fiyatla görülen ama 15 dk
+    barında olmayan TP) saklanan korunur, eski artımlı ilerletme yapılır.
+
+    Döner: [(kind, t)] — yalnız yeni olaylar."""
+    c_at = int(sig.get("created_at") or 0)
+    old_kinds = _seq_kinds(sig.get("seq"))
+    if fine and c_at and int(fine[0]["t"]) <= c_at + 900:
+        s_ = fresh_state(sig, c_at)
+        ev_all = _replay(s_, h1, price, now, fine=fine, live=live)
+        new_kinds = [k for k, _ in ev_all]
+        if new_kinds[:len(old_kinds)] == old_kinds:
+            for k_ in STATE_KEYS:
+                if k_ in s_:
+                    sig[k_] = s_.get(k_)
+            return ev_all[len(old_kinds):]
+    return simulate_signal(sig, h1 or [], price, now, fine=fine, live=live)
 
 
 def verify_closed(root, cfg, watchlist, markets, perf, now, diag=None):
@@ -87,25 +158,8 @@ def verify_closed(root, cfg, watchlist, markets, perf, now, diag=None):
             c_at = int(rec.get("created_at") or 0)
             if not c_at or fine[0]["t"] > c_at + 900:
                 continue  # ince barlar işlem penceresini kapsamıyor (çok eski kayıt)
-            s = dict(rec)
+            s = fresh_state(rec, c_at)
             # simülasyonu baştan kur: karar anından itibaren 15 dk yoluyla ilerlet
-            s["status"] = "ACTIVE"
-            s["stage"] = 0
-            s["r"] = None
-            s["exit"] = None
-            s["closed_at"] = None
-            s["last_bar_t"] = c_at
-            s["best_px"] = None
-            s["be_moved"] = False
-            s["mf_r"] = 0.0
-            s["ma_r"] = 0.0
-            s["fine_on"] = False
-            if str(s.get("entry_type") or "") == "market":
-                s["filled"] = True
-                s["filled_at"] = c_at
-            else:
-                s["filled"] = False
-                s["filled_at"] = None
             tps_ = s.get("tps")
             ok_tps = (isinstance(tps_, list) and len(tps_) >= 3
                       and isinstance(tps_[0], dict) and tps_[0].get("price"))
@@ -131,8 +185,7 @@ def verify_closed(root, cfg, watchlist, markets, perf, now, diag=None):
             if not fine_use:
                 continue
             px_use = float(fine_use[-1]["c"])
-            ev = simulate_signal(s, mk.get("h1") or [], px_use, closed_at,
-                                 fine=fine_use, live=None)
+            ev = _replay(s, mk.get("h1") or [], px_use, closed_at, fine=fine_use)
             new_st = s.get("status")
             new_r = s.get("r")
             old_st = rec.get("status")

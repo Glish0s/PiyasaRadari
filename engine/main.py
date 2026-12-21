@@ -123,9 +123,10 @@ def build_signal(res, cfg, now):
         "invalidate_text": res["invalidate_text"],
         "scenarios": res["scenarios"], "advice": res["advice"], "reasons": res["reasons"],
         "factors": res["factors"], "factor_shares": res.get("factor_shares") or {},
-        "status": "ACTIVE", "stage": 0,
+        "status": "FILLED" if p["entry_type"] == "market" else "ACTIVE", "stage": 0,
         "filled": p["entry_type"] == "market",
         "filled_at": now if p["entry_type"] == "market" else None,
+        "seq": "FILLED" if p["entry_type"] == "market" else None,
         "last_bar_t": now, "source": res.get("source"),
         "ma_r": 0.0, "mf_r": 0.0,
         "risk_pct": round(float(cfg.get("risk_percent") or 1.0), 3),
@@ -288,10 +289,12 @@ def main():
                     fine_cache[iid] = fb
                 fine = fine_cache.get(iid) or None
             try:
-                # tv_price (TradingView anlık fiyatı) "live" olarak geçer: son kapanmış barın
-                # ardından o anki fiyatla da dolum/TP/SL kontrol edilir (gecikmeyi kapatır)
-                ev = simulate_signal(sig, bars_, mk["price"], now,
-                                     fine=fine, live=mk.get("tv_price"))
+                # 5 dk doğrulama (AÇIK sinyaller de): karar anından itibaren 15 dk yolu +
+                # TradingView anlık fiyatıyla baştan ölçülür; dolum/TP1-3/SL, MFE/MAE ve en iyi
+                # fiyat tazelenir, panelde eksik kalan seviye yakalanırsa sinyal güncellenir.
+                # (ince barlar başlangıcı kapsamıyorsa eski artımlı ilerletme yapılır)
+                ev = verify.replay_open(sig, bars_, mk["price"], now, fine,
+                                        live=mk.get("tv_price"))
             except Exception as e:  # noqa: BLE001
                 diag["errors"].append(f"{sig.get('id')} sim: {repr(e)[:160]}")
                 ev = []
@@ -299,6 +302,12 @@ def main():
                 events_all.append((sig, kind, ts))
                 s0_ = str(sig.get("seq") or "")
                 sig["seq"] = (s0_ + ">" if s0_ else "") + str(kind)
+            if ev:
+                # açık sinyalin paneli grafik doğrulamayla tazelendi (gecikmiş dolum/TP/SL yakalandı)
+                k_txt = ">".join(k for k, _ in ev)
+                diag.setdefault("fixes", []).append(
+                    "%s açık sinyal grafikle tazelendi: %s" % (sig.get("id"), k_txt))
+                print("acik sinyal tazelendi: %s %s" % (sig.get("id"), k_txt))
         if sig.get("status") in TERMINAL:
             # sonuç grafiği: kapanan sinyalin yolu (giriş/SL/TP1-3 işaretli) — doğrulama için
             try:
@@ -488,6 +497,8 @@ def main():
     for sig, kind, ts in events_all:
         if kind not in ("FILLED", "TP1", "TP2", "TP3", "FULL", "SL", "EXPIRED", "MISSED", "INVALID"):
             continue
+        if kind == "FILLED" and str(sig.get("entry_type") or "") == "market":
+            continue  # piyasa girişi: yeni sinyal bildirimi girişin anında dolduğunu söyler
         try:
             notify_event(sig, kind, cfg, diag)
         except Exception as e:  # noqa: BLE001
