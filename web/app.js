@@ -630,6 +630,13 @@
       var seq = String(h.seq || "");
       var seqTxt = seq ? seq.split(">").map(function (k) { return SEQ_TR[k] || k; }).join(" → ") : "";
       var snapU = h.result_snap_url || "";
+      var stTxt = String(h.status || "");
+      var stCls = stTxt === "SL" ? "bad" : "good";
+      if (stTxt === "SL" && r > 0.05) {
+        // TP1 alındı, kalan başabaş (veya kilitli) stoptan kapandı → kâr yazması normal
+        stTxt = "TP1 → Stop";
+        stCls = "";
+      }
       var verify = seq
         ? '<div class="res-verify"><span class="chip good">sıra</span> ' + esc(seqTxt) +
           ' <span class="muted">· motor böyle gördü, grafikle karşılaştır</span></div>'
@@ -645,7 +652,7 @@
         '<span class="res-name">' + esc(h.name || h.instrument) + '</span>' +
         '<span class="chip">' + esc(h.grade || "") + '</span>' +
         '<span class="res-px">' + fmt(h.entry, dec) + ' → ' + fmt(h.exit != null ? h.exit : h.sl, dec) + '</span>' +
-        '<span class="chip ' + (h.status === "SL" ? "bad" : "good") + '">' + esc(h.status || "") + '</span>' +
+        '<span class="chip ' + stCls + '">' + esc(stTxt) + '</span>' +
         '<span class="res-r ' + (r > 0 ? "pos" : (r < 0 ? "neg" : "")) + '">' + fmtR(r) + '</span>' +
         '<span class="res-mfe muted">MFE ' + fmtR(h.mf_r) + ' · MAE ' + fmtR(h.ma_r) + '</span>' +
         '<span class="muted">' + dur.toFixed(1) + ' sa</span>' +
