@@ -287,10 +287,22 @@ def _attempt(symbol, resolution, n_bars, style, timeout):
                 if m == "series_error":
                     raise TVError("seri hatası: " + str(js.get("p"))[:100])
                 if m in ("timescale_update", "du"):
+                    # TV biçimi: p = [cs, {"sds_1": {"ns": ..., "s": [{"i": 0, "v": [t,o,h,l,c,vol]}]}}]
+                    # ya da p = [cs, "sds_1", {"sds_1": {...}}] — her iki biçimde de sözlükteki
+                    # serinin "s" listesi (veya doğrudan liste) bar tutar.
                     p = js.get("p") or []
-                    if len(p) >= 3 and isinstance(p[2], dict):
-                        for _k, arr in p[2].items():
-                            if not isinstance(arr, list):
+                    for el in p:
+                        groups = []
+                        if isinstance(el, dict):
+                            groups = list(el.values())
+                        elif isinstance(el, list):
+                            groups = [el]
+                        for g in groups:
+                            if isinstance(g, dict):
+                                arr = g.get("s") or g.get("bars") or []
+                            elif isinstance(g, list):
+                                arr = g
+                            else:
                                 continue
                             for it in arr:
                                 if not isinstance(it, dict):
