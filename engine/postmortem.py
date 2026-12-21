@@ -844,22 +844,38 @@ def process(root, cfg, watchlist, loss_sigs, markets, now, diag=None):
     changed = False
     # Rapor güncellenirken (phase: update) trade kopyasında r yoktu → raporun r'si
     # kayboluyordu (panelde +0,00R). Eksik r'yi geçmiş kaydından tamamla; trade'e de yaz.
+    # Grafik doğrulama sonucu sonradan değiştirdiyse (ör. STOP → TP1/FULL) stop raporu
+    # arşivlenir: korumaları ve sebep sayacı geri alınır (kayıp sayılmaz).
     try:
-        hist_r = {}
+        hist = {}
         for rec in read_jsonl(os.path.join(root, "state", "history.jsonl")):
-            if isinstance(rec, dict) and rec.get("id") and rec.get("filled") \
-                    and rec.get("r") is not None:
-                hist_r[rec["id"]] = round(float(rec["r"]), 3)
+            if isinstance(rec, dict) and rec.get("id"):
+                hist[rec["id"]] = rec
         for rep in store.get("reports") or []:
-            if not isinstance(rep, dict) or rep.get("r") is not None:
+            if not isinstance(rep, dict):
                 continue
-            rr = hist_r.get(rep.get("id"))
-            if rr is None:
-                continue
-            rep["r"] = rr
-            if isinstance(rep.get("trade"), dict):
-                rep["trade"]["r"] = rr
-            changed = True
+            rid = rep.get("id")
+            hrec = hist.get(rid) or {}
+            if rep.get("r") is None and hrec.get("filled") and hrec.get("r") is not None:
+                rep["r"] = round(float(hrec["r"]), 3)
+                if isinstance(rep.get("trade"), dict):
+                    rep["trade"]["r"] = rep["r"]
+                changed = True
+            st_ = str(hrec.get("status") or "")
+            if rid and st_ and hrec.get("filled") and st_ != "SL" \
+                    and rep.get("phase") != "corrected":
+                rep["phase"] = "corrected"
+                rep["note"] = ("Grafik doğrulama sonucu sonradan düzeltti: %s (%+.2fR) — "
+                               "stop raporu arşivlendi." % (st_, float(hrec.get("r") or 0.0)))
+                learn["guards"] = [g for g in (learn.get("guards") or [])
+                                   if not str(g.get("id") or "").startswith(str(rid) + ":")]
+                bc = learn.get("by_cause") or {}
+                for c in rep.get("causes") or []:
+                    k = c.get("code")
+                    if k in bc and int(bc[k].get("n") or 0) > 0:
+                        bc[k]["n"] = int(bc[k]["n"]) - 1
+                learn["losses"] = max(0, int(learn.get("losses") or 0) - 1)
+                changed = True
     except Exception:  # noqa: BLE001
         pass
     new_reports = []
@@ -908,7 +924,7 @@ def process(root, cfg, watchlist, loss_sigs, markets, now, diag=None):
         if rich >= 2:
             break
         try:
-            if rep.get("complete"):
+            if rep.get("complete") or rep.get("phase") == "corrected":
                 continue
             t_out = int(rep.get("t_out") or 0)
             if now - t_out < HOUR + 600:
@@ -954,7 +970,7 @@ def process(root, cfg, watchlist, loss_sigs, markets, now, diag=None):
     # kuralı yazılmamış raporlar (ör. eski sürümle üretilmiş) için korumayı tamamla
     fixed = 0
     for rep in (store.get("reports") or [])[:10]:
-        if rep.get("guards") or fixed >= 3:
+        if rep.get("guards") or rep.get("phase") == "corrected" or fixed >= 3:
             continue
         try:
             gs = guards_for(rep, int(rep.get("t_out") or now))

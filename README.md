@@ -889,6 +889,10 @@ Bir sinyal **SL** ile kapandığında motor o kaybı kendi başına inceler (`en
    barlarla sessizce güncellenir (stop avı / trend dönüşü ayrımı bu güncellemede netleşir) ve
    "🩺 Kayıp raporu güncellendi" bildirimi **yalnız rapor tamamlanınca (kayıp başına 1 kez)**
    gider — her taramada değil (eskiden her denemede gidiyordu → bildirim spamı).
+8. Raporun `r` değeri güncellemede korunur (güncelleme sırasında kaybolup panelde +0,00R
+   görünmesi düzeltildi). Grafik doğrulama (15 dk yolu) bir kaydı sonradan düzelttiyse
+   (ör. SL → TP1/FULL), stop raporu arşivlenir (`phase: corrected`): dashboard listesinden
+   kalkar, o rapordan doğan korumalar ve sebep sayacı geri alınır — kayıp olarak sayılmaz.
 
 ---
 
