@@ -172,6 +172,15 @@ def _chunks(text):
     return out
 
 
+def _echo(ws, part):
+    """~h~ kalp atışını aynen geri yolla (uzunluk bayt cinsinden)."""
+    try:
+        hb = part.encode("ascii", "ignore")
+        ws._send_frame(("~m~" + str(len(hb)) + "~m~").encode("ascii") + hb)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
     """TradingView'dan OHLC mumları çeker (canlıya yakın; kullanıcının grafiğiyle aynı)."""
     try:
@@ -191,6 +200,31 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
         ws.send_json({"m": "chart_create_session", "p": [cs, ""]})
         spec = '={"adjustment":"splits","symbol":"' + symbol + '"}'
         ws.send_json({"m": "resolve_symbol", "p": [cs, ref, spec]})
+        # sembolün çözülmesini bekle (symbol_resolved) — sonra seri isteği gönder
+        deadline = time.time() + min(6.0, float(timeout))
+        resolved = False
+        while time.time() < deadline and not resolved:
+            raw = ws.recv_message()
+            if raw is None:
+                raise TVError("bağlantı kapandı (sembol)")
+            for part in _chunks(raw.decode("utf-8", "replace")):
+                if not part:
+                    continue
+                if part.startswith("~h~"):
+                    _echo(ws, part)
+                    continue
+                try:
+                    js = json.loads(part)
+                except Exception:  # noqa: BLE001
+                    continue
+                m = js.get("m")
+                if m in ("critical_error", "protocol_error"):
+                    raise TVError(str(js.get("p"))[:100])
+                if m == "symbol_error":
+                    raise TVError("sembol hatası: " + str(js.get("p"))[:80])
+                if m == "symbol_resolved":
+                    resolved = True
+                    break
         ws.send_json({"m": "create_series", "p": [cs, ser, ref, ser, str(resolution), n_bars]})
         deadline = time.time() + timeout
         bars = {}
@@ -203,12 +237,7 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 if not part:
                     continue
                 if part.startswith("~h~"):
-                    # kalp atışı: aynen geri yolla (uzunluk bayt cinsinden)
-                    try:
-                        hb = part.encode("ascii", "ignore")
-                        ws._send_frame(("~m~" + str(len(hb)) + "~m~").encode("ascii") + hb)
-                    except Exception:  # noqa: BLE001
-                        pass
+                    _echo(ws, part)
                     continue
                 try:
                     js = json.loads(part)
@@ -219,6 +248,8 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                     raise TVError(str(js.get("p"))[:100])
                 if m == "symbol_error":
                     raise TVError("sembol hatası: " + str(js.get("p"))[:80])
+                if m == "series_error":
+                    raise TVError("seri hatası: " + str(js.get("p"))[:100])
                 if m in ("timescale_update", "du"):
                     p = js.get("p") or []
                     if len(p) >= 3 and isinstance(p[2], dict):
