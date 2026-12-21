@@ -1,19 +1,19 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797842558,
+ "started": 1797842952,
  "errors": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 51.0,
+   "score": 51.7,
    "grade": "A",
    "dir": -1,
    "warnings": [
     "tradingview: style 8: ['cs_1', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_1, s1, 60, 300]\"']",
-    "tv fiyat farkı: yahoo 3660.8 → tv 3642.68",
-    "Spot baz düzeltmesi uygulandı: -0.56 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 3660.1 → tv 3643.145",
+    "Spot baz düzeltmesi uygulandı: +0.55 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -24,7 +24,7 @@
    "dir": -1,
    "warnings": [
     "tradingview: style 8: ['cs_1', 'unknown symbol id', 'method: create_series. args: \"[s1, sds_1, s1, 60, 300]\"']",
-    "tv fiyat farkı: yahoo 42.735 → tv 42.589",
+    "tv fiyat farkı: yahoo 42.755 → tv 42.5975",
     "Spot baz düzeltmesi uygulandı: +0.12 (kaynak → canlı spot)"
    ]
   },
@@ -42,7 +42,7 @@
   "US500": {
    "ok": true,
    "source": "yahoo",
-   "score": 56.0,
+   "score": 55.4,
    "grade": "B",
    "dir": 1,
    "warnings": [
@@ -58,7 +58,7 @@
    "dir": 1,
    "warnings": [
     "tradingview: art arda hata (bu taramada atlandı)",
-    "tv fiyat farkı: yahoo 50018.0 → tv 49579.9475"
+    "tv fiyat farkı: yahoo 50042.0 → tv 49579.9475"
    ]
   },
   "EURUSD": {
@@ -74,7 +74,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 72.2,
+   "score": 70.2,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -84,7 +84,7 @@
   "USDJPY": {
    "ok": true,
    "source": "yahoo",
-   "score": 57.8,
+   "score": 58.5,
    "grade": "A",
    "dir": 1,
    "warnings": [
@@ -94,7 +94,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "yahoo",
-   "score": 63.4,
+   "score": 65.4,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -104,7 +104,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 55.4,
+   "score": 56.0,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -112,7 +112,7 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 53.3,
+   "score": 54.0,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -120,7 +120,7 @@
   "USOIL": {
    "ok": true,
    "source": "yahoo",
-   "score": 58.2,
+   "score": 57.5,
    "grade": "A",
    "dir": -1,
    "warnings": [
@@ -130,7 +130,7 @@
   "DXY": {
    "ok": true,
    "source": "yahoo",
-   "score": 61.7,
+   "score": 63.7,
    "grade": "A",
    "dir": 1,
    "warnings": [
@@ -140,13 +140,43 @@
  },
  "notifications": [
   {
-   "kind": "result_fix",
-   "id": "BTCUSD-S-1797756107",
+   "kind": "postmortem_new",
+   "id": "USDJPY-L-1797837600",
    "ok": true,
-   "status": 200
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1797842952",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "USDJPY-L-1797837600",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_FILLED",
+   "id": "P-XAGUSD-S-1797842952",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-USDJPY-L-1797837600",
+   "ok": true,
+   "status": 200,
+   "err": null
   }
  ],
- "duration": 47.0,
+ "duration": 53.0,
  "selftest": {
   "ok": true,
   "checks": [
@@ -253,7 +283,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797842558), ('TP1', 1797842558), ('TP2', 1797846158), ('TP3', 1797849758)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797842952), ('TP1', 1797842952), ('TP2', 1797846552), ('TP3', 1797850152)]"
    },
    {
     "name": "ince yol TP once",
@@ -348,22 +378,19 @@
   ],
   "errors": []
  },
- "fixes": [
-  "1 sonuç grafik doğrulamayla düzeltildi (istatistik yeniden hesaplandı)"
- ],
  "skipped": [
-  "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64811 · TP1 0,64838)",
+  "GBPUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 1,27636 · TP1 1,27636)",
+  "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "DXY: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 55 < 76)",
-  "XAGUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "ETHUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 53 < 76)",
-  "XAUUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme"
+  "USDJPY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 58 < 74)",
+  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 56 < 76)",
+  "ETHUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 54 < 76)",
+  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)"
  ],
- "finished": 1797842605,
+ "finished": 1797843005,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
