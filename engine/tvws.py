@@ -191,10 +191,10 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
     if not symbol:
         raise TVError("sembol yok")
     ws = _WS(timeout=timeout)
-    cid = str(int(time.time() * 1000) % 1000000)
-    cs = "cs_pr" + cid
-    ref = "sds_pr" + cid
+    cs = "cs_1"
+    ref = "sds_1"
     ser = "s1"
+    seen = []
     try:
         ws.send_json({"m": "set_auth_token", "p": ["unauthorized_user_token"]})
         ws.send_json({"m": "chart_create_session", "p": [cs, ""]})
@@ -218,6 +218,8 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 except Exception:  # noqa: BLE001
                     continue
                 m = js.get("m")
+                if m:
+                    seen.append(str(m))
                 if m in ("critical_error", "protocol_error"):
                     raise TVError(str(js.get("p"))[:100])
                 if m == "symbol_error":
@@ -225,6 +227,8 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 if m == "symbol_resolved":
                     resolved = True
                     break
+        if not resolved:
+            raise TVError("sembol çözülmedi (alınan: " + ",".join(seen[-5:]) + ")")
         ws.send_json({"m": "create_series", "p": [cs, ser, ref, ser, str(resolution), n_bars]})
         deadline = time.time() + timeout
         bars = {}
@@ -244,8 +248,10 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                 except Exception:  # noqa: BLE001
                     continue
                 m = js.get("m")
+                if m:
+                    seen.append(str(m))
                 if m in ("critical_error", "protocol_error"):
-                    raise TVError(str(js.get("p"))[:100])
+                    raise TVError(str(js.get("p"))[:100] + " | alınan: " + ",".join(seen[-4:]))
                 if m == "symbol_error":
                     raise TVError("sembol hatası: " + str(js.get("p"))[:80])
                 if m == "series_error":
@@ -277,7 +283,8 @@ def tv_bars(symbol, resolution="60", n_bars=300, timeout=12):
                     done = True
         out = [bars[t] for t in sorted(bars)]
         if len(out) < 30:
-            raise TVError("az bar (" + symbol + ", " + str(len(out)) + ")")
+            raise TVError("az bar (" + symbol + ", " + str(len(out)) + "; alınan: " +
+                          ",".join(seen[-5:]) + ")")
         return out
     except TVError:
         raise
