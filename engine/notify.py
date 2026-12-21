@@ -31,20 +31,37 @@ def telegram_send(cfg, text):
     return {"ok": 200 <= status < 300, "status": status}
 
 
+def _tp_line(sig, dec):
+    """Plan hedefleri: TP1 … · TP2 … · TP3 … (yoksa boş)."""
+    tps = sig.get("tps")
+    if tps is None:
+        tps = (sig.get("plan") or {}).get("tps")
+    parts = []
+    for i, t in enumerate(tps or []):
+        if i >= 3:
+            break
+        try:
+            lab = t.get("label") or f"TP{i + 1}"
+            parts.append(f"{lab} {fmt_num(t.get('price'), dec)}")
+        except Exception:  # noqa: BLE001
+            continue
+    return " · ".join(parts)
+
+
 def format_signal(sig):
     """Kısa sinyal mesajı: enstrüman + giriş/SL/TP (kısa; uzun gerekçe/tavsiye yok)."""
     dec = int(sig.get("decimals", 2))
     side = "LONG" if int(sig["dir"]) > 0 else "SHORT"
     p = sig["plan"] if "plan" in sig else sig
-    tps = p["tps"]
     et = str(p.get("entry_type") or "")
     tip = "limit" if et == "limit" else "piyasa"
     lines = [
         f"{sig.get('instrument') or sig.get('name')} {side}",
         f"Giriş {fmt_num(p['entry'], dec)} ({tip}) · SL {fmt_num(p['sl'], dec)}",
-        f"TP1 {fmt_num(tps[0]['price'], dec)} · TP2 {fmt_num(tps[1]['price'], dec)}"
-        f" · TP3 {fmt_num(tps[2]['price'], dec)}",
     ]
+    tps_txt = _tp_line(p, dec)
+    if tps_txt:
+        lines.append(tps_txt)
     return "\n".join(lines)
 
 
@@ -62,7 +79,7 @@ EVENT_TITLES = {
 
 
 def event_notification(sig, kind):
-    """Kısa olay mesajı: enstrüman + sonuç (R / çıkış)."""
+    """Kısa olay mesajı: enstrüman + sonuç (R / çıkış) + TP1-3 seviyeleri."""
     dec = int(sig.get("decimals", 2))
     side = "LONG" if int(sig["dir"]) > 0 else "SHORT"
     title_base, prio, tags = EVENT_TITLES.get(kind, (kind, 3, ["bell"]))
@@ -84,6 +101,9 @@ def event_notification(sig, kind):
         text = rtxt + " · süre doldu"
     else:
         text = rtxt
+    tps_txt = _tp_line(sig, dec)
+    if tps_txt:
+        text = text + "\n" + tps_txt
     return title, text, prio, tags
 
 
@@ -131,8 +151,10 @@ def notify_failure(cfg, diag):
 
 
 def notify_event(sig, kind, cfg, diag):
-    title, text, prio, tags = event_notification(sig, kind)
-    res = ntfy_publish(cfg, title, text, priority=prio, tags=tags,
+    title, text, prio, _tags = event_notification(sig, kind)
+    # başlıkta zaten emoji var (✅ / 🎯 / 🛑 ...); ntfy etiketi de emoji eklediği için
+    # ikisi birden görünüyordu ("✅ ✅ Giriş doldu") → etiketsiz gönder (tek emoji)
+    res = ntfy_publish(cfg, title, text, priority=prio, tags=None,
                        click=cfg.get("dashboard_url"))
     diag.setdefault("notifications", []).append(
         {"kind": kind, "id": sig["id"], "ok": res.get("ok"), "status": res.get("status"),

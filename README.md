@@ -855,11 +855,15 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (önce), anlık fiyat TradingView scanner; Yahoo yalnız **yedek** (gecikmesi yüzünden yanlış
   "kaçtı" bildirimleri oluyordu).
 - **Kısa bildirimler**: yeni sinyal → başlık "A+ SİNYAL · Gümüş / Dolar SHORT", altında
-  `Giriş … (limit) · SL …` ve `TP1 … · TP2 … · TP3 …`; olaylar kısa: `🎯 TP1 · XAGUSD SHORT`
-  + `+0,50R · çıkış …`, `🛑 STOP`, `⏭️ Kaçtı (TP1)` (girişe değmeden TP1), `❌ Geçersiz`.
-  Kâğıt "giriş doldu" (`FILLED`) bildirimi artık gitmez (`paper.notify_filled`, varsayılan
-  kapalı). Düz canlı fiyat örneğiyle (bar yolu değil) INVALID/MISSED kesinleşmez — yolu
-  15 dk barlar söyler.
+  `Giriş … (limit) · SL …` ve `TP1 … · TP2 … · TP3 …`. Olaylar da aynı düzende: başlık
+  `🎯 TP1 · XAGUSD SHORT`, altında sonuç satırı (`+0,50R · çıkış …`; giriş dolunca
+  `Giriş … · SL …`; stop `−1,00R · çıkış …`; kaçtı `Girişe değmeden TP1 göründü`; iptal
+  `Kurgu bozuldu`; süre doldu `… · süre doldu`) ve **her olayda `TP1 … · TP2 … · TP3 …`
+  satırı**. Kâğıt bildirimleri de işlem satırının altında TP1-3'ü yazar. Başlıktaki emoji ile
+  ntfy etiketinin emojisi üst üste gelmesin diye olay/kâğıt bildirimleri etiketsiz gider
+  (tek emoji: "✅ Giriş doldu", "🎯 TP1", "📄 Kâğıt: TP1 …"). Kâğıt "giriş doldu" (`FILLED`)
+  bildirimi gitmez (`paper.notify_filled`, varsayılan kapalı). Düz canlı fiyat örneğiyle
+  (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
   Günlük Raporlar (sürüm 15).
