@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797950806,
+ "started": 1797950867,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (73 olay)"
@@ -10,21 +10,23 @@
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.0,
+   "score": 52.1,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -17.06 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 3615.545 → tv 3621.515",
+    "Spot baz düzeltmesi uygulandı: -15.70 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.2,
+   "score": 50.0,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.14 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 41.58 → tv 41.6745",
+    "Spot baz düzeltmesi uygulandı: -0.21 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -46,7 +48,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.6,
+   "score": 63.9,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -62,7 +64,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.6,
+   "score": 55.7,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -86,7 +88,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 56.3,
+   "score": 56.2,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -102,7 +104,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.2,
+   "score": 65.1,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -116,8 +118,38 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 37.4,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "XAUUSD-S-1797947147",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "BTCUSD-S-1797950867",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "XAUUSD-S-1797947147",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-XAUUSD-S-1797947147",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 45.9,
  "selftest": {
   "ok": true,
   "checks": [
@@ -224,7 +256,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797950806), ('TP1', 1797950806), ('TP2', 1797954406), ('TP3', 1797958006)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797950867), ('TP1', 1797950867), ('TP2', 1797954467), ('TP3', 1797958067)]"
    },
    {
     "name": "ince yol TP once",
@@ -340,18 +372,21 @@
   "news": 58,
   "news_ok": true
  },
+ "fixes": [
+  "XAUUSD-S-1797947147 açık sinyal grafikle tazelendi: SL"
+ ],
  "skipped": [
-  "GBPUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 58 < 75)",
   "DXY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 56 < 75)",
-  "BTCUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "GBPUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 56 < 75)",
   "USDJPY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 55 < 75)",
   "AUDUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 54 < 75)",
-  "XAGUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
+  "XAUUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 3.605,81 · TP1 3.606,75)",
+  "XAGUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme"
  ],
- "finished": 1797950844,
+ "finished": 1797950913,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
