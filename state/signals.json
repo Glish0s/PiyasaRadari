@@ -1,14 +1,14 @@
 {
- "updated": 1797950926,
+ "updated": 1797950986,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.079,
+  "dxy": 106.069,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.795,
-  "vix": 17.75,
-  "vix_chg": 4.4,
+  "vix": 17.71,
+  "vix_chg": 4.2,
   "tnx": 5.01,
   "risk": "risk-on (iştah açık)"
  },
@@ -627,13 +627,13 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 83.96,
+   "price": 84.02,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
    "score": 65.1,
    "grade": "B",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -664,18 +664,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -692,10 +680,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 83.96,
-    "entry_type": "market",
-    "sl": 82.49,
-    "tp2": 86.9,
+    "entry": 83.88,
+    "entry_type": "limit",
+    "sl": 82.41,
+    "tp2": 86.82,
     "rr2": 2.0
    }
   },
@@ -703,7 +691,7 @@
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
-   "price": 49820.0,
+   "price": 49825.0,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -740,18 +728,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [
@@ -781,13 +757,13 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27462.0,
+   "price": 27458.8,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
    "score": 58.3,
    "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
     "D1": 0,
     "H4": 1,
@@ -818,18 +794,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -846,10 +810,74 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 27446.9,
+    "entry": 27458.8,
+    "entry_type": "market",
+    "sl": 27378.89,
+    "tp2": 27618.63,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "GBPUSD",
+   "name": "Sterlin / Dolar",
+   "tv": "OANDA:GBPUSD",
+   "price": 1.27952,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 58.2,
+   "grade": "A",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1
+   },
+   "rsi": 51.5,
+   "adx": 28.2,
+   "atr_pct": 72.0,
+   "supports": [
+    1.2793,
+    1.27858
+   ],
+   "resistance": [
+    1.28043,
+    1.28182
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (0/12)",
+    "Order flow (hacim/CVD/VWAP) (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1.27736,
+    "poc": 1.27759,
+    "vah": 1.29576,
+    "val": 1.27251,
+    "rvol": 1.91,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 1.28043,
     "entry_type": "limit",
-    "sl": 27366.99,
-    "tp2": 27606.73,
+    "sl": 1.28191,
+    "tp2": 1.27747,
     "rr2": 2.0
    }
   },
@@ -857,7 +885,7 @@
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1472.58,
+   "price": 1474.58,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -873,12 +901,12 @@
    "adx": 23.3,
    "atr_pct": 52.0,
    "supports": [
-    1465.48,
-    1462.31
+    1473.79,
+    1465.48
    ],
    "resistance": [
-    1473.79,
-    1476.43
+    1476.43,
+    1479.96
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
@@ -892,18 +920,6 @@
     {
      "t": 1797951600,
      "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
      "country": "USD",
      "impact": "medium"
     }
@@ -922,10 +938,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1472.58,
+    "entry": 1474.58,
     "entry_type": "market",
-    "sl": 1514.26,
-    "tp2": 1389.22,
+    "sl": 1516.26,
+    "tp2": 1391.22,
     "rr2": 2.0
    }
   },
@@ -933,7 +949,7 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7314.2,
+   "price": 7311.7,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -970,18 +986,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -1006,86 +1010,10 @@
    }
   },
   {
-   "id": "DXY",
-   "name": "Dolar Endeksi",
-   "tv": "TVC:DXY",
-   "price": 106.071,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 56.4,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 0
-   },
-   "rsi": 49.6,
-   "adx": 15.4,
-   "atr_pct": 61.0,
-   "supports": [
-    106.07,
-    106.07
-   ],
-   "resistance": [
-    106.163,
-    106.166
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/12)",
-    "Order flow (hacim/CVD/VWAP) (0/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": 106.184,
-    "poc": 106.305,
-    "vah": 106.535,
-    "val": 105.34,
-    "rvol": null,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 106.013,
-    "entry_type": "limit",
-    "sl": 105.922,
-    "tp2": 106.194,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 45309.0,
+   "price": 45394.6,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -1122,18 +1050,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -1158,31 +1074,31 @@
    }
   },
   {
-   "id": "GBPUSD",
-   "name": "Sterlin / Dolar",
-   "tv": "OANDA:GBPUSD",
-   "price": 1.27944,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 55.6,
+   "id": "DXY",
+   "name": "Dolar Endeksi",
+   "tv": "TVC:DXY",
+   "price": 106.069,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 54.4,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1
+    "D1": 1,
+    "H4": 1,
+    "H1": 0
    },
-   "rsi": 51.5,
-   "adx": 28.2,
-   "atr_pct": 72.0,
+   "rsi": 49.6,
+   "adx": 15.4,
+   "atr_pct": 61.0,
    "supports": [
-    1.2793,
-    1.27858
+    106.008,
+    105.821
    ],
    "resistance": [
-    1.28043,
-    1.28182
+    106.07,
+    106.07
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -1198,38 +1114,26 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
    "threshold": 71,
    "news_wait": null,
    "flow": {
-    "vol_ok": true,
-    "vwap": 1.27736,
-    "poc": 1.27759,
-    "vah": 1.29576,
-    "val": 1.27251,
-    "rvol": 1.91,
+    "vol_ok": false,
+    "vwap": 106.184,
+    "poc": 106.305,
+    "vah": 106.535,
+    "val": 105.34,
+    "rvol": null,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.28043,
+    "entry": 106.013,
     "entry_type": "limit",
-    "sl": 1.28191,
-    "tp2": 1.27747,
+    "sl": 105.922,
+    "tp2": 106.194,
     "rr2": 2.0
    }
   },
@@ -1237,7 +1141,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.65065,
+   "price": 0.65066,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1253,8 +1157,8 @@
    "adx": 24.3,
    "atr_pct": 6.0,
    "supports": [
-    0.65016,
-    0.64954
+    0.65065,
+    0.65016
    ],
    "resistance": [
     0.65393,
@@ -1274,18 +1178,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -1302,10 +1194,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.65099,
+    "entry": 0.651,
     "entry_type": "limit",
-    "sl": 0.65166,
-    "tp2": 0.64964,
+    "sl": 0.65167,
+    "tp2": 0.64965,
     "rr2": 2.0
    }
   },
@@ -1313,13 +1205,13 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.0706,
+   "price": 1.07069,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
    "score": 54.2,
    "grade": "A",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -1350,18 +1242,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -1378,10 +1258,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.0706,
-    "entry_type": "market",
+    "entry": 1.07122,
+    "entry_type": "limit",
     "sl": 1.0724,
-    "tp2": 1.067,
+    "tp2": 1.06885,
     "rr2": 2.0
    }
   },
@@ -1389,13 +1269,13 @@
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3620.25,
+   "price": 3615.14,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
    "score": 53.9,
    "grade": "A",
-   "setup": "Order block geri testi",
+   "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -1405,12 +1285,12 @@
    "adx": 24.7,
    "atr_pct": 18.0,
    "supports": [
-    3609.14,
-    3606.77
+    3611.11,
+    3599.88
    ],
    "resistance": [
-    3620.36,
-    3625.71
+    3616.45,
+    3626.91
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -1426,18 +1306,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -1445,19 +1313,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3606.77,
-    "poc": 3685.6,
-    "vah": 3775.11,
-    "val": 3637.85,
+    "vwap": 3597.51,
+    "poc": 3676.34,
+    "vah": 3765.85,
+    "val": 3628.6,
     "rvol": 2.45,
     "sweep_bull": true,
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 3642.91,
-    "entry_type": "limit",
-    "sl": 3655.79,
-    "tp2": 3617.16,
+    "entry": 3615.14,
+    "entry_type": "market",
+    "sl": 3630.94,
+    "tp2": 3583.54,
     "rr2": 2.0
    }
   },
@@ -1502,18 +1370,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -1541,7 +1397,7 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 41.673,
+   "price": 41.671,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
@@ -1557,12 +1413,12 @@
    "adx": 18.8,
    "atr_pct": 18.0,
    "supports": [
-    41.536,
-    38.371
+    41.629,
+    41.442
    ],
    "resistance": [
-    41.724,
-    41.78
+    41.686,
+    41.724
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -1578,18 +1434,6 @@
      "title": "CB Consumer Confidence",
      "country": "USD",
      "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797957000,
-     "title": "52-Week Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
     }
    ],
    "warnings": [],
@@ -1597,19 +1441,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 41.724,
-    "poc": 43.011,
-    "vah": 44.788,
-    "val": 41.78,
+    "vwap": 41.629,
+    "poc": 42.916,
+    "vah": 44.693,
+    "val": 41.686,
     "rvol": 2.03,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.724,
+    "entry": 41.815,
     "entry_type": "limit",
-    "sl": 42.532,
-    "tp2": 40.106,
+    "sl": 42.438,
+    "tp2": 40.569,
     "rr2": 2.0
    }
   }
@@ -1617,43 +1461,27 @@
  "news": [
   {
    "t": 1798032600,
-   "title": "Core PCE Price Index MoM",
-   "country": "USD",
+   "title": "GDP m/m",
+   "country": "CAD",
    "impact": "high",
-   "forecast": "",
-   "previous": ""
+   "forecast": "0.2%",
+   "previous": "-0.3%"
   },
   {
    "t": 1798032600,
-   "title": "Durable Goods Orders MoM",
+   "title": "Core PCE Price Index m/m",
    "country": "USD",
    "impact": "high",
-   "forecast": "",
-   "previous": ""
+   "forecast": "0.2%",
+   "previous": "0.3%"
   },
   {
    "t": 1798032600,
-   "title": "GDP Growth Rate QoQ Final",
+   "title": "Final GDP q/q",
    "country": "USD",
    "impact": "high",
-   "forecast": "",
-   "previous": ""
-  },
-  {
-   "t": 1798032600,
-   "title": "Personal Income MoM",
-   "country": "USD",
-   "impact": "high",
-   "forecast": "",
-   "previous": ""
-  },
-  {
-   "t": 1798032600,
-   "title": "Personal Spending MoM",
-   "country": "USD",
-   "impact": "high",
-   "forecast": "",
-   "previous": ""
+   "forecast": "4.3%",
+   "previous": "4.3%"
   }
  ],
  "sources": {
@@ -1664,7 +1492,7 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 58,
+  "news": 7,
   "news_ok": true
  },
  "account": 10000,
@@ -2188,18 +2016,6 @@
  ],
  "learning": {
   "guards": [
-   {
-    "kind": "score_bump",
-    "instrument": "USOIL",
-    "dir": -1,
-    "bump": 8,
-    "hours": 24,
-    "until": 1797950953,
-    "why": "trende karşı ani momentum kaybı: skor eşiği +8 (24 sa)",
-    "id": "USOIL-S-1797841801:score_bump:USOIL:-1::8",
-    "created": 1797864553,
-    "source": "USOIL-S-1797841801"
-   },
    {
     "kind": "score_bump",
     "instrument": "USDJPY",
