@@ -1,23 +1,28 @@
 # Gün Sonu Raporu — 21 Aralık 2026 Pazartesi
 
-**Bugün kâğıt hesap 18,02 $ kazandı.**
-28 işlem kapandı: 15 kârlı, 5 zararlı, 8 başabaş · 31 yeni sinyal
+**Bugün kâğıt hesap 18,21 $ kazandı.**
+29 işlem kapandı: 16 kârlı, 5 zararlı, 8 başabaş · 32 yeni sinyal
 
-- **Bugün:** +18,02 $ (28 işlem kapandı)
-- **Kâğıt hesap:** 5.010,44 $ (başlangıçtan +10,44 $)
-- **Bugün kazanan:** 15 / 28 (kârlı / kapanan)
+- **Bugün:** +18,21 $ (29 işlem kapandı)
+- **Kâğıt hesap:** 5.037,10 $ (başlangıçtan +37,10 $)
+- **Bugün kazanan:** 16 / 29 (kârlı / kapanan)
 - **Açık sinyal:** 3 (toplam risk %3,0)
 
 ## Bugün ne oldu?
-- Bugün 28 işlem kapandı: 15 tanesi kârlı, 5 tanesi zararlı, 8 tanesi başabaş.
-- Bugün 31 yeni sinyal açıldı.
+- Bugün 29 işlem kapandı: 16 tanesi kârlı, 5 tanesi zararlı, 8 tanesi başabaş.
+- Bugün 32 yeni sinyal açıldı.
 - En iyi işlem: Gümüş SAT, 19,00 $ kazandırdı.
 - En kötü işlem: Ham Petrol (WTI) SAT, 11,20 $ kaybettirdi.
 - Şu an 3 açık sinyal var (toplam risk %3,0).
-- Hesap 5.010,44 $ oldu (başlangıçtan +10,44 $).
+- Hesap 5.037,10 $ oldu (başlangıçtan +37,10 $).
 
 ## Hatalar ve çözümü
-- Sorun yok — motor, veri ve bildirimlerde her şey yolunda.
+- **Hata:** selftest: vwa
+  - Çözüm: Kendi kendini test düştü: motor kodunda bir şey bozulmuş olabilir. Actions → Piyasa Radari → son koşunun loglarına bak; orada kırmızı adım hangi test olduğunu söyler.
+- **Uyarı:** haber: FF yanıt vermedi — TradingView takvimi kullanıldı (73 olay)
+  - Çözüm: TradingView fiyat kaynağı yanıt vermedi; motor Yahoo fiyatını kullanıyor, sinyallere etkisi yok. Bir şey yapmana gerek yok.
+- **Test:** Kendi kendini test: vwap aralik
+  - Çözüm: Kendi kendini test düştü: motor kodunda bir şey bozulmuş olabilir. Actions → Piyasa Radari → son koşunun loglarına bak; orada kırmızı adım hangi test olduğunu söyler.
 
 ## Bugün kapanan işlemler
 
@@ -43,6 +48,7 @@
 | Sterlin | SAT | zararla kapandı | +0,21 $ (+0,10R) |
 | Euro | SAT | zararla kapandı | +0,19 $ (+0,10R) |
 | S&P 500 | SAT | hedefe ulaştı, kârla kapandı | +0,19 $ (+0,51R) |
+| Ethereum | SAT | hedefe ulaştı, kârla kapandı | +0,19 $ (+0,50R) |
 | Altın | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
 | Sterlin | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
 | Bitcoin | SAT | giriş gelmeden kaçtı | 0,00 $ (0,00R) |
@@ -54,8 +60,6 @@
 
 ## Yarın için
 - Bitcoin için yeni SAT sinyalde gereken skor 6 puan daha yüksek (geçici koruma).
-- Dolar için yeni AL sinyalde gereken skor 4 puan daha yüksek (geçici koruma).
-- Ham Petrol (WTI) için REVERSAL kurgusu kısa süre devre dışı (geçici koruma).
 - Ham Petrol (WTI) için yeni SAT sinyalde gereken skor 8 puan daha yüksek (geçici koruma).
 
 Rapor (grafiklerle): https://raw.githack.com/Glish0s/PiyasaRadari/main/reports/2026-12-21/rapor.html
