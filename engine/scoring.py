@@ -788,7 +788,10 @@ def _evaluate(C, d):
     b_bar = max(35, thr - 30)
     if all_ok:
         grade = "A+"
-    elif score >= a_bar and d1_ok and rr_ok and news_ok and confirm_ok:
+    elif score >= a_bar and (d1_ok or h4_ok) and rr_ok and news_ok and confirm_ok:
+        # A notu D1 uyumu şartına kilitliydi: D1 trendi tek yönlüyken (ör. düşüşte) yalnızca
+        # o yönde (short) sinyal açılıyor, karşı-trend H4 dönüşleri hiç A olamadığı için
+        # (notify_min_grade A) hiç açılmıyordu. H4 uyumlu karşı-trend kurulumu da A olabilir.
         grade = "A"
     elif score >= b_bar:
         grade = "B"

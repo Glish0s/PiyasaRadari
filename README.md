@@ -165,7 +165,7 @@ daha yakın bir direnç varsa TP2'yi gerçek dirence taşır ve R:R buna göre h
 ### Notlar
 
 - **A+**: puan ≥ eşik (varsayılan 70) **ve** yukarıdaki kapıların tamamı
-- **A**: puan ≥ eşik − 22 (varsayılan 48) ve D1 uyumu + R:R ≥ 1.8 + haber penceresi yok + haber sonrası teyit tamam
+- **A**: puan ≥ eşik − 22 (varsayılan 48) ve **D1 veya H4 uyumu** + R:R ≥ 1.8 + haber penceresi yok + haber sonrası teyit tamam. (D1 uyumu tek başına şart değil: D1 trendinin tersine H4 dönüşü de A olabilir — yoksa D1 tek yönlüyken ör. düşüş piyasasında yalnızca short sinyal açılır, buy neredeyse hiç gelmezdi.)
 - **B**: puan ≥ eşik − 30 (varsayılan 40)
 - **C**: diğer (dashboard'da "NÖTR" gösterilir)
 
@@ -582,7 +582,8 @@ petrol (vadeli) ve kriptoda hacim gerçek olduğu için tam puanlanır.
 
 `config.json → notify_min_grade` artık **"A"**: A+ kadar **A** sinyaller de bildirim gönderir
 (A+ yüksek öncelik + acil etiketi; A normal öncelik + zil). B/C yalnızca tarayıcıda görünür.
-A sinyalin kapıları: puan ≥ 75, D1 uyumu, R:R ≥ 1.8, haber penceresi yok, haber sonrası teyit tamam.
+A sinyalin kapıları: puan ≥ eşik − 22, D1 **veya** H4 uyumu, R:R ≥ 1.8, haber penceresi yok,
+haber sonrası teyit tamam (D1'in tersine H4 dönüşü de A olur).
 
 ### Geç kalmış sinyal kapısı (tazelik) ve simülasyon başlangıcı
 
