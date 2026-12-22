@@ -1,14 +1,14 @@
 {
- "updated": 1797943666,
+ "updated": 1797943726,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.147,
+  "dxy": 106.143,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.795,
-  "vix": 17.65,
-  "vix_chg": 3.8,
+  "vix": 17.68,
+  "vix_chg": 4.0,
   "tnx": 5.01,
   "risk": "risk-on (iştah açık)"
  },
@@ -696,80 +696,10 @@
    }
   },
   {
-   "id": "US500",
-   "name": "S&P 500",
-   "tv": "OANDA:SPX500USD",
-   "price": 7323.5,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 61.7,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1
-   },
-   "rsi": 65.9,
-   "adx": 40.4,
-   "atr_pct": 0.0,
-   "supports": [
-    7323.43,
-    7298.57
-   ],
-   "resistance": [
-    7345.95,
-    7351.49
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1797945300,
-     "title": "ADP Employment Change Weekly",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 7351.49,
-    "poc": 7218.46,
-    "vah": 7293.69,
-    "val": 7046.49,
-    "rvol": 0.33,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 7317.16,
-    "entry_type": "limit",
-    "sl": 7304.48,
-    "tp2": 7342.52,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06949,
+   "price": 1.0695,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -836,10 +766,80 @@
    }
   },
   {
+   "id": "USOIL",
+   "name": "Ham Petrol (WTI)",
+   "tv": "TVC:USOIL",
+   "price": 83.24,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 59.9,
+   "grade": "B",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1
+   },
+   "rsi": 68.3,
+   "adx": 33.2,
+   "atr_pct": 26.0,
+   "supports": [
+    83.22,
+    82.65
+   ],
+   "resistance": [
+    83.26,
+    83.88
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "H4'te ters RSI ayrışması yok",
+    "Skor eşiği (71) aşıldı"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1797945300,
+     "title": "ADP Employment Change Weekly",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 82.0,
+    "poc": 81.96,
+    "vah": 83.26,
+    "val": 77.92,
+    "rvol": 0.66,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 83.03,
+    "entry_type": "limit",
+    "sl": 81.83,
+    "tp2": 85.44,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1465.56,
+   "price": 1465.85,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -898,10 +898,80 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1465.56,
+    "entry": 1465.85,
     "entry_type": "market",
-    "sl": 1509.7,
-    "tp2": 1377.27,
+    "sl": 1509.99,
+    "tp2": 1377.56,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "US500",
+   "name": "S&P 500",
+   "tv": "OANDA:SPX500USD",
+   "price": 7322.2,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 58.5,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1
+   },
+   "rsi": 65.9,
+   "adx": 40.4,
+   "atr_pct": 0.0,
+   "supports": [
+    7298.57,
+    7293.69
+   ],
+   "resistance": [
+    7323.43,
+    7345.95
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1797945300,
+     "title": "ADP Employment Change Weekly",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 7351.49,
+    "poc": 7218.46,
+    "vah": 7293.69,
+    "val": 7046.49,
+    "rvol": 0.33,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 7315.86,
+    "entry_type": "limit",
+    "sl": 7303.18,
+    "tp2": 7341.22,
     "rr2": 2.0
    }
   },
@@ -909,7 +979,7 @@
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 45270.2,
+   "price": 45258.1,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -925,12 +995,12 @@
    "adx": 13.1,
    "atr_pct": 44.0,
    "supports": [
-    45267.5,
-    45222.4
+    45222.4,
+    45171.2
    ],
    "resistance": [
-    45304.0,
-    45315.3
+    45267.5,
+    45304.0
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -968,10 +1038,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 45270.2,
+    "entry": 45258.1,
     "entry_type": "market",
     "sl": 46066.5,
-    "tp2": 43677.5,
+    "tp2": 43641.3,
     "rr2": 2.0
    }
   },
@@ -979,7 +1049,7 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.175,
+   "price": 106.172,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -1038,149 +1108,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 106.175,
+    "entry": 106.172,
     "entry_type": "market",
     "sl": 105.97,
-    "tp2": 106.585,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "USOIL",
-   "name": "Ham Petrol (WTI)",
-   "tv": "TVC:USOIL",
-   "price": 83.15,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 56.6,
-   "grade": "B",
-   "setup": "Trend geri çekilmesi (değer bölgesi)",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1
-   },
-   "rsi": 68.3,
-   "adx": 33.2,
-   "atr_pct": 26.0,
-   "supports": [
-    82.65,
-    82.0
-   ],
-   "resistance": [
-    83.22,
-    83.26
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "H4'te ters RSI ayrışması yok",
-    "Skor eşiği (71) aşıldı"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1797945300,
-     "title": "ADP Employment Change Weekly",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 82.0,
-    "poc": 81.96,
-    "vah": 83.26,
-    "val": 77.92,
-    "rvol": 0.66,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 82.65,
-    "entry_type": "limit",
-    "sl": 81.45,
-    "tp2": 85.06,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "XAGUSD",
-   "name": "Gümüş / Dolar",
-   "tv": "OANDA:XAGUSD",
-   "price": 40.969,
-   "decimals": 3,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 56.5,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1
-   },
-   "rsi": 32.6,
-   "adx": 16.9,
-   "atr_pct": 14.0,
-   "supports": [
-    38.285
-   ],
-   "resistance": [
-    41.45,
-    41.616
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (1/12)",
-    "Piyasa yapısı (6/14)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1797945300,
-     "title": "ADP Employment Change Weekly",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 41.77,
-    "poc": 42.806,
-    "vah": 44.656,
-    "val": 41.616,
-    "rvol": 0.47,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 41.45,
-    "entry_type": "limit",
-    "sl": 42.268,
-    "tp2": 39.812,
+    "tp2": 106.576,
     "rr2": 2.0
    }
   },
@@ -1258,7 +1189,7 @@
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3581.59,
+   "price": 3583.72,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -1274,11 +1205,11 @@
    "adx": 22.6,
    "atr_pct": 6.0,
    "supports": [
-    3427.37
+    3430.74
    ],
    "resistance": [
-    3596.3,
-    3602.44
+    3599.68,
+    3605.81
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -1307,19 +1238,88 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3604.82,
-    "poc": 3778.56,
-    "vah": 3795.53,
-    "val": 3671.06,
+    "vwap": 3608.2,
+    "poc": 3781.94,
+    "vah": 3798.91,
+    "val": 3674.44,
     "rvol": 0.6,
     "sweep_bull": true,
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 3589.89,
+    "entry": 3593.27,
     "entry_type": "limit",
-    "sl": 3624.62,
-    "tp2": 3520.43,
+    "sl": 3628.0,
+    "tp2": 3523.81,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "XAGUSD",
+   "name": "Gümüş / Dolar",
+   "tv": "OANDA:XAGUSD",
+   "price": 40.901,
+   "decimals": 3,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 55.8,
+   "grade": "A",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1
+   },
+   "rsi": 32.6,
+   "adx": 16.9,
+   "atr_pct": 14.0,
+   "supports": [
+    38.212
+   ],
+   "resistance": [
+    41.377,
+    41.543
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Seviye konfluensi (0/12)",
+    "Piyasa yapısı (6/14)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1797945300,
+     "title": "ADP Employment Change Weekly",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 41.697,
+    "poc": 42.733,
+    "vah": 44.583,
+    "val": 41.543,
+    "rvol": 0.47,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 41.377,
+    "entry_type": "limit",
+    "sl": 42.195,
+    "tp2": 39.739,
     "rr2": 2.0
    }
   },
@@ -1327,7 +1327,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64955,
+   "price": 0.64959,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1397,7 +1397,7 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27908,
+   "price": 1.27913,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1456,10 +1456,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.27908,
+    "entry": 1.27913,
     "entry_type": "market",
-    "sl": 1.28041,
-    "tp2": 1.27641,
+    "sl": 1.28046,
+    "tp2": 1.27646,
     "rr2": 2.0
    }
   },
@@ -1467,11 +1467,11 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27538.9,
+   "price": 27533.9,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 50.5,
+   "score": 51.8,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1493,7 +1493,7 @@
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
     "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (0/12)"
+    "Mum onayı (0/12)"
    ],
    "stale": false,
    "blackout": false,
