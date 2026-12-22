@@ -1,5 +1,5 @@
 {
- "updated": 1797950926,
+ "updated": 1797955142,
  "reports": [
   {
    "id": "XAUUSD-S-1797947147",
@@ -23,15 +23,21 @@
    "created": 1797950867,
    "causes": [
     {
-     "code": "unexplained",
-     "label": "Belirgin tetikleyici yok",
-     "detail": "Ölçülen faktörlerde eşiği aşan sebep yok (trend uyumlu, ani momentum yok, haber yok)",
-     "weight": 1
+     "code": "momentum_burst",
+     "label": "Ani momentum patlaması",
+     "detail": "3 saatte 0.50R aleyhte · stop barı 2.25 ATR",
+     "weight": 4
+    },
+    {
+     "code": "extended",
+     "label": "Uzamış hareketin ucuna giriş",
+     "detail": "Giriş EMA20(H1)'den 2.08 ATR uzakta",
+     "weight": 2
     }
    ],
-   "primary": "unexplained",
+   "primary": "momentum_burst",
    "lessons": [
-    "Kayıp olağan dağılım içinde; kural değişikliği gerekmiyor."
+    "Ters yöne ani momentum vardı (3 saatte 0.50R, stop barı 2.25 ATR): sinyal momentum barının karşısında açılmış."
    ],
    "metrics": {
     "entry": 3583.24,
@@ -44,24 +50,43 @@
     "hold_min": 47,
     "mfe_r": 0.0,
     "mae_r": -1.05,
-    "bars_n": 465,
-    "after_n": 0,
-    "dxy_chg_pct": 0.01,
-    "atr_fill": 14.638526,
-    "risk_atr": 2.48,
-    "adv3_r": 0.13,
-    "stopbar_atr": 0.0,
-    "day_chg_pct": -0.84,
-    "rsi_fill": 41.8,
-    "adx_fill": 33.8,
-    "ema20_dist_atr": 1.36,
+    "bars_n": 466,
+    "after_n": 1,
+    "dxy_chg_pct": 0.0,
+    "atr_fill": 16.29741,
+    "risk_atr": 2.23,
+    "adv3_r": 0.5,
+    "stopbar_atr": 2.25,
+    "day_chg_pct": -0.48,
+    "rsi_fill": 48.6,
+    "adx_fill": 32.0,
+    "ema20_dist_atr": 2.08,
     "d1_dir": -1,
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": null,
+    "continued_r": 0.0,
     "reverted_bars": null,
-    "favorable_after_r": null,
-    "counterfactual": [],
+    "favorable_after_r": 0.0,
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 3628.581426,
+      "survives": false,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 3637.649711,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 3655.786282,
+      "survives": true,
+      "tp1_bar": null
+     }
+    ],
     "news_cal": [
      {
       "t": 1797946200,
@@ -187,9 +212,22 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
-   "guards": [],
-   "phase": "new",
+   "enrich_tries": 1,
+   "guards": [
+    {
+     "kind": "score_bump",
+     "instrument": "XAUUSD",
+     "dir": -1,
+     "bump": 4,
+     "hours": 12,
+     "until": 1797998342,
+     "why": "ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa)",
+     "id": "XAUUSD-S-1797947147:score_bump:XAUUSD:-1::4",
+     "created": 1797955142,
+     "source": "XAUUSD-S-1797947147"
+    }
+   ],
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "XAUUSD-S-1797947147",
