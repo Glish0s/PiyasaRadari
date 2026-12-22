@@ -1,5 +1,5 @@
 {
- "updated": 1797940846,
+ "updated": 1797945047,
  "reports": [
   {
    "id": "EURUSD-S-1797936047",
@@ -23,13 +23,19 @@
    "created": 1797940846,
    "causes": [
     {
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.29R daha aleyhte gitti",
+     "weight": 4
+    },
+    {
      "code": "weak_trend",
      "label": "Zayıf trend (ADX < 20)",
      "detail": "ADX(H1) giriş anında 13.9",
      "weight": 2
     }
    ],
-   "primary": "weak_trend",
+   "primary": "stop_hunt",
    "lessons": [
     "ADX(H1) 13.9 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
@@ -44,23 +50,23 @@
     "hold_min": 79,
     "mfe_r": 0.4,
     "mae_r": -0.13,
-    "bars_n": 514,
-    "after_n": 0,
-    "dxy_chg_pct": 0.02,
+    "bars_n": 515,
+    "after_n": 1,
+    "dxy_chg_pct": 0.07,
     "atr_fill": 0.001086,
     "risk_atr": 1.86,
-    "adv3_r": -0.57,
-    "stopbar_atr": 0.0,
-    "day_chg_pct": -0.05,
+    "adv3_r": -1.02,
+    "stopbar_atr": 0.32,
+    "day_chg_pct": -0.14,
     "rsi_fill": 52.2,
     "adx_fill": 13.9,
     "ema20_dist_atr": 0.15,
     "d1_dir": -1,
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": 0.0,
-    "reverted_bars": null,
-    "favorable_after_r": 0.0,
+    "continued_r": 0.29,
+    "reverted_bars": 1,
+    "favorable_after_r": 0.4,
     "counterfactual": [
      {
       "sl_r": 1.25,
@@ -180,9 +186,9 @@
    "forum_ok": true,
    "news_cal": [],
    "complete": false,
-   "enrich_tries": 0,
+   "enrich_tries": 1,
    "guards": [],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "EURUSD-S-1797936047",
