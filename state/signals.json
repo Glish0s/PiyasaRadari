@@ -1,14 +1,14 @@
 {
- "updated": 1797943546,
+ "updated": 1797943606,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.123,
+  "dxy": 106.127,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.795,
-  "vix": 17.68,
-  "vix_chg": 4.0,
+  "vix": 17.67,
+  "vix_chg": 3.9,
   "tnx": 5.01,
   "risk": "risk-on (iştah açık)"
  },
@@ -445,7 +445,7 @@
    "tps": [
     {
      "label": "TP1",
-     "price": 3572.46,
+     "price": 3572.45,
      "r": 0.5,
      "portion": 1.0
     },
@@ -611,7 +611,15 @@
    },
    "news_wait": null,
    "snap": "state/snaps/XAUUSD-S-1797943546.png",
-   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAUUSD-S-1797943546.png"
+   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAUUSD-S-1797943546.png",
+   "closed_at": null,
+   "exit": null,
+   "r": null,
+   "best_px": null,
+   "be_moved": false,
+   "fine_on": false,
+   "control_snap": "state/snaps/XAUUSD-S-1797943546-kontrol.png",
+   "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAUUSD-S-1797943546-kontrol.png"
   }
  ],
  "watch": [
@@ -682,10 +690,74 @@
    }
   },
   {
+   "id": "US500",
+   "name": "S&P 500",
+   "tv": "OANDA:SPX500USD",
+   "price": 7326.7,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 61.7,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1
+   },
+   "rsi": 65.9,
+   "adx": 40.4,
+   "atr_pct": 0.0,
+   "supports": [
+    7323.43,
+    7298.57
+   ],
+   "resistance": [
+    7345.95,
+    7351.49
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 7351.49,
+    "poc": 7218.46,
+    "vah": 7293.69,
+    "val": 7046.49,
+    "rvol": 0.33,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 7323.43,
+    "entry_type": "limit",
+    "sl": 7310.75,
+    "tp2": 7348.79,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06948,
+   "price": 1.06944,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -746,36 +818,164 @@
    }
   },
   {
-   "id": "US500",
-   "name": "S&P 500",
-   "tv": "OANDA:SPX500USD",
-   "price": 7328.2,
+   "id": "ETHUSD",
+   "name": "Ethereum / Dolar",
+   "tv": "BINANCE:ETHUSDT",
+   "price": 1465.93,
    "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 60.4,
-   "grade": "B",
+   "dir": -1,
+   "bias": "SAT",
+   "score": 59.1,
+   "grade": "A",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": -1,
+    "H4": 0,
+    "H1": -1
+   },
+   "rsi": 44.4,
+   "adx": 23.0,
+   "atr_pct": 69.0,
+   "supports": [
+    1459.35,
+    1451.26
+   ],
+   "resistance": [
+    1474.54,
+    1474.87
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (3/14)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "binance",
+   "news_soon": [
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1474.87,
+    "poc": 1479.96,
+    "vah": 1509.7,
+    "val": 1372.93,
+    "rvol": 0.73,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 1465.93,
+    "entry_type": "market",
+    "sl": 1510.07,
+    "tp2": 1377.64,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "BTCUSD",
+   "name": "Bitcoin / Dolar",
+   "tv": "BINANCE:BTCUSDT",
+   "price": 45299.4,
+   "decimals": 1,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 56.8,
+   "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
-    "H4": 1,
-    "H1": 1
+    "H4": -1,
+    "H1": -1
    },
-   "rsi": 65.9,
-   "adx": 40.4,
-   "atr_pct": 0.0,
+   "rsi": 45.8,
+   "adx": 13.1,
+   "atr_pct": 44.0,
    "supports": [
-    7323.43,
-    7298.57
+    45267.5,
+    45222.4
    ],
    "resistance": [
-    7345.95,
-    7351.49
+    45304.0,
+    45315.3
    ],
    "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
     "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/12)"
+    "Piyasa yapısı (3/14)",
+    "Order flow (hacim/CVD/VWAP) (1/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "binance",
+   "news_soon": [
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 45315.3,
+    "poc": 45171.2,
+    "vah": 46990.6,
+    "val": 44261.5,
+    "rvol": 0.52,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 45699.3,
+    "entry_type": "limit",
+    "sl": 46083.4,
+    "tp2": 44931.0,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "DXY",
+   "name": "Dolar Endeksi",
+   "tv": "TVC:DXY",
+   "price": 106.177,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 56.8,
+   "grade": "A",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 0
+   },
+   "rsi": 49.5,
+   "adx": 15.9,
+   "atr_pct": 45.0,
+   "supports": [
+    106.163,
+    106.156
+   ],
+   "resistance": [
+    106.191,
+    106.246
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (3/14)",
+    "Order flow (hacim/CVD/VWAP) (1/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -792,20 +992,20 @@
    "threshold": 71,
    "news_wait": null,
    "flow": {
-    "vol_ok": true,
-    "vwap": 7351.49,
-    "poc": 7218.46,
-    "vah": 7293.69,
-    "val": 7046.49,
-    "rvol": 0.33,
+    "vol_ok": false,
+    "vwap": 106.191,
+    "poc": 106.305,
+    "vah": 106.581,
+    "val": 105.34,
+    "rvol": null,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 7323.43,
-    "entry_type": "limit",
-    "sl": 7310.75,
-    "tp2": 7348.79,
+    "entry": 106.177,
+    "entry_type": "market",
+    "sl": 105.97,
+    "tp2": 106.591,
     "rr2": 2.0
    }
   },
@@ -813,11 +1013,11 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 83.07,
+   "price": 83.12,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 58.5,
+   "score": 56.6,
    "grade": "B",
    "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
@@ -874,197 +1074,6 @@
    }
   },
   {
-   "id": "ETHUSD",
-   "name": "Ethereum / Dolar",
-   "tv": "BINANCE:ETHUSDT",
-   "price": 1467.29,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 57.8,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 0,
-    "H1": -1
-   },
-   "rsi": 44.4,
-   "adx": 23.0,
-   "atr_pct": 69.0,
-   "supports": [
-    1459.35,
-    1451.26
-   ],
-   "resistance": [
-    1474.54,
-    1474.87
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (3/14)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "binance",
-   "news_soon": [
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1474.87,
-    "poc": 1479.96,
-    "vah": 1509.7,
-    "val": 1372.93,
-    "rvol": 0.73,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 1474.54,
-    "entry_type": "limit",
-    "sl": 1518.68,
-    "tp2": 1386.25,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3584.72,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 57.4,
-   "grade": "A",
-   "setup": "Order block geri testi",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1
-   },
-   "rsi": 32.8,
-   "adx": 22.6,
-   "atr_pct": 6.0,
-   "supports": [
-    3427.3
-   ],
-   "resistance": [
-    3596.23,
-    3602.37
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/12)",
-    "Seviye konfluensi (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3604.76,
-    "poc": 3778.49,
-    "vah": 3795.47,
-    "val": 3671.0,
-    "rvol": 0.6,
-    "sweep_bull": true,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 3589.82,
-    "entry_type": "limit",
-    "sl": 3624.56,
-    "tp2": 3520.36,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "DXY",
-   "name": "Dolar Endeksi",
-   "tv": "TVC:DXY",
-   "price": 106.181,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 56.8,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 0
-   },
-   "rsi": 49.5,
-   "adx": 15.9,
-   "atr_pct": 45.0,
-   "supports": [
-    106.163,
-    106.156
-   ],
-   "resistance": [
-    106.191,
-    106.246
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (3/14)",
-    "Order flow (hacim/CVD/VWAP) (1/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": 106.191,
-    "poc": 106.305,
-    "vah": 106.581,
-    "val": 105.34,
-    "rvol": null,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 106.163,
-    "entry_type": "limit",
-    "sl": 105.97,
-    "tp2": 106.549,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
@@ -1072,7 +1081,7 @@
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
-   "score": 56.4,
+   "score": 56.5,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1084,11 +1093,11 @@
    "adx": 16.9,
    "atr_pct": 14.0,
    "supports": [
-    38.207
+    38.264
    ],
    "resistance": [
-    41.372,
-    41.538
+    41.429,
+    41.596
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -1111,19 +1120,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 41.693,
-    "poc": 42.728,
-    "vah": 44.579,
-    "val": 41.538,
+    "vwap": 41.75,
+    "poc": 42.786,
+    "vah": 44.636,
+    "val": 41.596,
     "rvol": 0.47,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.372,
+    "entry": 41.429,
     "entry_type": "limit",
-    "sl": 42.191,
-    "tp2": 39.734,
+    "sl": 42.248,
+    "tp2": 39.792,
     "rr2": 2.0
    }
   },
@@ -1131,7 +1140,7 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.279,
+   "price": 1.27897,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1195,7 +1204,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.667,
+   "price": 161.654,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -1256,14 +1265,77 @@
    }
   },
   {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3584.37,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 56.2,
+   "grade": "A",
+   "setup": "Order block geri testi",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1
+   },
+   "rsi": 32.8,
+   "adx": 22.6,
+   "atr_pct": 6.0,
+   "supports": [
+    3430.45
+   ],
+   "resistance": [
+    3599.38,
+    3605.52
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Seviye konfluensi (0/12)",
+    "Mum onayı (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1797951600,
+     "title": "CB Consumer Confidence",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3607.91,
+    "poc": 3781.64,
+    "vah": 3798.62,
+    "val": 3674.15,
+    "rvol": 0.6,
+    "sweep_bull": true,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 3592.98,
+    "entry_type": "limit",
+    "sl": 3627.71,
+    "tp2": 3523.51,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64962,
+   "price": 0.64958,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 55.5,
+   "score": 55.6,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1320,74 +1392,10 @@
    }
   },
   {
-   "id": "BTCUSD",
-   "name": "Bitcoin / Dolar",
-   "tv": "BINANCE:BTCUSDT",
-   "price": 45345.8,
-   "decimals": 1,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 53.6,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1
-   },
-   "rsi": 45.8,
-   "adx": 13.1,
-   "atr_pct": 44.0,
-   "supports": [
-    45315.3,
-    45304.0
-   ],
-   "resistance": [
-    45950.1,
-    45955.4
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (3/14)",
-    "Seviye konfluensi (1/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "binance",
-   "news_soon": [
-    {
-     "t": 1797951600,
-     "title": "CB Consumer Confidence",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 45315.3,
-    "poc": 45171.2,
-    "vah": 46990.6,
-    "val": 44261.5,
-    "rvol": 0.52,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 45699.3,
-    "entry_type": "limit",
-    "sl": 46083.4,
-    "tp2": 44931.0,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27560.9,
+   "price": 27556.8,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
