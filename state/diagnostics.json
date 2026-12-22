@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797900725,
+ "started": 1797900814,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,7 +12,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -1.31 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +1.92 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,7 +22,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.02 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.01 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -68,7 +68,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.7,
+   "score": 55.0,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -84,7 +84,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 51.5,
+   "score": 50.2,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -92,7 +92,7 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 51.5,
+   "score": 50.8,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -114,8 +114,38 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 24.8,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "USDJPY-L-1797894184",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "USDJPY-L-1797900814",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "USDJPY-L-1797894184",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-USDJPY-L-1797894184",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 43.0,
  "selftest": {
   "ok": true,
   "checks": [
@@ -222,7 +252,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797900725), ('TP1', 1797900725), ('TP2', 1797904325), ('TP3', 1797907925)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797900814), ('TP1', 1797900814), ('TP2', 1797904414), ('TP3', 1797908014)]"
    },
    {
     "name": "ince yol TP once",
@@ -338,16 +368,19 @@
   "news": 7,
   "news_ok": true
  },
+ "fixes": [
+  "USDJPY-L-1797894184 açık sinyal grafikle tazelendi: SL"
+ ],
  "skipped": [
   "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 52 < 77)",
+  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64948 · TP1 0,64997)",
   "ETHUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "AUDUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 0,64934 · TP1 0,64997)"
+  "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 50 < 77)"
  ],
- "finished": 1797900750,
+ "finished": 1797900857,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
