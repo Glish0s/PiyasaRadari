@@ -1,7 +1,7 @@
 {
  "ok": false,
  "version": "1.0.0",
- "started": 1797903462,
+ "started": 1797903521,
  "errors": [
   "selftest: vwa"
  ],
@@ -16,23 +16,23 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -2.71 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -5.65 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.3,
+   "score": 61.0,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.18 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.17 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.4,
+   "score": 52.0,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -64,7 +64,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.4,
+   "score": 53.3,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -91,7 +91,9 @@
    "score": 53.3,
    "grade": "A",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 44867.76 → tv 44819.22"
+   ]
   },
   "ETHUSD": {
    "ok": true,
@@ -120,13 +122,20 @@
  },
  "notifications": [
   {
+   "kind": "FILLED",
+   "id": "XAUUSD-S-1797903042",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
    "kind": "failure",
    "ok": true,
    "status": 200,
    "err": null
   }
  ],
- "duration": 34.0,
+ "duration": 35.9,
  "selftest": {
   "ok": false,
   "checks": [
@@ -233,7 +242,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797903462), ('TP1', 1797903462), ('TP2', 1797907062), ('TP3', 1797910662)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797903521), ('TP1', 1797903521), ('TP2', 1797907121), ('TP3', 1797910721)]"
    },
    {
     "name": "ince yol TP once",
@@ -351,16 +360,19 @@
   "news": 61,
   "news_ok": true
  },
+ "fixes": [
+  "XAUUSD-S-1797903042 açık sinyal grafikle tazelendi: FILLED"
+ ],
  "skipped": [
   "XAGUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "BTCUSD: öğrenme: sıkışma/tasfiye sonrası aynı yöne sinyal: skor eşiği +6 (24 sa) (skor 53 < 77)",
   "ETHUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
   "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)"
  ],
- "finished": 1797903496,
+ "finished": 1797903557,
  "signals": {
   "active": 3,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
