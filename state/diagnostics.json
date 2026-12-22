@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797953342,
+ "started": 1797953403,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,17 +12,17 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.94 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.38 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.4,
+   "score": 52.8,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.02 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.9,
+   "score": 59.1,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -44,7 +44,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.9,
+   "score": 61.9,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -60,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.4,
+   "score": 60.3,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -68,7 +68,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.7,
+   "score": 52.0,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.2,
+   "score": 51.9,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -87,7 +87,9 @@
    "score": 52.7,
    "grade": "A",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 45379.81 → tv 45435.07"
+   ]
   },
   "ETHUSD": {
    "ok": true,
@@ -100,7 +102,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.7,
+   "score": 51.4,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -108,14 +110,37 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.7,
+   "score": 52.1,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 23.7,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "US30-S-1797953403",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "TP1",
+   "id": "BTCUSD-S-1797950867",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP1",
+   "id": "P-BTCUSD-S-1797950867",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 26.0,
  "selftest": {
   "ok": true,
   "checks": [
@@ -222,7 +247,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797953342), ('TP1', 1797953342), ('TP2', 1797956942), ('TP3', 1797960542)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797953403), ('TP1', 1797953403), ('TP2', 1797957003), ('TP3', 1797960603)]"
    },
    {
     "name": "ince yol TP once",
@@ -338,19 +363,23 @@
   "news": 7,
   "news_ok": true
  },
- "skipped": [
-  "XAUUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "GBPUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 58 < 75)",
-  "US500: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "XAGUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "AUDUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 53 < 75)",
-  "USOIL: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "DXY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 53 < 75)"
+ "fixes": [
+  "BTCUSD-S-1797950867 açık sinyal grafikle tazelendi: TP1"
  ],
- "finished": 1797953366,
+ "skipped": [
+  "XAUUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 3.612,80 · TP1 3.630,83)",
+  "GBPUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 60 < 75)",
+  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "XAGUSD: geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 41,621 · TP1 42,020)",
+  "BTCUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "DXY: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 52 < 75)",
+  "AUDUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 52 < 75)",
+  "USOIL: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1797953429,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
