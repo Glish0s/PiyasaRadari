@@ -20,7 +20,7 @@ GitHub Actions (her 10 dk) ──► engine/main.py
      ┌───────────────────────────┼─────────────────────────────┐
      ▼                           ▼                             ▼
  Veri kaynakları          Puanlama motoru               Durum & öğrenme
- (Yahoo + yedekler)        D1/H4/H1 konfluens           state/signals.json
+ (Yahoo + yedekler)        D1/H4/H1/M30/M15 konfluens  state/signals.json
      │                     sert kapılar → A+/A/B/C        state/performance.json
      │                           │                        state/history.jsonl
      │                           ▼                        state/diagnostics.json
@@ -45,7 +45,7 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 
 | Kaynak | Ne sağlar | Rol |
 |---|---|---|
-| **TradingView** (`engine/tvws.py` WebSocket + `tv_quote` anlık fiyat) | OANDA/BINANCE/TVC sembollerinin H1 + D1 mumları (WebSocket) ve anlık fiyat (scanner) | **Önce TradingView denenir**; WebSocket `resolve_symbol` ile sembolü çözer, `create_series` reddedilirse ("unknown symbol id") **Yahoo'ya düşülür**; anlık fiyat her taramada kullanılır (aşağıya bak) |
+| **TradingView** (`engine/tvws.py` WebSocket + `tv_quote` anlık fiyat) | OANDA/BINANCE/TVC sembollerinin H1 + D1 mumları ve 15 dk barları (M15 → M30), anlık fiyat (scanner) | **Önce TradingView denenir**; WebSocket `resolve_symbol` ile sembolü çözer, `create_series` reddedilirse ("unknown symbol id") **Yahoo'ya düşülür**; anlık fiyat her taramada kullanılır (aşağıya bak) |
 | **Binance** (kline API) | BTC/ETH saatlik + günlük + 15 dk | **Kripto ana veri** (TradingView'daki BINANCE grafiğiyle aynı borsa) |
 | **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) + 15 dk OHLCV, anlık fiyat | **Yedek** (gecikmeli ~10-15 dk; çerezli oturum, query1 + query2, tempolu + 429 yeniden deneme) |
 | **Twelve Data** (isteğe bağlı ücretsiz anahtar) | XAU/USD, XAG/USD, NDX, SPX, DJI, FX, BTC/USD, ETH/USD, WTI, DXY için H1 + D1 + 15 dk | TradingView + Yahoo da olmazsa yedek (`config.json → twelvedata_key`) |
@@ -131,12 +131,12 @@ Her faktör kendi ağırlığıyla katkı verir; ağırlıklar öğrenmeyle gün
 
 | Faktör | Maks | Neye bakar |
 |---|---|---|
-| Trend uyumu (D1/H4/H1) | 24 | D1 EMA50/EMA200, D1 fiyat-EMA200/50, D1 yapısı; H4 EMA20/50 + fiyat + yapı; H1 EMA20/50 |
-| Piyasa yapısı | 14 | H4 BOS (yapı kırılımı), H4 swing yapısı (HH/HL – LH/LL), H1 yapısı |
-| Momentum | 12 | RSI(H4) sağlıklı bandı, MACD(H4) histogram dönüşü, Stochastic(H1) aşırı bölgeden dönüş |
-| Oynaklık / ADX | 8 | ADX(H4) trend gücü, ATR(H1) yüzdelik rejimi (sıkışma/zirve) |
+| Trend uyumu (D1/H4/H1/M30/M15) | 27 | D1 EMA50/EMA200, D1 fiyat-EMA200/50, D1 yapısı; H4 EMA20/50 + fiyat + yapı; H1 EMA20/50; M30 EMA20/50; M15 EMA20/50 |
+| Piyasa yapısı | 17 | H4 BOS (yapı kırılımı), H4 swing yapısı (HH/HL – LH/LL), H1 yapısı, M30 swing yapısı, M15 yapısı |
+| Momentum | 15 | RSI(H4) sağlıklı bandı, MACD(H4) histogram dönüşü, Stochastic(H1) aşırı bölgeden dönüş, RSI(M30), RSI(M15) |
+| Oynaklık / ADX | 10 | ADX(H4) trend gücü, ADX(M30) trend gücü, ATR(H1) yüzdelik rejimi (sıkışma/zirve) |
 | Seviye konfluensi | 12 | En yakın destek/direnç (dokunuş sayısı), Fibonacci 0.382–0.618 değer bölgesi, yuvarlak seviye, önceki gün H/L, hafta açılışı |
-| Mum onayı | 12 | H1 yutan/çekiç/kayan yıldız, H4 kapanış konumu, H1 daha yüksek dip / daha düşük zirve |
+| Mum onayı | 15 | H1 yutan/çekiç/kayan yıldız, H4 kapanış konumu, H1 daha yüksek dip / daha düşük zirve, M30 yönlü kapanış, M15 yönlü kapanış |
 | Seans zamanlaması | 4 | Londra+NY ortası 4, aktif seans 3, Asya 1, rollover 1 |
 | Risk/ödül | 10 | TP2'ye R:R ≥ 2.5 → 10; ≥ 2.0 → 8; ≥ 1.6 → 5; ≥ 1.3 → 2 |
 | Kross-piyasa rejimi | 4 | DXY ters korelasyonu (altın, gümüş, FX, kripto, petrol), DXY trendi, endekslerde VIX rejimi, haber penceresi |
@@ -158,7 +158,7 @@ daha yakın bir direnç varsa TP2'yi gerçek dirence taşır ve R:R buna göre h
    kapanan son H1 mumu işlem yönünde olmalı (değilse "haber sonrası teyit bekliyor")
 7. Rollover penceresinde değil (21:00–01:00 UTC)
 8. ATR yüzdelik rejimi aşırı zirvede değil (< %97)
-9. Veri kalitesi tam: D1 ≥ 180, H4 ≥ 50, H1 ≥ 100 bar
+9. Veri kalitesi tam: D1 ≥ 180, H4 ≥ 50, H1 ≥ 100, M30 ≥ 50, M15 ≥ 100 bar
 10. Piyasa açık / veri taze (H1 son mum 3 saatten eski değil; kripto hariç)
 11. Puan eşiği aşıldı (varsayılan 70/100; geçmiş testle kalibre edildi, öğrenmeyle 60–85 arasında uyarlanır)
 
@@ -225,7 +225,7 @@ Her sinyal için motor şunları üretir:
   ▲ giriş · ✕ SL · ● TP1/2/3), **order flow** kutusu (VWAP/POC/VAH/VAL/RVOL/süpürme), **iptal
   koşulu**, **tavsiyeler**, **olası ters tepme senaryoları**, gerekçe çipleri, toplam açık risk /
   limit satırı, geçerlilik geri sayımı. A+ kartı altın, A kartı yeşil çerçeveli.
-- **Tarayıcı**: 13 enstrümanın fiyat, skor, yön, D1/H4/H1 trend okları, RSI, ADX, kurgu tipi;
+- **Tarayıcı**: 13 enstrümanın fiyat, skor, yön, D1/H4/H1/M30/M15 trend okları, RSI, ADX, kurgu tipi;
   "kapalı", "haber", "teyit bekliyor" rozetleri. Satıra dokun → grafik o enstrümana geçer.
 - **Grafik**: TradingView'ın resmî widget'ı (gerçek veri), TR arayüz, saatlik mum, EMA + RSI.
 - **Performans**: kazanma oranı, ortalama R, kâr faktörü, R eğrisi (canvas), enstrümana/kurguya

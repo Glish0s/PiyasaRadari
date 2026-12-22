@@ -511,10 +511,10 @@
     var el = qs("#scanner");
     var rows = (state.signals && state.signals.watch) || [];
     if (!rows.length) {
-      el.innerHTML = '<tbody><tr><td colspan="10" class="muted">Tarama bekleniyor…</td></tr></tbody>';
+      el.innerHTML = '<tbody><tr><td colspan="12" class="muted">Tarama bekleniyor…</td></tr></tbody>';
       return;
     }
-    var head = "<thead><tr><th>Enstrüman</th><th>Fiyat</th><th>Skor</th><th>Yön</th><th>D1</th><th>H4</th><th>H1</th><th>RSI</th><th>ADX</th><th>Kurgu</th></tr></thead><tbody>";
+    var head = "<thead><tr><th>Enstrüman</th><th>Fiyat</th><th>Skor</th><th>Yön</th><th>D1</th><th>H4</th><th>H1</th><th>M30</th><th>M15</th><th>RSI</th><th>ADX</th><th>Kurgu</th></tr></thead><tbody>";
     var body = rows.map(function (r) {
       var dec = Number(r.decimals) || 2;
       var sel = state.selected === r.tv ? " sel" : "";
@@ -530,6 +530,8 @@
         '<td>' + dirArrow(r.tf && r.tf.D1) + '</td>' +
         '<td>' + dirArrow(r.tf && r.tf.H4) + '</td>' +
         '<td>' + dirArrow(r.tf && r.tf.H1) + '</td>' +
+        '<td>' + dirArrow(r.tf && r.tf.M30) + '</td>' +
+        '<td>' + dirArrow(r.tf && r.tf.M15) + '</td>' +
         '<td>' + fmt(r.rsi, 0) + '</td>' +
         '<td>' + fmt(r.adx, 0) + '</td>' +
         '<td class="muted">' + esc(r.setup || "") + '</td>' +
@@ -1131,11 +1133,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "17") {
-      fl.setAttribute("data-ver", "17");
+    if (fl && fl.getAttribute("data-ver") !== "18") {
+      fl.setAttribute("data-ver", "18");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 17';
+        'sürüm 18';
     }
   }
 

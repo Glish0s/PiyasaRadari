@@ -231,7 +231,9 @@ def main():
         inst2 = dict(inst)
         inst2["_price"] = mk["price"]
         try:
-            res = analyze(inst2, {"D1": mk["d1"], "H4": mk["h4"], "H1": mk["h1"]}, ctx, cfg, perf, now)
+            res = analyze(inst2, {"D1": mk["d1"], "H4": mk["h4"], "H1": mk["h1"],
+                                  "M30": mk.get("m30"), "M15": mk.get("m15")},
+                          ctx, cfg, perf, now)
         except Exception as e:  # noqa: BLE001
             diag["errors"].append(f"{iid} analiz: {repr(e)[:180]} | {traceback.format_exc().splitlines()[-1][:140]}")
             diag["instruments"][iid] = {"ok": False, "error": repr(e)[:220]}

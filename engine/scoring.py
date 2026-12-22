@@ -9,12 +9,12 @@ from structure import (swings, swing_bias, cluster_levels, nearest_levels, impul
 from util import fmt_num
 
 FACTOR_META = {
-    "trend": ("Trend uyumu (D1/H4/H1)", 24),
-    "structure": ("Piyasa yapısı", 14),
-    "momentum": ("Momentum", 12),
-    "volatility": ("Oynaklık / ADX", 8),
+    "trend": ("Trend uyumu (D1/H4/H1/M30/M15)", 27),
+    "structure": ("Piyasa yapısı", 17),
+    "momentum": ("Momentum", 15),
+    "volatility": ("Oynaklık / ADX", 10),
     "level": ("Seviye konfluensi", 12),
-    "candle": ("Mum onayı", 12),
+    "candle": ("Mum onayı", 15),
     "session": ("Seans zamanlaması", 4),
     "rr": ("Risk / ödül", 10),
     "regime": ("Kross-piyasa rejimi", 4),
@@ -246,7 +246,14 @@ def f_trend(C, d):
             det.append(f"H4 yapısı: {h4['swing_label']}")
     if h1 and aligned(h1["ema20_last"], h1["ema50_last"]):
         pts += 2
-    return min(pts, 24), det
+    m30, m15 = C.get("m30"), C.get("m15")
+    if m30 and aligned(m30["ema20_last"], m30["ema50_last"]):
+        pts += 2
+        det.append("M30 EMA20/EMA50 uyumlu")
+    if m15 and aligned(m15["ema20_last"], m15["ema50_last"]):
+        pts += 1
+        det.append("M15 EMA20/EMA50 uyumlu")
+    return min(pts, 27), det
 
 
 def f_structure(C, d):
@@ -267,7 +274,13 @@ def f_structure(C, d):
             det.append(f"H4 swing yapısı: {h4['swing_label']}")
     if h1 and h1["swing_bias"] * d >= 0:
         pts += 3
-    return min(pts, 14), det
+    m30, m15 = C.get("m30"), C.get("m15")
+    if m30 and m30["swing_bias"] * d > 0:
+        pts += 2
+        det.append(f"M30 swing yapısı: {m30['swing_label']}")
+    if m15 and m15["swing_bias"] * d >= 0:
+        pts += 1
+    return min(pts, 17), det
 
 
 def f_momentum(C, d):
@@ -311,7 +324,17 @@ def f_momentum(C, d):
         if d < 0 and k > 70 and k < kp:
             pts += 3
             det.append("Stochastic(H1) aşırı alımdan dönüyor")
-    return min(pts, 12), det
+    m30, m15 = C.get("m30"), C.get("m15")
+    for buf, add, name in ((m30, 2, "M30"), (m15, 1, "M15")):
+        if buf and buf["rsi_last"] is not None:
+            r = buf["rsi_last"]
+            if d > 0 and 48 <= r <= 68:
+                pts += add
+                det.append(f"RSI({name}) {r:.0f}: sağlıklı yükseliş bandında")
+            elif d < 0 and 32 <= r <= 52:
+                pts += add
+                det.append(f"RSI({name}) {r:.0f}: sağlıklı düşüş bandında")
+    return min(pts, 15), det
 
 
 def f_volatility(C, d):
@@ -338,7 +361,15 @@ def f_volatility(C, d):
         det.append("Oynaklık son 300 mumun en yüksek %5'inde")
     elif p < 0.15:
         pts += 1
-    return min(pts, 8), det
+    m30 = C.get("m30")
+    if m30 and m30["adx_last"] is not None:
+        am = m30["adx_last"]
+        if am >= 25:
+            pts += 2
+            det.append(f"ADX(M30) {am:.0f}: trend güçlü")
+        elif am >= 20:
+            pts += 1
+    return min(pts, 10), det
 
 
 def f_level(C, d):
@@ -405,7 +436,24 @@ def f_candle(C, d):
         if d < 0 and b[-1]["h"] < b[-2]["h"] and b[-1]["c"] < b[-2]["c"]:
             pts += 3
             det.append("H1 daha düşük zirve + yönlü kapanış")
-    return min(pts, 12), det
+    m30, m15 = C.get("m30"), C.get("m15")
+    if m30 and len(m30["bars"]) >= 2:
+        bm = m30["bars"]
+        if d > 0 and bm[-1]["c"] > bm[-1]["o"] and bm[-1]["c"] > bm[-2]["c"]:
+            pts += 2
+            det.append("M30 yönlü kapanış")
+        if d < 0 and bm[-1]["c"] < bm[-1]["o"] and bm[-1]["c"] < bm[-2]["c"]:
+            pts += 2
+            det.append("M30 yönlü kapanış")
+    if m15 and len(m15["bars"]) >= 2:
+        bm = m15["bars"]
+        if d > 0 and bm[-1]["c"] > bm[-1]["o"]:
+            pts += 1
+            det.append("M15 yönlü kapanış")
+        if d < 0 and bm[-1]["c"] < bm[-1]["o"]:
+            pts += 1
+            det.append("M15 yönlü kapanış")
+    return min(pts, 15), det
 
 
 def f_session(C, d):
@@ -902,8 +950,9 @@ def _evaluate(C, d):
 
 
 def analyze(inst, tf_bars, ctx, cfg, perf, now):
-    tf = {k: bundle(tf_bars.get(k) or [], k) for k in ("D1", "H4", "H1")}
+    tf = {k: bundle(tf_bars.get(k) or [], k) for k in ("D1", "H4", "H1", "M30", "M15")}
     h1, h4, d1 = tf["H1"], tf["H4"], tf["D1"]
+    m30, m15 = tf["M30"], tf["M15"]
     if not h1:
         return None
     price = float(inst.get("_price") or h1["close"])
@@ -950,9 +999,12 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
     pdh, pdl, wopen = day_levels(h1["bars"])
     blackout, upcoming, post = news_context(inst, ctx, now, cfg)
     sess_pts, sess_label, rollover = session_info(now)
-    full = bool(d1 and h4 and h1["n"] >= 100 and h4["n"] >= 50 and d1["n"] >= 180)
+    full = bool(d1 and h4 and h1["n"] >= 100 and h4["n"] >= 50 and d1["n"] >= 180
+                and m30 and m30["n"] >= 50 and m15 and m15["n"] >= 100)
     if not full:
-        warnings.append(f"Veri derinliği sınırlı ({h1['n']}/{h4['n'] if h4 else 0}/{d1['n'] if d1 else 0} bar) → A+ yerine en fazla A")
+        warnings.append(
+            f"Veri derinliği sınırlı ({h1['n']}/{h4['n'] if h4 else 0}/{d1['n'] if d1 else 0}/"
+            f"{m30['n'] if m30 else 0}/{m15['n'] if m15 else 0} bar) → A+ yerine en fazla A")
     if not h4:
         warnings.append("H4 verisi yok; kurgu kalitesi düşürüldü")
     if blackout:
@@ -971,8 +1023,9 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
     C = {
         "inst": inst, "cfg": cfg, "weights": weights, "now": now, "dec": dec,
         "price": price, "atr_h1": atr_h1, "atr_h4": atr_h4, "tol": tol,
-        "tf": tf, "d1": d1, "h4": h4, "h1": h1,
+        "tf": tf, "d1": d1, "h4": h4, "h1": h1, "m30": m30, "m15": m15,
         "d1_dir": d1["dir"] if d1 else 0, "h4_dir": h4["dir"] if h4 else 0, "h1_dir": h1["dir"],
+        "m30_dir": m30["dir"] if m30 else 0, "m15_dir": m15["dir"] if m15 else 0,
         "levels": levels, "sup": sup, "res": res, "legs": legs,
         "pdh": pdh, "pdl": pdl, "week_open": wopen,
         "round_lvl": round_level(price, dec),
@@ -992,7 +1045,8 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
         "group": inst.get("group"), "decimals": dec, "price": round(price, dec),
         "bias": "AL" if d > 0 else "SAT",
         "setup": best["plan"]["setup"], "setup_label": best["plan"]["setup_label"],
-        "tf_dirs": {"D1": C["d1_dir"], "H4": C["h4_dir"], "H1": C["h1_dir"]},
+        "tf_dirs": {"D1": C["d1_dir"], "H4": C["h4_dir"], "H1": C["h1_dir"],
+                    "M30": C["m30_dir"], "M15": C["m15_dir"]},
         "rsi_h4": round(h4["rsi_last"], 1) if (h4 and h4["rsi_last"] is not None) else None,
         "adx_h4": round(h4["adx_last"], 1) if (h4 and h4["adx_last"] is not None) else None,
         "atr_pct": round((h1["atr_pct"] or 0) * 100, 0) if h1["atr_pct"] is not None else None,

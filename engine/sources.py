@@ -256,7 +256,7 @@ def _apply_basis(market, spot_symbol, log):
     off = spot["price"] - last
     if 0 < abs(off) < last * 0.03:
         seen = set()
-        for key in ("d1", "h4", "h1"):
+        for key in ("d1", "h4", "h1", "m30", "m15"):
             for b in market.get(key) or []:
                 if id(b) in seen:
                     continue
@@ -441,6 +441,30 @@ def load_market(inst, now, diag, cfg):
         market["h4"] = [dict(b) for b in market["d1"]]
         market["degraded"] = True
         log["warnings"].append("H1 verisi yok: günlük veriyle düşük çözünürlük modu (A+ verilmez)")
+    # 5.5) Alt zaman dilimleri: M15 barları → M30 (M15/M30 konfluensi, parametre çeşitliliği).
+    # M15/M30 canlıda TV 15m / Binance 15m / Yahoo 15m; günlük kaynaklarda (frankfurter/stooq) yok.
+    m15b = None
+    try:
+        _src = market.get("source")
+        if _src == "binance":
+            m15b = binance_bars(str(market["meta"].get("symbol")), "15m", 400)
+        elif _src == "tradingview":
+            m15b = _tv_bars(str(market["meta"].get("symbol")), "15", 400)
+        elif _src == "yahoo":
+            m15b = yahoo_bars(inst["yahoo"], "15m", "5d")["bars"]
+        elif _src == "twelvedata" and key:
+            m15b = twelvedata_bars(inst["td"], "15min", 500, key)
+        elif _src in ("coinbase", "coinbase-paxg"):
+            m15b = coinbase_bars(alt["symbol"], 900)
+    except Exception as e:  # noqa: BLE001
+        log["warnings"].append("m15: " + str(e)[:120])
+        m15b = None
+    if m15b:
+        market["m15"] = closed_bars(m15b, 900, now)
+        market["m30"] = resample(market["m15"], 1800)
+    else:
+        market["m15"] = None
+        market["m30"] = None
     # 6) Altın/gümüş: canlı spot referansına baz düzeltmesi
     spot_sym = inst.get("spot")
     if spot_sym and market.get("h1"):

@@ -253,6 +253,11 @@ def run(cfg, watchlist, root, verbose=True):
             continue
         h1 = [b for b in h1 if min(b["o"], b["h"], b["l"], b["c"]) > 0]
         d1 = [b for b in d1 if min(b["o"], b["h"], b["l"], b["c"]) > 0]
+        try:
+            m15 = yahoo_bars(inst["yahoo"], "15m", "60d")["bars"]
+        except Exception:  # noqa: BLE001
+            m15 = []
+        m15 = [b for b in m15 if min(b["o"], b["h"], b["l"], b["c"]) > 0]
         if len(h1) < 500 or len(d1) < MIN_D1:
             out["errors"].append(f"{iid}: yetersiz veri ({len(h1)} H1 / {len(d1)} D1)")
             continue
@@ -265,9 +270,10 @@ def run(cfg, watchlist, root, verbose=True):
         while i < len(h1):
             steps.append((h1[i]["t"] + 3600, i))
             i += STEP
-        datas[iid] = {"inst": inst, "h1": h1, "d1": d1, "steps": steps, "j": 0,
+        datas[iid] = {"inst": inst, "h1": h1, "d1": d1, "m15": m15, "steps": steps, "j": 0,
                       "T": T, "V": V, "open": [], "t0": t_lo, "t1": t_hi}
-        out["coverage"][iid] = {"h1": len(h1), "d1": len(d1), "steps": len(steps), "signals": 0}
+        out["coverage"][iid] = {"h1": len(h1), "d1": len(d1), "m15": len(m15),
+                                "steps": len(steps), "signals": 0}
     if not datas:
         out["ok"] = False
         out["errors"].append("hiçbir enstrüman için yeterli geçmiş veri yok")
@@ -339,8 +345,13 @@ def run(cfg, watchlist, root, verbose=True):
                "vix": None, "vix_chg": None, "tnx": None, "news": news_win}
         inst2 = dict(d["inst"])
         inst2["_price"] = h1_slice[-1]["c"]
+        # M15/M30: yalnız son 60 günlük 15 dk verisi var (Yahoo 15m sınırı); eski adımlarda yok
+        m15_slice = [b for b in d.get("m15") or [] if b["t"] + 900 <= t_now][-400:]
+        m30 = resample(m15_slice, 1800) if len(m15_slice) >= 30 else None
         try:
-            res = analyze(inst2, {"D1": d1_slice, "H4": h4, "H1": h1_slice}, ctx, cfg, perf, t_now)
+            res = analyze(inst2, {"D1": d1_slice, "H4": h4, "H1": h1_slice,
+                                  "M30": m30, "M15": m15_slice or None},
+                          ctx, cfg, perf, t_now)
         except Exception as e:  # noqa: BLE001
             out["errors"].append(f"{iid} analiz: {repr(e)[:110]}")
             continue
