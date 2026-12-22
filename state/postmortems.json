@@ -1,5 +1,5 @@
 {
- "updated": 1797917849,
+ "updated": 1797921570,
  "reports": [
   {
    "id": "USDJPY-L-1797910829",
@@ -284,15 +284,21 @@
    "created": 1797917370,
    "causes": [
     {
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.00R daha aleyhte gitti",
+     "weight": 4
+    },
+    {
      "code": "weak_trend",
      "label": "Zayıf trend (ADX < 20)",
-     "detail": "ADX(H1) giriş anında 10.2",
+     "detail": "ADX(H1) giriş anında 12.2",
      "weight": 2
     }
    ],
-   "primary": "weak_trend",
+   "primary": "stop_hunt",
    "lessons": [
-    "ADX(H1) 10.2 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
+    "ADX(H1) 12.2 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
    "metrics": {
     "entry": 106.234,
@@ -305,24 +311,43 @@
     "hold_min": 50,
     "mfe_r": 0.32,
     "mae_r": -0.01,
-    "bars_n": 472,
-    "after_n": 0,
-    "dxy_chg_pct": 0.11,
-    "atr_fill": 0.081469,
-    "risk_atr": 1.75,
-    "adv3_r": -0.62,
-    "stopbar_atr": 0.0,
-    "day_chg_pct": 0.01,
-    "rsi_fill": 45.3,
-    "adx_fill": 10.2,
-    "ema20_dist_atr": 0.56,
+    "bars_n": 478,
+    "after_n": 1,
+    "dxy_chg_pct": -0.02,
+    "atr_fill": 0.076091,
+    "risk_atr": 1.87,
+    "adv3_r": 0.18,
+    "stopbar_atr": 0.58,
+    "day_chg_pct": 0.05,
+    "rsi_fill": 54.7,
+    "adx_fill": 12.2,
+    "ema20_dist_atr": 0.3,
     "d1_dir": 1,
     "h4_dir": 1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": null,
-    "reverted_bars": null,
-    "favorable_after_r": null,
-    "counterfactual": [],
+    "continued_r": 0.0,
+    "reverted_bars": 1,
+    "favorable_after_r": 0.39,
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 106.055976,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 106.020371,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 105.949162,
+      "survives": true,
+      "tp1_bar": null
+     }
+    ],
     "news_cal": [
      {
       "t": 1797915600,
@@ -422,9 +447,9 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
+   "enrich_tries": 1,
    "guards": [],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "DXY-L-1797913949",
