@@ -344,14 +344,23 @@ Depo oluşturup dosyaları push ettikten sonra:
    - **Önemli (ölçüldü)**: GitHub'ın zamanlayıcısı public depolarda cron'u seyrek tetikliyor
      (bu depoda gözlem: `*/10` yazmasına rağmen koşular ~3 saatte bir geldi; 20 Aralık 2026'da
      zamanlanmış koşular 17:50, 20:40, 23:34, 02:17, 08:18 UTC — arada 6 saat boşluk oldu).
-     Bu yüzden zamanlanmış koşu artık **nöbetçi döngüsü** çalıştırır (`engine/watch.py`): koşu
-     ~5 sa 20 dk ayakta kalır, her dakikada bir `engine/main.py`'yi koşar ve durumu commit eder.
-     Koşu bitmeden yeni zamanlama gelirse `concurrency` grubu onu sıraya alır → tarama kesintisiz
-     her dakika döner. Push / elle tetiklenen koşular kendi grubunda anında tek tarama yapar.
+     Bu yüzden koşu (zamanlanmış ya da push'dan gelen ilk koşu) bir **nöbetçi döngüsü**
+     çalıştırır (`engine/watch.py`): koşu ~5 sa 20 dk ayakta kalır, her dakikada bir
+     `engine/main.py`'yi koşar ve durumu commit eder.
+   - **Devir (kesintisiz döngü)**: döngü bitince kendini devreder — `engine/watch.py` GitHub API
+     ile `workflow_dispatch` açar (`radar.yml`; `permissions: actions: write` + `GITHUB_TOKEN`).
+     Yeni koşu 5 sa 20 dk daha döner; zincir böylece sürer. Tekilleştirme kontrolü eski koşunun
+     **nöbetçi adımının hâlâ çalışıp çalışmadığına** bakar (`_watch_running`): devreden koşunun
+     artık bitiş adımları (durumu kaydet / tanı) sürdüğü için yeni döngüyü engellemez. Cron'un
+     saatlerce gecikmesi artık taramayı durdurmaz (eskiden döngü bitince sonraki cron'a kadar —
+     saatlerce — tarama olmuyordu; 22 Aralık sabahı son tarama 08:59 UTC'de kalmıştı). Devir
+     isteği başarısız olursa sonraki cron yine başlatır (o da döngü açar).
+   - Push / elle tetiklenen koşular kendi grubunda anında tek tarama yapar.
    - **Tekilleştirme**: bizden önce başlamış başka bir nöbetçi koşu hâlâ sürüyorsa (GitHub API,
      `GITHUB_TOKEN` ile) uzun döngü açılmaz — tek tur atılıp çıkılır. Böylece her push yeni bir
      nöbetçi doğurmaz; yalnız en eski nöbetçi döngü açık kalır ve kodu her turda `sync_origin()`
-     ile tazelediğinden sonraki tarama yeni kodla döner.
+     ile tazelediğinden sonraki tarama yeni kodla döner. Eski koşunun nöbetçi adımı bitmişse
+     (devir anındaki bitiş adımları) döngü sayılmaz.
    - Nöbetçi, başka bir tarama son 55 saniye içinde yaptıysa o turu atlar (iki tarama aynı anda
      durum yazıp işlemi çift saymasın diye).
    - 10 dk'nın kazancı **gecikme**: H1 mumu kapanır kapanmaz (30 dk'lık düzende ortalama 15 dk
@@ -849,7 +858,9 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (en yeni) durumu kalır. Push / elle tetiklenen koşu da nöbetçi döngüsünü (5 sa 20 dk) bırakır:
   deploy sonrası 1 dk tarama kesintisiz sürer. Bizden önce başlamış bir nöbetçi hâlâ sürüyorsa
   uzun döngü açılmaz (tek tur atılıp çıkılır) — iki nöbetçi aynı anda tarama yapmaz; en eski
-  nöbetçi her turda kodu `sync_origin()` ile tazeler.
+  nöbetçi her turda kodu `sync_origin()` ile tazeler. Döngü bitince `dispatch_next()` ile
+  sıradaki nöbetçi istenir (`workflow_dispatch`) — zincir kırılmaz, cron gecikse
+  bile tarama her dakika döner.
 - **Veri TradingView (canlıya yakın)**: H1/D1 `tvws` WebSocket (tvdatafeed düzeni:
   `create_series [chart, seri, seri, sembol, çözünürlük, bar]`), 15 dk barlar yine TradingView
   (önce), anlık fiyat TradingView scanner; Yahoo yalnız **yedek** (gecikmesi yüzünden yanlış

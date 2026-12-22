@@ -103,13 +103,46 @@ def commit_state(now):
     return False
 
 
-def other_older_loop():
-    """Bizden önce başlamış, hâlâ süren başka bir tarama koşusu (nöbetçi) var mı?
+def _gh_api(api):
+    """GitHub API GET (GITHUB_TOKEN varsa yetkili). Hata → None."""
+    try:
+        from util import get_json
+        tok = os.environ.get("GITHUB_TOKEN") or ""
+        kw = {}
+        if tok:
+            kw = {"headers": {"Authorization": "Bearer " + tok,
+                              "Accept": "application/vnd.github+json"}}
+        return get_json(api, timeout=12, retries=0, **kw)
+    except Exception:  # noqa: BLE001
+        return None
 
-    GitHub API'den (anahtarsız) bakılır: `radar.yml` iş akışının çalışan koşuları arasında
-    bizimkinden (GITHUB_RUN_ID) küçük kimlikli koşu varsa o daha önce başlamıştır → uzun
-    nöbet döngüsü açılmaz (iki döngü aynı anda 5 dk'lık tarama yapıp sinyalleri çift
-    üretmesin). API yanıt vermezse False (döngü normal açılır)."""
+
+def _watch_running(repo, run_id):
+    """Koşunun nöbetçi (tarama) adımı hâlâ çalışıyor mu?
+
+    Koşu bitmiş olabilir ama son adımları (durumu kaydet / tanı) sürüyor olabilir — o koşu
+    artık tarama yapmıyor sayılır. API yanıt vermezse False (eski döngü sayılmaz)."""
+    d = _gh_api("https://api.github.com/repos/%s/actions/runs/%d/jobs?per_page=5"
+                % (repo, run_id))
+    if not isinstance(d, dict):
+        return False
+    for j in d.get("jobs") or []:
+        for s in j.get("steps") or []:
+            nm = str(s.get("name") or "").lower()
+            if "tarama" in nm and "nobet" in nm and s.get("status") == "in_progress":
+                return True
+    return False
+
+
+def other_older_loop():
+    """Bizden önce başlamış, hâlâ tarama yapan başka bir nöbetçi koşu var mı?
+
+    GitHub API'den bakılır: `radar.yml` iş akışının çalışan koşuları arasında bizimkinden
+    (GITHUB_RUN_ID) küçük kimlikli ve **nöbetçi adımı hâlâ çalışan** koşu varsa o daha önce
+    başlamıştır → uzun nöbet döngüsü açılmaz (tek tur atılıp çıkılır; iki döngü aynı anda
+    tarama yapıp sinyalleri çift üretmesin). Bitiş adımlarındaki (durumu kaydet / tanı) ya
+    da döngüsünü yeni devretmiş koşu sayılmaz — devir koşusu bu sayede döngüyü sürdürür.
+    API yanıt vermezse False (döngü normal açılır)."""
     try:
         rid = int(os.environ.get("GITHUB_RUN_ID") or 0)
     except Exception:  # noqa: BLE001
@@ -121,27 +154,59 @@ def other_older_loop():
     parts = [p for p in url.replace(":", "/").split("/") if p]
     if len(parts) < 2:
         return False
-    api = ("https://api.github.com/repos/%s/%s/actions/runs?status=in_progress&per_page=50"
-           % (parts[-2], parts[-1]))
-    try:
-        from util import get_json
-        tok = os.environ.get("GITHUB_TOKEN") or ""
-        kw = {}
-        if tok:
-            kw = {"headers": {"Authorization": "Bearer " + tok,
-                              "Accept": "application/vnd.github+json"}}
-        d = get_json(api, timeout=12, retries=0, **kw)
-    except Exception:  # noqa: BLE001
+    repo = "%s/%s" % (parts[-2], parts[-1])
+    d = _gh_api("https://api.github.com/repos/%s/actions/runs?status=in_progress&per_page=50"
+                % repo)
+    if not isinstance(d, dict):
         return False
     for r in d.get("workflow_runs") or []:
         if not str(r.get("path") or "").endswith("radar.yml"):
             continue
         try:
-            if 0 < int(r.get("id") or 0) < rid:
-                return True
+            old_id = int(r.get("id") or 0)
         except Exception:  # noqa: BLE001
             continue
+        if not (0 < old_id < rid):
+            continue
+        if _watch_running(repo, old_id):
+            return True
     return False
+
+
+def dispatch_next():
+    """Sıradaki nöbetçiyi başlat — döngü bitince kendini devreder (workflow_dispatch).
+
+    GitHub cron'u bu depoda saatlerce gecikebiliyor (gözlem: 4-6 sa); nöbetçi döngüsü de
+    5 sa 20 dk sürdüğü için döngü bitince arada saatlerce tarama boşluğu oluyordu (son
+    tarama 1 saat önce kalıyordu). Döngü bitmeden yeni bir koşu istenir (`workflow_dispatch`;
+    `permissions: actions: write` + GITHUB_TOKEN). Bu koşu bizim bitiş adımlarımızı eski
+    döngü saymaz → 5 sa 20 dk daha döner; zincir böyle sürer, tarama her dakika döner.
+    Token yoksa / API hata verirse False döner (sonraki cron yine başlatır). Döner: True/False."""
+    tok = os.environ.get("GITHUB_TOKEN") or ""
+    if not tok:
+        return False
+    cfg = read_json(os.path.join(ROOT, "config.json"), {}) or {}
+    url = str(cfg.get("repo_url") or "")
+    parts = [p for p in url.replace(":", "/").split("/") if p]
+    if len(parts) < 2:
+        return False
+    api = ("https://api.github.com/repos/%s/%s/actions/workflows/radar.yml/dispatches"
+           % (parts[-2], parts[-1]))
+    body = {"ref": "main"}
+    try:
+        from util import post_json
+        code, txt = post_json(api, body, headers={
+            "Authorization": "Bearer " + tok,
+            "Accept": "application/vnd.github+json"}, timeout=15)
+    except Exception as e:  # noqa: BLE001
+        print("devir hata:", repr(e)[:160], flush=True)
+        return False
+    ok = 200 <= int(code) < 300
+    if ok:
+        print("devir: siradaki nobetci istendi", flush=True)
+    else:
+        print("devir hata:", code, str(txt)[:200], flush=True)
+    return ok
 
 
 def main():
@@ -182,6 +247,13 @@ def main():
             break
         time.sleep(max(5, nxt - int(time.time())))
     print("nobetci bitti: tarama %d | atlama %d" % (scans, skips), flush=True)
+    # Döngüyü sürdür: cron'u beklemeden sıradaki nöbetçiyi başlat (kesintisiz 1 dk tarama).
+    # Tek tur (solo) koşusu devretmez — onun yanında zaten dönen bir nöbetçi var.
+    if not solo:
+        try:
+            dispatch_next()
+        except Exception as e:  # noqa: BLE001
+            print("devir hata:", repr(e)[:160], flush=True)
     return 0
 
 

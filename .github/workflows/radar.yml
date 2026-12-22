@@ -1,13 +1,15 @@
 name: Piyasa Radari
 # 7/24 tarama: hedef her 1 dakika (grafik doğrulama + TP/SL kıyası; açık sinyaller de baştan ölçülür).
 # Veri TradingView (canlıya yakın): H1/D1 WebSocket, 15 dk barlar ve anlık fiyat; Yahoo yalnız yedek.
-# Not: GitHub Actions zamanlayicisi public depolarda cron'u seyrek tetikliyor (gozlem: ~3 saatte
-# bir). Bu yuzden zamanlanmis kosu bir "nobetci" dongusu calistirir (engine/watch.py): kosu ~5,5
-# saat ayakta kalir ve her dakikada bir engine/main.py'yi kosup durumu commit eder. Kosu
-# bitmeden yeni zamanlama gelirse concurrency grubu onu siraya alir -> kesintisiz 1 dk tarama.
-# Push / elle tetiklenen kosular kendi grubunda aninda calisir (kod degisince hemen tarama) ve
-# nobetci dongusunu (5 sa 20 dk) onlar da birakir; bizden önce başlamış nöbetçi varsa uzun döngü
-# açılmaz (tek tur atılıp çıkılır) — böylece iki nöbetçi aynı anda tarama yapmaz.
+# Not: GitHub Actions zamanlayicisi public depolarda cron'u seyrek tetikliyor (gozlem: 4-6 saatte
+# bir). Bu yuzden her kosu bir "nobetci" dongusu calistirir (engine/watch.py): kosu 5 sa 20 dk
+# ayakta kalir ve her dakikada bir engine/main.py'yi kosup durumu commit eder. Dongu bitince
+# kendini devreder: workflow_dispatch ile yeni bir kosu acar (actions: write) — boylece tarama
+# cron'u beklemeden kesintisiz her dakika doner.
+# Push / elle tetiklenen kosular kendi grubunda aninda calisir (kod degisince hemen tarama);
+# bizden once baslamis ve hala tarama yapan nobetci varsa uzun dongu acmaz (tek tur atilip
+# cikilir) — iki nobetci ayni anda tarama yapmaz. Devir kosusu bitis adimlarimizi eski dongu
+# saymadigi icin donguyu surdurur.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -21,6 +23,7 @@ on:
       - ".github/workflows/radar.yml"
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: "radar-${{ github.event_name == 'schedule' && 'nobet' || github.run_id }}"
   cancel-in-progress: false
