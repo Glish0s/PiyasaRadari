@@ -1,5 +1,5 @@
 {
- "updated": 1797910829,
+ "updated": 1797910889,
  "reports": [
   {
    "id": "USDJPY-L-1797900845",
@@ -186,7 +186,7 @@
    "forum_ok": true,
    "news_cal": [],
    "complete": false,
-   "enrich_tries": 1,
+   "enrich_tries": 2,
    "guards": [],
    "phase": "update",
    "note": null,
@@ -483,13 +483,19 @@
    "created": 1797900845,
    "causes": [
     {
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.00R daha aleyhte gitti",
+     "weight": 4
+    },
+    {
      "code": "weak_trend",
      "label": "Zayıf trend (ADX < 20)",
      "detail": "ADX(H1) giriş anında 10.2",
      "weight": 2
     }
    ],
-   "primary": "weak_trend",
+   "primary": "stop_hunt",
    "lessons": [
     "ADX(H1) 10.2 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
@@ -504,14 +510,14 @@
     "hold_min": 111,
     "mfe_r": 0.34,
     "mae_r": -0.07,
-    "bars_n": 499,
-    "after_n": 0,
-    "dxy_chg_pct": 0.0,
+    "bars_n": 502,
+    "after_n": 3,
+    "dxy_chg_pct": 0.01,
     "atr_fill": 0.142193,
     "risk_atr": 2.28,
-    "adv3_r": 0.05,
-    "stopbar_atr": 0.13,
-    "day_chg_pct": 0.0,
+    "adv3_r": 0.14,
+    "stopbar_atr": 0.44,
+    "day_chg_pct": -0.01,
     "rsi_fill": 52.0,
     "adx_fill": 10.2,
     "ema20_dist_atr": 0.2,
@@ -519,8 +525,8 @@
     "h4_dir": 1,
     "d1_basis": "EMA50/EMA200 (D1)",
     "continued_r": 0.0,
-    "reverted_bars": null,
-    "favorable_after_r": 0.0,
+    "reverted_bars": 1,
+    "favorable_after_r": 0.32,
     "counterfactual": [
      {
       "sl_r": 1.25,
@@ -639,10 +645,10 @@
    "web_ok": true,
    "forum_ok": true,
    "news_cal": [],
-   "complete": false,
-   "enrich_tries": 0,
+   "complete": true,
+   "enrich_tries": 1,
    "guards": [],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "USDJPY-L-1797894184",
