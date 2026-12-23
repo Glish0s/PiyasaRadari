@@ -401,7 +401,9 @@
       (scen ? '<div class="note warn"><div class="note-title">Olası ters tepme senaryoları</div><ul>' + scen + '</ul></div>' : "") +
       (reasons ? '<div class="note"><div class="note-title">Gerekçeler (konfluens)</div><div class="chips">' + reasons + '</div></div>' : "") +
       '</div>' + warns +
-      '<div class="card-foot"><span class="countdown" data-until="' + (Number(sig.expires_at) || 0) + '">kalan: ' + countdown(sig.expires_at) + '</span>' +
+      '<div class="card-foot">' + (sig.status === "FILLED" || sig.status === "TP1" || sig.status === "TP2"
+        ? '<span class="countdown">açık — TP veya stop bekleniyor</span>'
+        : '<span class="countdown" data-until="' + (Number(sig.expires_at) || 0) + '">kalan: ' + countdown(sig.expires_at) + '</span>') +
       '<span class="riskline">Toplam açık risk: %' + fmt(portfolioTotal(), 1) + ' / limit %' + fmt(portfolioLimit(), 1) + '</span>' +
       '<button class="btn" data-tv="' + esc(sig.tv || "") + '">Grafiği aç</button></div>' +
       '</article>';
@@ -1148,11 +1150,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "20") {
-      fl.setAttribute("data-ver", "20");
+    if (fl && fl.getAttribute("data-ver") !== "21") {
+      fl.setAttribute("data-ver", "21");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 20';
+        'sürüm 21';
     }
   }
 
