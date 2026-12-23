@@ -1,9 +1,11 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1797997058,
+ "started": 1797997119,
  "errors": [],
- "warnings": [],
+ "warnings": [
+  "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (72 olay)"
+ ],
  "instruments": {
   "XAUUSD": {
    "ok": true,
@@ -12,7 +14,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.73 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.14 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -52,7 +54,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.7,
+   "score": 57.1,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -68,7 +70,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.1,
+   "score": 54.0,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -84,7 +86,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 46.0,
+   "score": 46.6,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -114,8 +116,16 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 46.6,
+ "notifications": [
+  {
+   "kind": "FILLED",
+   "id": "EURUSD-S-1797996099",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 46.2,
  "selftest": {
   "ok": true,
   "checks": [
@@ -222,7 +232,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797997058), ('TP1', 1797997058), ('TP2', 1798000658), ('TP3', 1798004258)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797997119), ('TP1', 1797997119), ('TP2', 1798000719), ('TP3', 1798004319)]"
    },
    {
     "name": "ince yol TP once",
@@ -335,11 +345,14 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 6,
+  "news": 46,
   "news_ok": true
  },
+ "fixes": [
+  "EURUSD-S-1797996099 açık sinyal grafikle tazelendi: FILLED"
+ ],
  "skipped": [
-  "XAUUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "XAUUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 60 < 75)",
   "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
@@ -347,10 +360,10 @@
   "ETHUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
   "US500: portföy risk limiti dolu (%3.0/%3.0) — izleme"
  ],
- "finished": 1797997105,
+ "finished": 1797997165,
  "signals": {
   "active": 3,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
