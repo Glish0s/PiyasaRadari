@@ -1,14 +1,14 @@
 {
- "updated": 1798045467,
+ "updated": 1798045528,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.421,
+  "dxy": 106.422,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.797,
-  "vix": 16.36,
-  "vix_chg": -3.8,
+  "vix": 16.39,
+  "vix_chg": -3.6,
   "tnx": 5.04,
   "risk": "risk-on (iştah açık)"
  },
@@ -628,13 +628,13 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7343.2,
+   "price": 7341.9,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
    "score": 70.2,
    "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -683,18 +683,18 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 7343.2,
-    "entry_type": "market",
+    "entry": 7323.51,
+    "entry_type": "limit",
     "sl": 7297.14,
-    "tp2": 7435.32,
-    "rr2": 2.0
+    "tp2": 7376.83,
+    "rr2": 2.02
    }
   },
   {
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3592.67,
+   "price": 3591.47,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -712,12 +712,12 @@
    "adx": 27.6,
    "atr_pct": 23.0,
    "supports": [
-    3591.51,
-    3590.69
+    3590.86,
+    3589.33
    ],
    "resistance": [
-    3593.04,
-    3598.44
+    3596.26,
+    3600.66
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -740,20 +740,20 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3593.04,
-    "poc": 3676.02,
-    "vah": 3735.7,
-    "val": 3598.44,
+    "vwap": 3590.86,
+    "poc": 3673.84,
+    "vah": 3733.52,
+    "val": 3596.26,
     "rvol": 0.87,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 3614.32,
+    "entry": 3596.26,
     "entry_type": "limit",
-    "sl": 3627.03,
-    "tp2": 3587.93,
-    "rr2": 2.08
+    "sl": 3614.1,
+    "tp2": 3560.59,
+    "rr2": 2.0
    }
   },
   {
@@ -826,7 +826,7 @@
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
-   "price": 49897.0,
+   "price": 49892.0,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -881,18 +881,18 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 49897.0,
+    "entry": 49892.0,
     "entry_type": "market",
     "sl": 50057.7,
     "tp2": 49557.0,
-    "rr2": 2.12
+    "rr2": 2.02
    }
   },
   {
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.902,
+   "price": 161.9,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -955,10 +955,76 @@
    }
   },
   {
+   "id": "DXY",
+   "name": "Dolar Endeksi",
+   "tv": "TVC:DXY",
+   "price": 106.395,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 59.1,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 59.2,
+   "adx": 13.3,
+   "atr_pct": 62.0,
+   "supports": [
+    106.343,
+    106.305
+   ],
+   "resistance": [
+    106.418,
+    106.489
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (4/17)",
+    "Mum onayı (3/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798052400,
+     "title": "Baker Hughes Gas Rig Count",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": false,
+    "vwap": 106.291,
+    "poc": 106.305,
+    "vah": 106.489,
+    "val": 105.524,
+    "rvol": null,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 106.343,
+    "entry_type": "limit",
+    "sl": 106.085,
+    "tp2": 106.86,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 46827.5,
+   "price": 46861.7,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -1021,76 +1087,10 @@
    }
   },
   {
-   "id": "DXY",
-   "name": "Dolar Endeksi",
-   "tv": "TVC:DXY",
-   "price": 106.405,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 56.9,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 59.2,
-   "adx": 13.3,
-   "atr_pct": 62.0,
-   "supports": [
-    106.343,
-    106.305
-   ],
-   "resistance": [
-    106.418,
-    106.489
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (4/17)",
-    "Mum onayı (3/15)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798052400,
-     "title": "Baker Hughes Gas Rig Count",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": 106.291,
-    "poc": 106.305,
-    "vah": 106.489,
-    "val": 105.524,
-    "rvol": null,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 106.343,
-    "entry_type": "limit",
-    "sl": 106.085,
-    "tp2": 106.86,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 81.58,
+   "price": 81.61,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -1156,7 +1156,7 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06709,
+   "price": 1.06721,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1222,7 +1222,7 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 41.523,
+   "price": 41.464,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
@@ -1240,12 +1240,12 @@
    "adx": 28.1,
    "atr_pct": 34.0,
    "supports": [
-    41.411,
-    41.249
+    41.342,
+    41.181
    ],
    "resistance": [
-    41.637,
-    41.662
+    41.568,
+    41.593
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -1268,19 +1268,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 41.249,
-    "poc": 42.826,
-    "vah": 43.647,
-    "val": 41.183,
+    "vwap": 41.181,
+    "poc": 42.757,
+    "vah": 43.579,
+    "val": 41.114,
     "rvol": 1.29,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.637,
+    "entry": 41.568,
     "entry_type": "limit",
-    "sl": 41.946,
-    "tp2": 41.009,
+    "sl": 41.877,
+    "tp2": 40.941,
     "rr2": 2.03
    }
   },
@@ -1288,7 +1288,7 @@
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1505.74,
+   "price": 1506.96,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -1351,80 +1351,14 @@
    }
   },
   {
-   "id": "AUDUSD",
-   "name": "Avustralya Doları / Dolar",
-   "tv": "OANDA:AUDUSD",
-   "price": 0.64955,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 51.7,
-   "grade": "C",
-   "setup": "Dönüş denemesi (karşı trend)",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 0,
-    "M15": 0
-   },
-   "rsi": 57.7,
-   "adx": 21.9,
-   "atr_pct": 14.0,
-   "supports": [
-    0.64953,
-    0.64926
-   ],
-   "resistance": [
-    0.64963,
-    0.65007
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Güçlü ters momentum barı yok (son H1 gövde +1.02 ATR)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798052400,
-     "title": "Baker Hughes Gas Rig Count",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 0.64925,
-    "poc": 0.64869,
-    "vah": 0.65344,
-    "val": 0.64061,
-    "rvol": 1.12,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 0.64955,
-    "entry_type": "market",
-    "sl": 0.65024,
-    "tp2": 0.64771,
-    "rr2": 2.69
-   }
-  },
-  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27691.0,
+   "price": 27685.0,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 51.2,
+   "score": 52.3,
    "grade": "C",
    "setup": "Order block geri testi",
    "tf": {
@@ -1480,6 +1414,72 @@
     "sl": 27351.56,
     "tp2": 28250.8,
     "rr2": 2.38
+   }
+  },
+  {
+   "id": "AUDUSD",
+   "name": "Avustralya Doları / Dolar",
+   "tv": "OANDA:AUDUSD",
+   "price": 0.6496,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 48.1,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 0,
+    "M15": 0
+   },
+   "rsi": 57.7,
+   "adx": 21.9,
+   "atr_pct": 14.0,
+   "supports": [
+    0.64955,
+    0.64953
+   ],
+   "resistance": [
+    0.64963,
+    0.65007
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Güçlü ters momentum barı yok (son H1 gövde +1.02 ATR)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798052400,
+     "title": "Baker Hughes Gas Rig Count",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 0.64925,
+    "poc": 0.64869,
+    "vah": 0.65344,
+    "val": 0.64061,
+    "rvol": 1.12,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 0.64994,
+    "entry_type": "limit",
+    "sl": 0.65063,
+    "tp2": 0.64861,
+    "rr2": 1.94
    }
   }
  ],
