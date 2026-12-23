@@ -1,5 +1,5 @@
 {
- "updated": 1798047027,
+ "updated": 1798051243,
  "reports": [
   {
    "id": "USDJPY-L-1798040128",
@@ -23,15 +23,15 @@
    "created": 1798047027,
    "causes": [
     {
-     "code": "unexplained",
-     "label": "Belirgin tetikleyici yok",
-     "detail": "Ölçülen faktörlerde eşiği aşan sebep yok (trend uyumlu, ani momentum yok, haber yok)",
-     "weight": 1
+     "code": "momentum_burst",
+     "label": "Ani momentum patlaması",
+     "detail": "3 saatte 0.79R aleyhte · stop barı 2.77 ATR",
+     "weight": 4
     }
    ],
-   "primary": "unexplained",
+   "primary": "momentum_burst",
    "lessons": [
-    "Kayıp olağan dağılım içinde; kural değişikliği gerekmiyor."
+    "Ters yöne ani momentum vardı (3 saatte 0.79R, stop barı 2.77 ATR): sinyal momentum barının karşısında açılmış."
    ],
    "metrics": {
     "entry": 161.826,
@@ -45,16 +45,16 @@
     "mfe_r": 0.27,
     "mae_r": -0.06,
     "bars_n": 523,
-    "after_n": 0,
+    "after_n": 1,
     "dxy_chg_pct": 0.0,
-    "atr_fill": 0.096797,
-    "risk_atr": 2.46,
-    "adv3_r": 0.19,
-    "stopbar_atr": 0.8,
-    "day_chg_pct": 0.13,
-    "rsi_fill": 56.6,
-    "adx_fill": 22.0,
-    "ema20_dist_atr": 0.66,
+    "atr_fill": 0.113796,
+    "risk_atr": 2.09,
+    "adv3_r": 0.79,
+    "stopbar_atr": 2.77,
+    "day_chg_pct": 0.04,
+    "rsi_fill": 45.8,
+    "adx_fill": 22.1,
+    "ema20_dist_atr": 0.68,
     "d1_dir": 1,
     "h4_dir": 1,
     "d1_basis": "EMA50/EMA200 (D1)",
@@ -180,9 +180,22 @@
    "forum_ok": true,
    "news_cal": [],
    "complete": false,
-   "enrich_tries": 0,
-   "guards": [],
-   "phase": "new",
+   "enrich_tries": 1,
+   "guards": [
+    {
+     "kind": "score_bump",
+     "instrument": "USDJPY",
+     "dir": 1,
+     "bump": 4,
+     "hours": 12,
+     "until": 1798094443,
+     "why": "ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa)",
+     "id": "USDJPY-L-1798040128:score_bump:USDJPY:1::4",
+     "created": 1798051243,
+     "source": "USDJPY-L-1798040128"
+    }
+   ],
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "USDJPY-L-1798040128",
