@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from util import read_json, write_json, append_jsonl, fmt_num
 from sources import load_market, load_context, fine_bars
-from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS
+from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, exits_key
 from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
                     default_perf, counted_signal)
@@ -120,6 +120,7 @@ def build_signal(res, cfg, now):
         "market_entry": p["market_entry"],
         "sl": p["sl"], "invalid": p["invalid"], "risk": p["risk"],
         "tps": p["tps"], "portions": p.get("portions"), "rr2": p["rr2"], "rr3": p["rr3"],
+        "exits_key": p.get("exits_key"),
         "trail_r": p.get("trail_r", 0.0), "trail_from": p.get("trail_from", 99),
         "be_at_r": p.get("be_at_r", 0.0), "be_lock_r": p.get("be_lock_r", 0.0),
         "lots": p["lots"], "risk_usd": p["risk_usd"], "point_value": p["point_value"],
@@ -141,7 +142,10 @@ def build_signal(res, cfg, now):
 
 
 def _replan(sig, cfg):
-    """Aktif sinyali güncel çıkış ayarına hizala (eski ayarla açılmış sinyaller de düzelir)."""
+    """Aktif sinyali güncel çıkış ayarına hizala (eski ayarla açılmış sinyaller de düzelir).
+
+    Çıkış ayarı (tp1/tp2/tp3 R + paylar) değişmediyse sinyale dokunulmaz: hedefler gerçek
+    seviyeye oturtulmuş (nokta atışı) kalır, her taramada sabit R'ye sıfırlanmaz."""
     ex = cfg.get("exits") or {}
     d = int(sig.get("dir") or 0)
     entry = float(sig.get("entry") or 0)
@@ -149,6 +153,9 @@ def _replan(sig, cfg):
     tps = sig.get("tps") or []
     if not d or not entry or not risk or len(tps) < 3 or int(sig.get("stage") or 0) > 0:
         return
+    key_now = exits_key(cfg)
+    if str(sig.get("exits_key") or "") == key_now:
+        return  # ayar aynı → seviyeye oturtulmuş hedefler korunur
     tp1_r = float(ex.get("tp1_r", 0.5) or 0.5)
     portions = ex.get("portions") or [0.30, 0.40, 0.30]
     dec = int(sig.get("decimals") or 2)
@@ -156,6 +163,12 @@ def _replan(sig, cfg):
     tps[0]["r"] = round(tp1_r, 2)
     tps[1]["price"] = round(entry + d * float(ex.get("tp2_r", 2.0)) * risk, dec)
     tps[2]["price"] = round(entry + d * float(ex.get("tp3_r", 3.2)) * risk, dec)
+    for i_ in (1, 2):
+        tps[i_]["r"] = round(((tps[i_]["price"] - entry) * d) / risk, 2)
+    sig["rr2"] = tps[1]["r"]
+    sig["rr3"] = tps[2]["r"]
+    sig["tp1_r"] = tps[0]["r"]
+    sig["exits_key"] = key_now
     for i_ in range(3):
         tps[i_]["portion"] = portions[i_]
     sig["portions"] = portions

@@ -112,6 +112,10 @@ def run():
                 and (p["tps"][1]["price"] - p["tps"][0]["price"]) * dsg > 0
                 and (p["tps"][2]["price"] - p["tps"][1]["price"]) * dsg > 0)
             chk("RR makul", 0.5 < p["rr2"] < 10, p["rr2"])
+            chk("hedefler seviyede", p["tps"][0]["r"] >= 0.2 and p["rr2"] >= 1.85
+                and p["tps"][2]["r"] > p["rr2"],
+                f"{p['tps'][0]['r']}/{p['rr2']}/{p['tps'][2]['r']}")
+            chk("exits_key var", bool(p.get("exits_key")), p.get("exits_key"))
             chk("lot pozitif", p["lots"] >= 0.01, p["lots"])
             chk("AV/TP sirali", (p["invalid"] - p["sl"]) * dsg > 0,
                 f"invalid {p['invalid']} sl {p['sl']}")
@@ -352,6 +356,22 @@ def run():
             ok_d, why_d = main_mod.fresh_filter(r_ok, fmk, fcfg, fbars[-1]["t"] + 200 * 60)
             chk("tazelik kapisi", ok_a and (not ok_b) and (not ok_c) and (not ok_d),
                 f"{ok_a}/{ok_b}/{ok_c}/{ok_d} {why_b} | {why_c} | {why_d}")
+            # --- plan: hedefler seviyeye oturtulur; çıkış ayarı değişmedikçe _replan dokunmaz ---
+            xcfg = {"exits": {"tp1_r": 0.5, "tp2_r": 2.0, "tp3_r": 3.2,
+                              "portions": [1.0, 0.0, 0.0]}}
+            xk = main_mod.exits_key(xcfg)
+            rsig = {"id": "T", "dir": 1, "decimals": 2, "risk": 10.0, "entry": 100.0,
+                    "sl": 90.0, "stage": 0, "exits_key": "eski",
+                    "tps": [{"label": "TP1", "price": 101.0, "r": 0.1, "portion": 1.0},
+                            {"label": "TP2", "price": 102.0, "r": 0.2, "portion": 0.0},
+                            {"label": "TP3", "price": 103.0, "r": 0.3, "portion": 0.0}],
+                    "portions": [0.3, 0.4, 0.3], "be_at_r": 0.0, "be_lock_r": 0.0}
+            main_mod._replan(rsig, xcfg)
+            ok_x1 = abs(float(rsig["tps"][0]["price"]) - 105.0) < 1e-9 and rsig.get("exits_key") == xk
+            rsig["tps"][0]["price"] = 104.35
+            main_mod._replan(rsig, xcfg)
+            chk("plan hedef korunur", ok_x1 and abs(float(rsig["tps"][0]["price"]) - 104.35) < 1e-9,
+                f"{ok_x1} {rsig['tps'][0]['price']} {rsig.get('exits_key')}")
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])

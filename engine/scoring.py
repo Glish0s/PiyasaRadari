@@ -601,6 +601,36 @@ def f_liquidity(C, d):
     return min(pts, 10), det
 
 
+def exits_key(cfg):
+    """Çıkış ayarı imzası: tp1/tp2/tp3 R çarpanı + paylar (ör. "0.500/2.000/3.200/1.000/0.000/0.000").
+
+    Hedefler artık gerçek seviyeye oturtulur (nokta atışı); `main._replan` eski sinyalleri
+    yalnızca bu imza değiştiğinde sabit R'ye göre yeniden hizalar — ayar aynıysa seviyeye
+    oturtulmuş hedefler her taramada sıfırlanmaz."""
+    cfg = cfg or {}
+    ex = cfg.get("exits") or {}
+    try:
+        tp1_r = float(ex.get("tp1_r", cfg.get("tp1_r", 0.8)) or 0.8)
+    except Exception:  # noqa: BLE001
+        tp1_r = 0.8
+    try:
+        tp2_r = float(ex.get("tp2_r")) if ex.get("tp2_r") is not None else 2.0
+    except Exception:  # noqa: BLE001
+        tp2_r = 2.0
+    try:
+        tp3_r = float(ex.get("tp3_r")) if ex.get("tp3_r") is not None else 3.2
+    except Exception:  # noqa: BLE001
+        tp3_r = 3.2
+    try:
+        portions = [float(x) for x in (ex.get("portions") or [0.30, 0.40, 0.30])][:3]
+    except Exception:  # noqa: BLE001
+        portions = [0.30, 0.40, 0.30]
+    while len(portions) < 3:
+        portions.append(0.0)
+    return "%.3f/%.3f/%.3f/%s" % (tp1_r, tp2_r, tp3_r,
+                                   "/".join("%.3f" % x for x in portions))
+
+
 def plan_for(C, d):
     inst = C["inst"]
     cfg = C["cfg"]
@@ -614,33 +644,62 @@ def plan_for(C, d):
     recent = bars[-12:]
     extreme = min(b["l"] for b in recent) if s > 0 else max(b["h"] for b in recent)
     leg = C["legs"].get(s)
+    # Giriş adayları: (fiyat, konfluens ağırlığı). Ağırlık kaynağın gücünü taşır — aynı
+    # bölgede birden çok faktör birleşirse (EMA + fib + destek/direnç + VWAP/POC + FVG/OB)
+    # ağırlıklar toplanır: giriş "nokta atışı" en güçlü konfluens bölgesine konur.
     cands = []
+
+    def add_c(v, w):
+        if v is None:
+            return
+        try:
+            v = float(v)
+        except Exception:  # noqa: BLE001
+            return
+        if v > 0:
+            cands.append((v, float(w)))
+
     if h4 and h4["ema20_last"]:
-        cands.append(h4["ema20_last"])
+        add_c(h4["ema20_last"], 1.4)
     if leg:
-        cands.append(fib_price(leg, 0.5))
-        cands.append(fib_price(leg, 0.618))
+        add_c(fib_price(leg, 0.5), 1.2)
+        add_c(fib_price(leg, 0.618), 1.2)
     lvl = C["sup"] if s > 0 else C["res"]
     if lvl:
-        cands.append(lvl["price"])
+        add_c(lvl["price"], 2.0)
     # order flow seviyeleri (VWAP, POC, değer alanı, FVG, order block) giriş bölgesine katılır
     of = C.get("of")
     if of:
-        if of.get("vwap") is not None:
-            cands.append(of["vwap"])
+        add_c(of.get("vwap"), 1.5)
         vp = of.get("vp")
         if vp:
-            cands.append(vp["poc"])
-            cands.append(vp["val"] if s > 0 else vp["vah"])
+            add_c(vp["poc"], 2.0)
+            add_c(vp["val"] if s > 0 else vp["vah"], 1.5)
         fv = orderflow.nearest_fvg(of.get("fvg") or [], s, price)
         if fv is not None:
-            cands.append(fv["top"] if s > 0 else fv["bottom"])
+            add_c(fv["top"] if s > 0 else fv["bottom"], 1.2)
         ob = orderflow.nearest_ob(of.get("ob") or [], s, price)
         if ob is not None:
-            cands.append(ob["top"] if s > 0 else ob["bottom"])
-    cands = [c for c in cands if (price - c) * s > 0.05 * atr_h1 and abs(price - c) <= 1.6 * atr_h1]
+            add_c(ob["top"] if s > 0 else ob["bottom"], 1.5)
+    cands = [(c_, w_) for c_, w_ in cands
+             if (price - c_) * s > 0.05 * atr_h1 and abs(price - c_) <= 1.6 * atr_h1]
     if cands:
-        trigger = min(cands, key=lambda c: abs(price - c))
+        # Konfluens bölgesi: 0.25 ATR içindeki adaylar aynı bölge sayılır, ağırlıkları
+        # toplanır; fiyata yakınlıkla dengelenir (1.0 ATR üstü limit giriş "geç kalmış" olur).
+        tol_c = 0.25 * atr_h1
+        best_c = None
+        for c_, _w in cands:
+            wsum = sum(w2 for c2, w2 in cands if abs(c2 - c_) <= tol_c)
+            dist = abs(price - c_) / atr_h1 if atr_h1 else 9.0
+            if dist > 0.9:
+                continue
+            sc_c = wsum / (1.0 + 0.6 * dist)
+            if best_c is None or sc_c > best_c[0]:
+                best_c = (sc_c, c_)
+        if best_c is not None:
+            trigger = best_c[1]
+        else:
+            trigger = min((c_ for c_, _w in cands), key=lambda c_: abs(price - c_))
     else:
         trigger = price - s * 0.45 * atr_h1
     if abs(price - trigger) <= 0.15 * atr_h1:
@@ -669,27 +728,46 @@ def plan_for(C, d):
     ex = cfg.get("exits") or {}
     portions = ex.get("portions") or [0.30, 0.40, 0.30]
     tp1_r = float(ex.get("tp1_r", cfg.get("tp1_r", 0.8)) or 0.8)
-    tp1 = entry + s * tp1_r * risk
-    if ex.get("tp2_r") is not None:
-        tp2 = entry + s * float(ex.get("tp2_r")) * risk
-    else:
-        tp2 = entry + s * 2.0 * risk
-        for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
-            p = lv_["price"]
+    tp2_r = float(ex.get("tp2_r")) if ex.get("tp2_r") is not None else 2.0
+    tp3_r = float(ex.get("tp3_r")) if ex.get("tp3_r") is not None else 3.2
+
+    def snap_target(prefer_r, lo_r, hi_r):
+        """Tercih edilen R'ye en yakın gerçek seviye (nokta atışı hedef); yoksa None.
+
+        Seviyeler `C["levels"]`: D1/H4/H1 swing kümeleri + VWAP/POC/VAH/VAL/FVG/OB —
+        fiyatın gerçekten tepki verdiği seviyeler. [lo_r, hi_r] × risk bandı dışındakiler
+        alınmaz; tercih edilen R'ye yakınlık + seviye gücü (dokunuş/konfluens) ile seçilir.
+        Hedef seviyenin tam kendisine konur (mum o seviyeye dokununca TP dolar)."""
+        if risk <= 0:
+            return None
+        best = None
+        best_sc = None
+        for lv_ in C.get("levels") or []:
+            try:
+                p = float(lv_["price"])
+            except Exception:  # noqa: BLE001
+                continue
             dist = (p - entry) * s
-            if 1.6 * risk <= dist <= 2.9 * risk:
-                tp2 = p
-                break
-    if ex.get("tp3_r") is not None:
-        tp3 = entry + s * float(ex.get("tp3_r")) * risk
-    else:
-        tp3 = entry + s * 3.2 * risk
-        for lv_ in sorted(C["levels"], key=lambda x: abs(x["price"] - entry)):
-            p = lv_["price"]
-            dist = (p - entry) * s
-            if (tp2 - entry) * s + 0.7 * risk <= dist <= 4.2 * risk:
-                tp3 = p
-                break
+            if dist <= 0:
+                continue
+            r_mul = dist / risk
+            if r_mul < lo_r or r_mul > hi_r:
+                continue
+            st_ = min(3.0, float(lv_.get("strength") or 1.0))
+            sc_t = abs(r_mul - prefer_r) - 0.06 * st_
+            if best_sc is None or sc_t < best_sc:
+                best_sc = sc_t
+                best = p
+        return best
+
+    # --- nokta atışı hedefler: sabit R yerine gerçek seviyeye oturt (bant içindeyse) ---
+    t1 = snap_target(tp1_r, tp1_r * 0.6, tp1_r * 1.6)
+    tp1 = t1 if t1 is not None else entry + s * tp1_r * risk
+    t2 = snap_target(tp2_r, max(1.9, tp2_r * 0.75), tp2_r * 1.45)
+    tp2 = t2 if t2 is not None else entry + s * tp2_r * risk
+    lo3 = max((tp2 - entry) * s / risk + 0.7 if risk > 0 else 0.0, tp3_r * 0.75)
+    t3 = snap_target(tp3_r, lo3, tp3_r * 1.4)
+    tp3 = t3 if t3 is not None else entry + s * tp3_r * risk
     if (tp2 - tp1) * s < 0.6 * risk:
         tp2 = tp1 + s * 0.8 * risk
     if (tp3 - tp2) * s < 0.6 * risk:
@@ -734,6 +812,7 @@ def plan_for(C, d):
     lots = int(lots * 100) / 100.0
     if lots < 0.01:
         lots = 0.01
+    rr1 = round(((tp1 - entry) * s) / risk, 2) if risk else 0.0
     rr2 = round(((tp2 - entry) * s) / risk, 2) if risk else 0.0
     rr3 = round(((tp3 - entry) * s) / risk, 2) if risk else 0.0
 
@@ -748,12 +827,13 @@ def plan_for(C, d):
         "sl": rnd(sl), "invalid": rnd(invalid),
         "risk": round(risk, 6),
         "tps": [
-            {"label": "TP1", "price": rnd(tp1), "r": round(tp1_r, 2), "portion": portions[0]},
+            {"label": "TP1", "price": rnd(tp1), "r": rr1, "portion": portions[0]},
             {"label": "TP2", "price": rnd(tp2), "r": rr2, "portion": portions[1]},
             {"label": "TP3", "price": rnd(tp3), "r": rr3, "portion": portions[2]},
         ],
         "portions": portions,
-        "rr2": rr2, "rr3": rr3, "tp1_r": round(tp1_r, 2),
+        "rr2": rr2, "rr3": rr3, "tp1_r": rr1,
+        "exits_key": exits_key(cfg),
         "trail_r": float(ex.get("trail_r", 0.0) or 0.0),
         "trail_from": int(ex.get("trail_from", 99) or 99),
         "be_at_r": float(ex.get("be_at_r", 0.0) or 0.0),
@@ -832,8 +912,11 @@ def _evaluate(C, d):
     except Exception:  # noqa: BLE001
         pass
     all_ok = all(g["ok"] for g in gates)
-    a_bar = max(45, thr - 22)
-    b_bar = max(35, thr - 30)
+    # A çubuğu M15/M30 puanları eklendikten sonra yukarı kaydı (eski skor dağılımına göre
+    # thr−22 çok düşüktü → 50–55 bandı negatifti). Veri: 50–59 bandı negatif, 65+ pozitif
+    # (state/backtest.json → diag.bands) → A çubuğu thr−10, B çubuğu thr−16.
+    a_bar = max(45, thr - 10)
+    b_bar = max(35, thr - 16)
     if all_ok:
         grade = "A+"
     elif score >= a_bar and (d1_ok or h4_ok) and rr_ok and news_ok and confirm_ok:

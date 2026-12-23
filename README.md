@@ -187,17 +187,30 @@ Her sinyal için motor şunları üretir:
 - **Giriş**: piyasa (mevcut fiyat) veya **limit** (değer bölgesi: H4 EMA20 / fib 0.382–0.618 /
   destek-direnç yakını / **VWAP, POC, değer alanı kenarı, FVG, order block**). Limit girişte bölge
   `entry_zone` olarak verilir; fiyat bölgeden uzaksa "kovalama" tavsiyesi düşülür.
+  **Konfluens girişi (nokta atışı)**: adaylar ağırlıklıdır (destek/direnç 2.0 · POC 2.0 · VWAP 1.5 ·
+  VAL/VAH 1.5 · OB 1.5 · H4 EMA20 1.4 · fib 1.2 · FVG 1.2); 0.25 ATR içindeki adaylar aynı bölge
+  sayılır ve ağırlıkları toplanır; en güçlü bölge `ağırlık / (1 + 0.6 × fiyat uzaklığı ATR)` ile
+  seçilir (0.9 ATR'den uzak aday alınmaz — `fresh_filter` 1.0 ATR üstünü "geç kalmış" sayar). Aynı
+  yerde EMA + fib + seviye + VWAP/POC birleşiyorsa giriş oraya konur; mum o seviyeye dokununca dolar.
 - **Kurgu tipi**: BREAKOUT (H4 BOS), PULLBACK (değer bölgesi), MOMENTUM, REVERSAL,
   **SWEEP** (likidite süpürmesi / stop avı sonrası geri dönüş), **OB** (order block geri testi).
 - **SL**: son swing dip/zirve ± 0.35 ATR (en az 0.9 ATR, en fazla 2.6 ATR H1).
-- **TP1/TP2/TP3**: `exits.tp1_r` (şu an 0,5R) / 2R (veya gerçek direnç 1.6–2.9R arasındaysa orası) /
-  3.2R (veya 4.2R'ye kadar bir sonraki direnç). Order flow seviyeleri (POC/VAH/VAL, FVG/OB orta
-  çizgileri) de direnç adayıdır. Sıralama zorlanır (TP1 < TP2 < TP3). Paylar `exits.portions`'tan
-  gelir (varsayılan %30/%40/%30; **şu an [1.0, 0.0, 0.0]** → tüm pozisyon TP1'de kapanır, durum
-  `FULL`). Eski ölçüm (TP1 = 0,2R, 6. çalıştırma, son 2 yıl, haber filtreli): kazanma oranı %80,9
-  (eğitim) / %80,7 (test); 0,3R'de %73,8/%76,1; 0,8R'de %55,3/%54,8. **Kazanma oranı TP1
-  geometrisiyle yükselir ama kazançlar küçülür; spread/komisyon (`cost_r` = 0,03R) TP1 = 0,2R'nin
-  +0,06R'lik kısmını +0,03R'ye indirir.**
+- **TP1/TP2/TP3 — nokta atışı hedefler**: sabit R çarpanı yerine **gerçek seviyeye** oturtulur
+  (`scoring.plan_for → snap_target`). Seviyeler `C["levels"]`: D1/H4/H1 swing kümeleri + VWAP/POC/
+  VAH/VAL/FVG/OB — fiyatın gerçekten tepki verdiği yerler. Bantlar: TP1 `0.6–1.6 × tp1_r`
+  (tercih `exits.tp1_r`, şu an 0,5R → 0,3–0,8R), TP2 `max(1.9, 0.75 × tp2_r) – 1.45 × tp2_r`
+  (şu an 1,9–2,9R; `rr2 ≥ 1.8` kapısı korunur), TP3 `max(TP2 + 0.7R, 0.75 × tp3_r) – 1.4 × tp3_r`
+  (şu an 2,6–4,5R). Seçim: tercih edilen R'ye yakınlık − 0.06 × seviye gücü (dokunuş/konfluens,
+  en çok 3). Bantta seviye yoksa sabit R (entry ± R × risk) kullanılır. Hedef seviyenin tam
+  kendisine konur (mum o seviyeye dokununca TP dolar); sıralama zorlanır (TP1 < TP2 < TP3, arada
+  en az 0.6R). Paylar `exits.portions`'tan gelir (varsayılan %30/%40/%30; **şu an [1.0, 0.0, 0.0]**
+  → tüm pozisyon TP1'de kapanır, durum `FULL`). **Çıkış ayarı imzası `exits_key`** (tp1/tp2/tp3 R +
+  paylar) sinyale yazılır: `main._replan` eski sinyalleri yalnızca ayar değiştiğinde sabit R'ye göre
+  yeniden hizalar; ayar aynıysa seviyeye oturtulmuş hedefler her taramada sıfırlanmaz. Eski ölçüm
+  (TP1 = 0,2R, 6. çalıştırma, son 2 yıl, haber filtreli): kazanma oranı %80,9 (eğitim) / %80,7
+  (test); 0,3R'de %73,8/%76,1; 0,8R'de %55,3/%54,8. **Kazanma oranı TP1 geometrisiyle yükselir
+  ama kazançlar küçülür; spread/komisyon (`cost_r` = 0,03R) TP1 = 0,2R'nin +0,06R'lik kısmını
+  +0,03R'ye indirir.**
 - **İptal koşulu**: `invalidate_text` — "H1 kapanış [invalid] altında/üzerinde olursa kurgu iptal".
   Iptal seviyesi son swing ± 0.10 ATR'dır; SL'den önce gelir (SL %0.35 ATR, iptal %0.10 ATR).
 - **Pozisyon**: `risk% × hesap / (risk × point_value)` lot (2 ondalık, min 0.01). Kartta hesap/risk
@@ -590,8 +603,10 @@ petrol (vadeli) ve kriptoda hacim gerçek olduğu için tam puanlanır.
 
 `config.json → notify_min_grade` artık **"A"**: A+ kadar **A** sinyaller de bildirim gönderir
 (A+ yüksek öncelik + acil etiketi; A normal öncelik + zil). B/C yalnızca tarayıcıda görünür.
-A sinyalin kapıları: puan ≥ eşik − 22, D1 **veya** H4 uyumu, R:R ≥ 1.8, haber penceresi yok,
-haber sonrası teyit tamam (D1'in tersine H4 dönüşü de A olur).
+A sinyalin kapıları: puan ≥ eşik − 10, D1 **veya** H4 uyumu, R:R ≥ 1.8, haber penceresi yok,
+haber sonrası teyit tamam (D1'in tersine H4 dönüşü de A olur). B çubuğu eşik − 16. (M15/M30
+puanları eklendikten sonra skor dağılımı yukarı kaydı; eski `eşik − 22` çok düşüktü — backtest
+bantları: 50–59 negatif, 65+ pozitif → A çubuğu yükseltildi.)
 
 ### Geç kalmış sinyal kapısı (tazelik) ve simülasyon başlangıcı
 
