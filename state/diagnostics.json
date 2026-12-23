@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798030707,
+ "started": 1798030768,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (70 olay)"
@@ -14,17 +14,17 @@
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.83 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.26 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.8,
+   "score": 56.3,
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -38,7 +38,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.6,
+   "score": 59.5,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -70,7 +70,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.6,
+   "score": 63.5,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -78,7 +78,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.3,
+   "score": 62.8,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -94,7 +94,7 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 48.3,
+   "score": 50.4,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -102,22 +102,44 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.6,
+   "score": 55.3,
    "grade": "B",
-   "dir": 1,
+   "dir": -1,
    "warnings": []
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.4,
+   "score": 58.8,
    "grade": "B",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 43.3,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "USDJPY-L-1798020016",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "USDJPY-L-1798020016",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-USDJPY-L-1798020016",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 51.4,
  "selftest": {
   "ok": true,
   "checks": [
@@ -234,7 +256,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798030708), ('TP1', 1798030708), ('TP2', 1798034308), ('TP3', 1798037908)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798030768), ('TP1', 1798030768), ('TP2', 1798034368), ('TP3', 1798037968)]"
    },
    {
     "name": "ince yol TP once",
@@ -249,7 +271,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798030708)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798030768)]"
    },
    {
     "name": "acik sinyal dogrulama",
@@ -370,10 +392,13 @@
   "news": 46,
   "news_ok": true
  },
- "finished": 1798030751,
+ "fixes": [
+  "USDJPY-L-1798020016 açık sinyal grafikle tazelendi: SL"
+ ],
+ "finished": 1798030819,
  "signals": {
-  "active": 3,
+  "active": 2,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
