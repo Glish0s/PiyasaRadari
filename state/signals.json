@@ -1,14 +1,14 @@
 {
- "updated": 1798032627,
+ "updated": 1798032688,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.337,
+  "dxy": 106.336,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.797,
-  "vix": 17.13,
-  "vix_chg": 0.8,
+  "vix": 17.12,
+  "vix_chg": 0.7,
   "tnx": 5.01,
   "risk": "risk-on (iştah açık)"
  },
@@ -190,7 +190,7 @@
    "seq": "FILLED",
    "last_bar_t": 1798031700,
    "source": "tradingview",
-   "ma_r": -0.662,
+   "ma_r": -0.764,
    "mf_r": 0.0,
    "risk_pct": 1.0,
    "flow": {
@@ -427,13 +427,13 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.76,
+   "price": 161.796,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 68.0,
+   "score": 67.2,
    "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -445,16 +445,16 @@
    "adx": 26.5,
    "atr_pct": 0.0,
    "supports": [
-    161.714,
-    161.69
+    161.784,
+    161.714
    ],
    "resistance": [
-    161.784,
-    161.88
+    161.88,
+    161.952
    ],
    "needs": [
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
     "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
@@ -463,28 +463,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 161.69,
@@ -496,11 +496,91 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 161.734,
+    "entry": 161.796,
+    "entry_type": "market",
+    "sl": 161.566,
+    "tp2": 162.255,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "US500",
+   "name": "S&P 500",
+   "tv": "OANDA:SPX500USD",
+   "price": 7343.6,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 65.4,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 63.5,
+   "adx": 31.2,
+   "atr_pct": 0.0,
+   "supports": [
+    7341.15,
+    7323.43
+   ],
+   "resistance": [
+    7345.95,
+    7347.43
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Haber penceresinde değil",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798032600,
+     "title": "Core PCE Price Index m/m",
+     "country": "USD",
+     "impact": "high"
+    },
+    {
+     "t": 1798032600,
+     "title": "Final GDP q/q",
+     "country": "USD",
+     "impact": "high"
+    },
+    {
+     "t": 1798032600,
+     "title": "Final GDP Price Index q/q",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
+   "flow": {
+    "vol_ok": true,
+    "vwap": 7316.61,
+    "poc": 7218.46,
+    "vah": 7347.43,
+    "val": 7046.49,
+    "rvol": 0.31,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 7341.15,
     "entry_type": "limit",
-    "sl": 161.553,
-    "tp2": 162.221,
-    "rr2": 2.69
+    "sl": 7305.03,
+    "tp2": 7429.2,
+    "rr2": 2.44
    }
   },
   {
@@ -534,7 +614,7 @@
    ],
    "needs": [
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
     "Piyasa açık / veri taze"
    ],
    "stale": true,
@@ -543,21 +623,21 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
@@ -565,7 +645,7 @@
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": false,
     "vwap": 49738.2,
@@ -585,96 +665,16 @@
    }
   },
   {
-   "id": "US500",
-   "name": "S&P 500",
-   "tv": "OANDA:SPX500USD",
-   "price": 7340.6,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 62.5,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 63.5,
-   "adx": 31.2,
-   "atr_pct": 0.0,
-   "supports": [
-    7323.43,
-    7317.8
-   ],
-   "resistance": [
-    7341.15,
-    7345.95
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme"
-   ],
-   "stale": false,
-   "blackout": true,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
-     "country": "USD",
-     "impact": "high"
-    },
-    {
-     "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
-     "country": "USD",
-     "impact": "high"
-    },
-    {
-     "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
-     "country": "USD",
-     "impact": "high"
-    }
-   ],
-   "warnings": [
-    "Yüksek etkili haber penceresi (±15 dk)"
-   ],
-   "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
-   "flow": {
-    "vol_ok": true,
-    "vwap": 7316.61,
-    "poc": 7218.46,
-    "vah": 7347.43,
-    "val": 7046.49,
-    "rvol": 0.31,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 7324.2,
-    "entry_type": "limit",
-    "sl": 7290.54,
-    "tp2": 7391.53,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06774,
+   "price": 1.06768,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
    "score": 62.3,
    "grade": "B",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -695,7 +695,7 @@
    ],
    "needs": [
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
     "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
@@ -704,28 +704,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 1.06847,
@@ -737,10 +737,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.06774,
-    "entry_type": "market",
-    "sl": 1.07018,
-    "tp2": 1.06287,
+    "entry": 1.06788,
+    "entry_type": "limit",
+    "sl": 1.07025,
+    "tp2": 1.06314,
     "rr2": 2.0
    }
   },
@@ -748,11 +748,11 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.2757,
+   "price": 1.27557,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 61.2,
+   "score": 60.7,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -775,7 +775,7 @@
    ],
    "needs": [
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
     "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
@@ -784,28 +784,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 1.27696,
@@ -828,11 +828,11 @@
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 47167.6,
+   "price": 47237.5,
    "decimals": 1,
    "dir": 1,
    "bias": "AL",
-   "score": 60.8,
+   "score": 59.6,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -856,7 +856,7 @@
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme"
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme"
    ],
    "stale": false,
    "blackout": true,
@@ -864,28 +864,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 47316.1,
@@ -905,94 +905,14 @@
    }
   },
   {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3602.49,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 60.2,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": 0,
-    "M15": 0
-   },
-   "rsi": 40.1,
-   "adx": 25.1,
-   "atr_pct": 1.0,
-   "supports": [
-    3601.04,
-    3600.26
-   ],
-   "resistance": [
-    3604.66,
-    3613.73
-   ],
-   "needs": [
-    "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
-    "Skor eşiği (71) aşıldı"
-   ],
-   "stale": false,
-   "blackout": true,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
-     "country": "USD",
-     "impact": "high"
-    },
-    {
-     "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
-     "country": "USD",
-     "impact": "high"
-    },
-    {
-     "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
-     "country": "USD",
-     "impact": "high"
-    }
-   ],
-   "warnings": [
-    "Yüksek etkili haber penceresi (±15 dk)"
-   ],
-   "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3601.04,
-    "poc": 3677.84,
-    "vah": 3737.51,
-    "val": 3600.26,
-    "rvol": 0.59,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 3604.66,
-    "entry_type": "limit",
-    "sl": 3617.37,
-    "tp2": 3579.25,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.327,
+   "price": 106.339,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 59.5,
+   "score": 58.4,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1015,7 +935,7 @@
    ],
    "needs": [
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
     "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
@@ -1024,28 +944,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": false,
     "vwap": 106.266,
@@ -1068,13 +988,13 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 41.341,
+   "price": 41.392,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
    "score": 58.2,
    "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -1086,16 +1006,16 @@
    "adx": 25.6,
    "atr_pct": 4.0,
    "supports": [
-    41.31,
-    41.287
+    41.38,
+    41.356
    ],
    "resistance": [
-    41.344,
-    41.594
+    41.413,
+    41.663
    ],
    "needs": [
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
     "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
@@ -1104,57 +1024,137 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
-    "vwap": 41.31,
-    "poc": 42.79,
-    "vah": 43.747,
-    "val": 41.287,
+    "vwap": 41.38,
+    "poc": 42.86,
+    "vah": 43.816,
+    "val": 41.356,
     "rvol": 0.81,
     "sweep_bull": false,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.414,
-    "entry_type": "limit",
-    "sl": 41.872,
-    "tp2": 40.5,
+    "entry": 41.392,
+    "entry_type": "market",
+    "sl": 41.941,
+    "tp2": 40.294,
     "rr2": 2.0
+   }
+  },
+  {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3607.1,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 55.2,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": 0,
+    "M15": 0
+   },
+   "rsi": 40.1,
+   "adx": 25.1,
+   "atr_pct": 1.0,
+   "supports": [
+    3606.0,
+    3602.38
+   ],
+   "resistance": [
+    3615.07,
+    3629.13
+   ],
+   "needs": [
+    "Haber penceresinde değil",
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
+    "Skor eşiği (71) aşıldı"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798032600,
+     "title": "Core PCE Price Index m/m",
+     "country": "USD",
+     "impact": "high"
+    },
+    {
+     "t": 1798032600,
+     "title": "Final GDP q/q",
+     "country": "USD",
+     "impact": "high"
+    },
+    {
+     "t": 1798032600,
+     "title": "Final GDP Price Index q/q",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3602.38,
+    "poc": 3679.17,
+    "vah": 3738.85,
+    "val": 3601.59,
+    "rvol": 0.59,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 3615.07,
+    "entry_type": "limit",
+    "sl": 3625.91,
+    "tp2": 3593.84,
+    "rr2": 1.96
    }
   },
   {
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 81.89,
+   "price": 81.82,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 55.3,
-   "grade": "B",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "score": 54.7,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -1176,7 +1176,7 @@
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme"
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme"
    ],
    "stale": false,
    "blackout": true,
@@ -1184,28 +1184,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 82.59,
@@ -1217,24 +1217,24 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 81.89,
-    "entry_type": "market",
-    "sl": 81.16,
-    "tp2": 83.56,
-    "rr2": 2.28
+    "entry": 81.59,
+    "entry_type": "limit",
+    "sl": 81.12,
+    "tp2": 82.58,
+    "rr2": 2.13
    }
   },
   {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64948,
+   "price": 0.64959,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 52.3,
+   "score": 50.1,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -1246,17 +1246,17 @@
    "adx": 23.2,
    "atr_pct": 6.0,
    "supports": [
-    0.64916,
-    0.64912
+    0.64955,
+    0.64953
    ],
    "resistance": [
-    0.6495,
-    0.64953
+    0.64963,
+    0.65007
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme"
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme"
    ],
    "stale": false,
    "blackout": true,
@@ -1264,28 +1264,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 0.6495,
@@ -1297,24 +1297,24 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.64978,
-    "entry_type": "limit",
+    "entry": 0.64959,
+    "entry_type": "market",
     "sl": 0.65102,
     "tp2": 0.64684,
-    "rr2": 2.37
+    "rr2": 1.92
    }
   },
   {
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1515.12,
+   "price": 1516.89,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
    "score": 49.1,
    "grade": "C",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -1344,28 +1344,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 1523.97,
@@ -1377,22 +1377,22 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1515.12,
-    "entry_type": "market",
+    "entry": 1514.3,
+    "entry_type": "limit",
     "sl": 1497.97,
     "tp2": 1553.44,
-    "rr2": 2.23
+    "rr2": 2.4
    }
   },
   {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27565.5,
+   "price": 27587.3,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 48.1,
+   "score": 48.7,
    "grade": "C",
    "setup": "Order block geri testi",
    "tf": {
@@ -1416,7 +1416,7 @@
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
     "Haber penceresinde değil",
-    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index MoM — 5 dk bekleme"
+    "Haber sonrası H1 teyidi — Haber yeni: Core PCE Price Index m/m — 5 dk bekleme"
    ],
    "stale": false,
    "blackout": true,
@@ -1424,28 +1424,28 @@
    "news_soon": [
     {
      "t": 1798032600,
-     "title": "Core PCE Price Index MoM",
+     "title": "Core PCE Price Index m/m",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "Durable Goods Orders MoM",
+     "title": "Final GDP q/q",
      "country": "USD",
      "impact": "high"
     },
     {
      "t": 1798032600,
-     "title": "GDP Growth Rate QoQ Final",
+     "title": "Final GDP Price Index q/q",
      "country": "USD",
-     "impact": "high"
+     "impact": "medium"
     }
    ],
    "warnings": [
     "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
-   "news_wait": "Haber yeni: Core PCE Price Index MoM — 5 dk bekleme",
+   "news_wait": "Haber yeni: Core PCE Price Index m/m — 5 dk bekleme",
    "flow": {
     "vol_ok": true,
     "vwap": 27501.09,
@@ -1468,40 +1468,32 @@
  "news": [
   {
    "t": 1798032600,
-   "title": "Core PCE Price Index MoM",
-   "country": "USD",
+   "title": "GDP m/m",
+   "country": "CAD",
    "impact": "high",
-   "forecast": "",
-   "previous": ""
+   "forecast": "0.2%",
+   "previous": "-0.3%"
   },
   {
    "t": 1798032600,
-   "title": "Durable Goods Orders MoM",
+   "title": "Core PCE Price Index m/m",
    "country": "USD",
    "impact": "high",
-   "forecast": "",
-   "previous": ""
+   "forecast": "0.2%",
+   "previous": "0.3%"
   },
   {
    "t": 1798032600,
-   "title": "GDP Growth Rate QoQ Final",
+   "title": "Final GDP q/q",
    "country": "USD",
    "impact": "high",
-   "forecast": "",
-   "previous": ""
+   "forecast": "4.3%",
+   "previous": "4.3%"
   },
   {
-   "t": 1798032600,
-   "title": "Personal Income MoM",
-   "country": "USD",
-   "impact": "high",
-   "forecast": "",
-   "previous": ""
-  },
-  {
-   "t": 1798032600,
-   "title": "Personal Spending MoM",
-   "country": "USD",
+   "t": 1798074300,
+   "title": "BOJ Gov Ueda Speaks",
+   "country": "JPY",
    "impact": "high",
    "forecast": "",
    "previous": ""
@@ -1515,7 +1507,7 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 39,
+  "news": 6,
   "news_ok": true
  },
  "account": 10000,
