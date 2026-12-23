@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798019953,
+ "started": 1798020016,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (71 olay)"
@@ -10,27 +10,27 @@
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.5,
-   "grade": "B",
+   "score": 63.0,
+   "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.27 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.83 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.3,
+   "score": 58.0,
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.03 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.1,
+   "score": 51.1,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -38,8 +38,8 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.5,
-   "grade": "A",
+   "score": 58.4,
+   "grade": "B",
    "dir": 1,
    "warnings": []
   },
@@ -54,7 +54,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.2,
+   "score": 64.9,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -62,7 +62,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.9,
+   "score": 59.4,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -70,7 +70,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 65.6,
+   "score": 70.6,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -78,7 +78,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.1,
+   "score": 61.6,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -86,15 +86,15 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 51.5,
+   "score": 50.5,
    "grade": "C",
-   "dir": 1,
+   "dir": -1,
    "warnings": []
   },
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 51.1,
+   "score": 50.3,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -102,22 +102,45 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.6,
+   "score": 55.6,
    "grade": "B",
-   "dir": 1,
+   "dir": -1,
    "warnings": []
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.3,
-   "grade": "B",
+   "score": 62.3,
+   "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 55.3,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "USDJPY-L-1798020016",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "MISSED",
+   "id": "USDJPY-L-1798017313",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_MISSED",
+   "id": "P-USDJPY-L-1798017313",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 55.0,
  "selftest": {
   "ok": true,
   "checks": [
@@ -184,7 +207,7 @@
    {
     "name": "analiz sonucu",
     "ok": true,
-    "extra": "45.5"
+    "extra": "51.1"
    },
    {
     "name": "SL dogru tarafta",
@@ -234,7 +257,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798019953), ('TP1', 1798019953), ('TP2', 1798023553), ('TP3', 1798027153)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798020016), ('TP1', 1798020016), ('TP2', 1798023616), ('TP3', 1798027216)]"
    },
    {
     "name": "ince yol TP once",
@@ -249,7 +272,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798019953)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798020016)]"
    },
    {
     "name": "acik sinyal dogrulama",
@@ -370,14 +393,19 @@
   "news": 46,
   "news_ok": true
  },
+ "fixes": [
+  "USDJPY-L-1798017313 açık sinyal grafikle tazelendi: MISSED"
+ ],
  "skipped": [
   "EURUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
   "AUDUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme"
  ],
- "finished": 1798020009,
+ "finished": 1798020071,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
