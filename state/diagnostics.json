@@ -1,42 +1,44 @@
 {
- "ok": true,
+ "ok": false,
  "version": "1.0.0",
- "started": 1797987565,
- "errors": [],
+ "started": 1797987681,
+ "errors": [
+  "selftest: vwa"
+ ],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.1,
+   "score": 54.4,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.16 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +1.42 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.8,
+   "score": 55.3,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.02 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.03 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.1,
-   "grade": "A",
-   "dir": 1,
+   "score": 49.0,
+   "grade": "B",
+   "dir": -1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.8,
+   "score": 51.4,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -52,15 +54,15 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 46.0,
-   "grade": "B",
+   "score": 55.5,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.7,
+   "score": 54.4,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -68,15 +70,15 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.3,
-   "grade": "B",
-   "dir": -1,
+   "score": 50.1,
+   "grade": "A",
+   "dir": 1,
    "warnings": []
   },
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 46.9,
+   "score": 47.7,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -84,15 +86,15 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 48.4,
-   "grade": "B",
-   "dir": 1,
+   "score": 49.3,
+   "grade": "A",
+   "dir": -1,
    "warnings": []
   },
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 52.7,
+   "score": 52.6,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -100,7 +102,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.8,
+   "score": 56.9,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -108,16 +110,23 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 48.1,
-   "grade": "B",
-   "dir": -1,
+   "score": 55.2,
+   "grade": "A",
+   "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 55.7,
+ "notifications": [
+  {
+   "kind": "failure",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 50.4,
  "selftest": {
-  "ok": true,
+  "ok": false,
   "checks": [
    {
     "name": "ema uzunluk",
@@ -182,7 +191,7 @@
    {
     "name": "analiz sonucu",
     "ok": true,
-    "extra": "41.1"
+    "extra": "44.2"
    },
    {
     "name": "SL dogru tarafta",
@@ -222,7 +231,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1797987565), ('TP1', 1797987565), ('TP2', 1797991165), ('TP3', 1797994765)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1797987681), ('TP1', 1797987681), ('TP2', 1797991281), ('TP3', 1797994881)]"
    },
    {
     "name": "ince yol TP once",
@@ -246,7 +255,7 @@
    },
    {
     "name": "vwap aralik",
-    "ok": true,
+    "ok": false,
     "extra": ""
    },
    {
@@ -325,7 +334,9 @@
     "extra": "True/False/False/False geç kalmış: fiyat TP1'i zaten geçmiş (fiyat 100,00 · TP1 100,04) | geç kalmış: giriş 100,82 fiyat"
    }
   ],
-  "errors": []
+  "errors": [
+   "vwap aralik "
+  ]
  },
  "sources": {
   "tv": 11,
@@ -339,13 +350,15 @@
   "news_ok": true
  },
  "skipped": [
-  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "USOIL: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "US100: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "EURUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "XAUUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 54 < 75)",
   "ETHUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "XAUUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 50 < 75)"
+  "US500: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "BTCUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme"
  ],
- "finished": 1797987620,
+ "finished": 1797987731,
  "signals": {
   "active": 3,
   "created": 0,
