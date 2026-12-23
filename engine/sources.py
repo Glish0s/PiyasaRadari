@@ -302,38 +302,50 @@ def _tv_bars(tv_symbol, resolution, count):
         raise SourceError(str(e)[:190])
 
 
-def fine_bars(inst, now, prefer=None):
+def fine_bars(inst, now, prefer=None, offset=0.0):
     """Sinyal ilerletme için 15 dakikalık barlar (ince yol) — **TradingView önce**.
 
     Sıra: Binance kripto → TradingView 15 dk (kullanıcının grafiğiyle aynı, canlıya yakın)
     → Coinbase PAXG → Yahoo 15m (gecikmeli yedek). Yahoo'nun ~10-15 dk gecikmesi yüzden
-    "girişe değmeden TP1 görüldü" (yanlış kaçtı) bildirimleri oluyordu; önce TV denenir."""
+    "girişe değmeden TP1 görüldü" (yanlış kaçtı) bildirimleri oluyordu; önce TV denenir.
+    `offset`: taramanın baz düzeltmesi (`log.basis_offset`). İnce barlar **aynı kaynaktan**
+    geldiyse (prefer == kaynak) aynı kaydırma uygulanır; farklı kaynaktan (ör. tarama Yahoo
+    vadeli, ince bar TV spot) geldiyse kaydırılmaz — yoksa vadeli/spot farkı iki kez karışırdı."""
     inst = inst or {}
     tv_sym = str(inst.get("tv") or "")
     alt = inst.get("alt") or {}
     bars = None
+    src = None
     if tv_sym.upper().startswith("BINANCE:"):
         try:
             bars = binance_bars(tv_sym.split(":", 1)[1], "15m", 400)
+            src = "binance"
         except Exception:  # noqa: BLE001
             bars = None
     if bars is None and tv_sym and not tv_sym.upper().startswith("BINANCE:"):
         try:
             bars = _tv_bars(tv_sym, "15", 300)
+            src = "tradingview"
         except Exception:  # noqa: BLE001
             bars = None
     if bars is None and alt.get("kind") == "coinbase" and alt.get("symbol"):
         try:
             bars = coinbase_bars(alt["symbol"], 900)
+            src = "coinbase-paxg" if str(alt.get("symbol", "")).startswith("PAXG") else "coinbase"
         except Exception:  # noqa: BLE001
             bars = None
     if bars is None and inst.get("yahoo"):
         try:
             bars = yahoo_bars(inst["yahoo"], "15m", "5d")["bars"]
+            src = "yahoo"
         except Exception:  # noqa: BLE001
             bars = None
     if not bars:
         return []
+    off = float(offset or 0.0)
+    if off and prefer and src == str(prefer):
+        bars = [dict(b, o=b["o"] + off, h=b["h"] + off, l=b["l"] + off, c=b["c"] + off)
+                for b in bars]
     return closed_bars(bars, 900, now)
 
 

@@ -46,7 +46,8 @@ def fresh_filter(res, mk, cfg, now):
     """Geç kalmış sinyali eler: haber/karar verildiğinde hareket çoktan bitmişse açma.
 
     - Fiyat TP1'i zaten geçmişse (long'da fiyat ≥ TP1, short'ta ≤ TP1) → sinyal "kaçırılmış"
-      olarak doğar; hiç gönderme.
+      olarak doğar; hiç gönderme. Limit girişte bu "limit dolmadan TP1 görüldü" demektir:
+      motor böyle bir sinyali ilk barda MISSED sayar (giriş dolmadan TP1'e giden kurgu).
     - Limit giriş fiyattan quality.max_entry_atr'dan (varsayılan 1.0) daha uzaksa → giriş için
       büyük bir geri çekilme gerekiyor; sinyal geç kalmış.
     - 24 saat açık piyasada (kripto) son kapanmış H1 mumu quality.max_data_age_min'den
@@ -72,6 +73,9 @@ def fresh_filter(res, mk, cfg, now):
     except Exception:  # noqa: BLE001
         tp1 = None
     if tp1 is not None and (px - tp1) * d >= 0:
+        if p.get("entry_type") == "limit":
+            return False, (f"geç kalmış: limit giriş dolmadan TP1 görüldü "
+                           f"(fiyat {fmt_num(px, dec)} · TP1 {fmt_num(tp1, dec)})")
         return False, (f"geç kalmış: fiyat TP1'i zaten geçmiş "
                        f"(fiyat {fmt_num(px, dec)} · TP1 {fmt_num(tp1, dec)})")
     bars = mk.get("h1") or []
@@ -295,14 +299,12 @@ def main():
             if now - int(sig.get("created_at") or now) <= 2 * 86400:
                 if iid not in fine_cache:
                     try:
-                        fb = fine_bars(insts.get(iid) or {}, now, prefer=mk.get("source"))
+                        off = float((mk.get("log") or {}).get("basis_offset") or 0.0)
+                        fb = fine_bars(insts.get(iid) or {}, now, prefer=mk.get("source"),
+                                       offset=off)
                     except Exception as e:  # noqa: BLE001
                         diag["errors"].append(f"{iid} ince veri: {repr(e)[:140]}")
                         fb = []
-                    off = float((mk.get("log") or {}).get("basis_offset") or 0.0)
-                    if off and mk.get("source") == "yahoo":
-                        fb = [dict(b, o=b["o"] + off, h=b["h"] + off,
-                                   l=b["l"] + off, c=b["c"] + off) for b in fb]
                     fine_cache[iid] = fb
                 fine = fine_cache.get(iid) or None
             try:

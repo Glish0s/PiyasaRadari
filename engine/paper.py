@@ -9,9 +9,10 @@ Ne yapar
   TP'ye değdiyse, SL nerede olduysa aynı sırayla ve aynı fiyatla işlenir (kâğıt
   hesap kendi başına mum okumaz; `state/signals.json`'daki sinyalin durumunu izler).
 - Para matematigi: P&L = (çıkış − giriş) × yön × lot × sözleşme büyüklüğü
-  (XAUUSD `point_value` = 100 → 0.01 lot = 1 ons). Kısmi çıkışlar motor kuralıyla
-  %30 / %40 / %30 uygulanır (0.01 lotun %30'u = 0.003 lot; broker'da 0.01 altı lot
-  yoktur, bu yüzden kısmi paylar **sanal** hesaplanır ve panelde yazar).
+  (XAUUSD `point_value` = 100 → 0.01 lot = 1 ons). Kısmi çıkışlar motorun `exits.portions`
+  ayarıyla uygulanır (varsayılan %30 / %40 / %30; tek hedef [1.0, 0.0, 0.0] ise tüm pozisyon
+  TP1'de kapanır). 0.01 lotun %30'u = 0.003 lot; broker'da 0.01 altı lot yoktur, bu yüzden
+  kısmi paylar **sanal** hesaplanır ve panelde yazar).
 - Her olay için ntfy bildirimi gider (giriş doldu, TP1/2/3, SL, süre dolumu, iptal).
 - Çıktı: `state/paper.json` → hesap (başlangıç/bakiye/özkaynak), açık işlem, kapanan
   işlemler, olay günlüğü ve istatistikler.
@@ -62,6 +63,26 @@ def _div_of(t):
         except Exception:  # noqa: BLE001
             return 1.0
     return 1.0
+
+
+def _tp_note(portions, i):
+    """TP kademesi notu: kalan pozisyon kapanıyorsa 'işlem kapandı', değilse SL'in yeni yeri.
+
+    Paylar motorun `exits.portions` ayarından gelir (varsayılan %30/%40/%30; tek hedef
+    [1.0, 0.0, 0.0] olabilir). Not artık sabit değil — paylara göre yazılır:
+    TP1'de tüm pozisyon kapanıyorsa "SL başabaşa" demek yanlıştı."""
+    try:
+        por = [float(x) for x in (portions or PORTIONS)]
+        tot = sum(por[:i + 1])
+    except Exception:  # noqa: BLE001
+        tot = 0.0
+    if tot >= 0.999:
+        return " — işlem kapandı"
+    if i == 0:
+        return " — SL başabaşa"
+    if i == 1:
+        return " — SL TP1'e"
+    return " — kalan yok"
 
 
 def money(x):
@@ -127,12 +148,13 @@ def _sync_trade(t, sig, now, out):
         t["pnl"] = round(t["pnl"] + pnl_p, 2)
         t["stage"] = i + 1
         t["status"] = f"TP{i + 1}"
-        note = (" — SL başabaşa" if i == 0 else (" — SL TP1'e" if i == 1 else " — kalan yok"))
+        note = _tp_note(t.get("portions") or PORTIONS, i)
         out.append({"kind": f"TP{i + 1}", "t": int(sig.get("closed_at") or now) if i == 2 else now,
-                    "price": price, "pnl": pnl_p,
+                    "price": price, "pnl": pnl_p, "portion": portion, "note": note,
                     "text": f"{t['tps'][i]['label']} %{int(round(portion * 100))} kapatıldı @ "
                             f"{fmt_num(price, t['decimals'])}{note}"})
-        t["events"].append({"t": now, "kind": f"TP{i + 1}", "price": price, "pnl": pnl_p})
+        t["events"].append({"t": now, "kind": f"TP{i + 1}", "price": price, "pnl": pnl_p,
+                           "portion": portion, "note": note})
     # 3) kapanış
     st = sig.get("status")
     if st in ("TP3", "FULL", "SL", "EXPIRED", "INVALID", "MISSED") and not t["closed"]:
@@ -231,16 +253,20 @@ def _notify(cfg, pp, ev, diag):
     title_map = {
         "SIGNAL": "📄 Kâğıt: yeni sinyal açıldı",
         "FILLED": "📄 Kâğıt: giriş doldu",
-        "TP1": "📄 Kâğıt: TP1 (%30) — SL başabaşa",
-        "TP2": "📄 Kâğıt: TP2 (%40) — SL TP1'e",
-        "TP3": "📄 Kâğıt: TP3 (%30) — işlem kapandı",
         "SL": "📄 Kâğıt: STOP oldu",
         "EXPIRED": "📄 Kâğıt: süre doldu",
         "INVALID": "📄 Kâğıt: kurgu bozuldu",
         "MISSED": "📄 Kâğıt: giriş dolmadan TP1",
         "START": "📄 Kâğıt hesap başlatıldı",
     }
-    title = f"{title_map.get(kind, kind)} · {ev.get('instrument', a.get('symbols'))}"
+    inst_txt = str(ev.get("instrument") or ", ".join(a.get("symbols") or []))
+    if kind in ("TP1", "TP2", "TP3"):
+        # başlık paya göre: "TP1 (%100) — işlem kapandı" (eskiden sabit "%30 — SL başabaşa")
+        portion = ev.get("portion")
+        ptxt = (" (%" + str(int(round(float(portion) * 100))) + ")") if portion is not None else ""
+        title = "📄 Kâğıt: " + kind + ptxt + (ev.get("note") or "") + " · " + inst_txt
+    else:
+        title = title_map.get(kind, kind) + " · " + inst_txt
     prio = {"SL": 4, "TP3": 4, "FILLED": 3, "TP1": 3, "TP2": 3}.get(kind, 2)
     lines = [f"Hesap: {money(a.get('start', 0))} · sabit {a.get('lots')} lot · {', '.join(a.get('symbols') or [])}"]
     if ev.get("trade_line"):
@@ -355,7 +381,9 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
                 for i_ in range(min(3, len(t["tps"]), len(sig["tps"]))):
                     t["tps"][i_]["price"] = float(sig["tps"][i_]["price"])
                     t["tps"][i_]["r"] = sig["tps"][i_].get("r")
-                    t["tps"][i_]["portion"] = float(sig["tps"][i_].get("portion") or 0.0)
+                    por_i = sig["tps"][i_].get("portion")
+                    if por_i is not None:
+                        t["tps"][i_]["portion"] = float(por_i)
             if sig.get("portions"):
                 t["portions"] = list(sig["portions"])
             before = len(new_events)
@@ -410,7 +438,19 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
     elif pp["trades"]:
         pv_any = int(pp["trades"][-1].get("point_value") or 100)
     a["note"] = ("Kısmi paylar sanal: 0.01 lotun %30'u = 0.003 lot (broker'da 0.01'in altı lot yok). "
-                 f"1 lot = {pv_any} ons · kaldıraç 1:{a['leverage']} · P&L spread/komisyon hariçtir.")
+                 f"1 lot = {pv_any} birim · kaldıraç 1:{a['leverage']} · P&L spread/komisyon hariçtir.")
+    por_any = None
+    for _t in pp["open"] + pp["trades"][-1:]:
+        if isinstance(_t, dict) and isinstance(_t.get("portions"), list):
+            por_any = _t.get("portions")
+    if por_any is not None:
+        try:
+            _nz = sum(1 for x_ in por_any[:3] if float(x_ or 0.0) > 1e-9)
+        except Exception:  # noqa: BLE001
+            _nz = 3
+        if _nz <= 1:
+            a["note"] = ("Tek hedef: tüm pozisyon TP1'de kapanır (0.01 lot sabit; kısmi pay yok). "
+                         f"1 lot = {pv_any} birim · kaldıraç 1:{a['leverage']} · P&L spread/komisyon hariçtir.")
     pp["updated"] = now
     if send and new_events:
         for ev in new_events:

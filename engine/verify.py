@@ -146,15 +146,12 @@ def verify_closed(root, cfg, watchlist, markets, perf, now, diag=None):
             inst = wl.get(iid) or {"id": iid, "tv": rec.get("tv"), "group": rec.get("group")}
             fine = []
             try:
-                fine = fine_bars(inst, now, prefer=mk.get("source"))
+                off = float((mk.get("log") or {}).get("basis_offset") or 0.0)
+                fine = fine_bars(inst, now, prefer=mk.get("source"), offset=off)
             except Exception:  # noqa: BLE001
                 fine = []
             if not fine:
                 continue
-            off = float((mk.get("log") or {}).get("basis_offset") or 0.0)
-            if off and mk.get("source") == "yahoo":
-                fine = [dict(b, o=b["o"] + off, h=b["h"] + off,
-                             l=b["l"] + off, c=b["c"] + off) for b in fine]
             c_at = int(rec.get("created_at") or 0)
             if not c_at or fine[0]["t"] > c_at + 900:
                 continue  # ince barlar işlem penceresini kapsamıyor (çok eski kayıt)

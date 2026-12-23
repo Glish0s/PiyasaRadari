@@ -331,13 +331,21 @@
     var tps = Array.isArray(sig.tps) ? sig.tps : [];
     var ls = localSettings();
     var pv = Number(sig.point_value) || 1;
+    // JPY kotasyonlu paritede (USDJPY) 1 lot = 100.000 USD; kâr/zarar JPY → USD'ye fiyata
+    // bölünerek çevrilir (motorun `pnl_div: "price"` kuralı). Yerel hesap lotu da bu yüzden
+    // fiyata bölünmüş `pv` ile hesaplanır (yoksa USDJPY'de lot 160 kat küçük çıkıyordu).
+    var pvEff = pv;
+    if (String(sig.pnl_div || "") === "price") {
+      var pxRef = Number(sig.market_entry || sig.entry) || 0;
+      if (pxRef > 0) pvEff = pv / pxRef;
+    }
     var riskDist = Number(sig.risk) || Math.abs(Number(sig.entry) - Number(sig.sl));
     var lots = Number(sig.lots) || 0;
     var riskUsd = Number(sig.risk_usd) || 0;
     if (ls.account && riskDist > 0) {
       var rp = ls.risk || 1;
       riskUsd = ls.account * rp / 100;
-      lots = riskUsd / (riskDist * pv);
+      lots = riskUsd / (riskDist * pvEff);
       lots = Math.floor(lots * 100) / 100;
       if (lots < 0.01) lots = 0.01;
     }
@@ -802,6 +810,13 @@
           (t.cur_price != null ? fmt(t.cur_price, dec) : "—") + '</div></div>');
         g.push('<div class="pg"><div class="k">Yüzen</div><div class="v ' + (f >= 0 ? "pos" : "neg") + '">' +
           signedMoney(f) + '</div></div>');
+        var por = Array.isArray(t.portions) ? t.portions : [0.3, 0.4, 0.3];
+        var nz = por.slice(0, 3).filter(function (p) { return (Number(p) || 0) > 0.0001; }).length;
+        var payTxt = nz > 1
+          ? "kısmi paylar sanal (%" + por.slice(0, 3).map(function (p) {
+              return Math.round((Number(p) || 0) * 100);
+            }).join("/%") + ")"
+          : "tek hedef: tüm pozisyon TP1'de kapanır";
         return '<div class="card">' +
           '<div class="card-head"><div><div class="card-meta">' + esc(t.grade || "") + ' · ' +
           esc(t.setup || "") + ' · skor ' + Math.round(Number(t.score) || 0) + '/100</div>' +
@@ -812,7 +827,7 @@
           '<div class="plan-grid">' + g.join("") + '</div>' +
           '<div class="card-notes"><div class="muted small">Durum: ' + esc(t.status || "") +
           ' · risk ' + money(t.risk_usd) + ' · 1 lot = ' + fmt(t.point_value, 0) +
-          ' ons · kısmi paylar sanal (%30/%40/%30)</div></div>' +
+          ' birim · ' + payTxt + '</div></div>' +
           '</div>';
       }).join("") : '<div class="empty">Açık kâğıt işlem yok — motor kâğıt hesap için yeni bir ' +
         (a.symbols || []).join(", ") + ' sinyali bekliyor (not: piyasa kapalıyken sinyal üretilmez).</div>';
@@ -1133,11 +1148,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "18") {
-      fl.setAttribute("data-ver", "18");
+    if (fl && fl.getAttribute("data-ver") !== "19") {
+      fl.setAttribute("data-ver", "19");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 18';
+        'sürüm 19';
     }
   }
 

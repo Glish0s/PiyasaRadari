@@ -31,7 +31,7 @@ from sources import yahoo_bars, resample
 from indicators import ema
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
 from state import simulate_signal, counted_signal, update_performance
-from main import build_signal, creation_filter
+from main import build_signal, creation_filter, fresh_filter
 import newscal
 
 # Çıkış politikası taraması: AYNI sinyaller (giriş/SL), farklı çıkış yönetimi.
@@ -231,6 +231,7 @@ def run(cfg, watchlist, root, verbose=True):
             "Sinyaller 1 günlük adımlarla değerlendirilir (canlıda 10 dakikada bir taranır).",
             "Politika taraması (`policies`): aynı sinyaller farklı çıkış yönetimiyle simüle edilir; seçim YALNIZ doğrulama kümesinde yapılır (`policy_best_val`), test sonucu olduğu gibi raporlanır.",
             "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
+            "Geç kalmış kapısı (`fresh_filter`) canlıdaki gibi uygulanır: fiyat TP1'i geçmişse, limit giriş 1 ATR'dan uzaksa ya da kripto verisi bayatsa sinyal açılmaz (`fresh_skips`).",
         ],
         "errors": [],
     }
@@ -384,6 +385,15 @@ def run(cfg, watchlist, root, verbose=True):
                 nm = "?"
             flt = out.setdefault("filtered", {})
             flt[nm] = int(flt.get(nm, 0)) + 1
+            continue
+        # canlıdaki geç-kalmış kapısı (fresh_filter) geriye dönük de aynen uygulanır:
+        # fiyat TP1'i geçmişse / limit giriş çok uzaksa / kripto verisi bayatsa sinyal açılmaz
+        ok_f, why_f = fresh_filter(res, {"h1": h1_slice, "price": h1_slice[-1]["c"]}, cfg, t_now)
+        if not ok_f:
+            wf = str(why_f or "")
+            kf = "tp1" if "TP1" in wf else ("atr" if "ATR" in wf else "stale")
+            fsk = out.setdefault("fresh_skips", {})
+            fsk[kf] = int(fsk.get(kf, 0)) + 1
             continue
         opens = all_open(t_now)
         if any(s.get("instrument") == iid and int(s.get("dir") or 0) == int(res["dir"]) for s in opens):

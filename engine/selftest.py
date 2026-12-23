@@ -2,6 +2,7 @@
 import math
 import os
 import random
+import sys
 import tempfile
 import time
 
@@ -237,6 +238,28 @@ def run():
                 and abs(float(jt.get("pnl") or 0) - 0.94) < 0.02
                 and abs(float(jt.get("float_usd") or 0) - 2.62) < 0.03,
                 f"risk_usd {jt.get('risk_usd')} pnl {jt.get('pnl')} yüzen {jt.get('float_usd')}")
+            # --- tek hedef (portions 1.0/0/0): TP1 tüm pozisyonu kapatır, not "işlem kapandı" ---
+            pcfg3 = {"paper": {"enabled": True, "account_size": 5000, "lots": 0.01,
+                               "symbols": ["XAUUSD"]}}
+            pp3 = paper_mod.default(pcfg3)
+            tsig = {"id": "PT2", "instrument": "XAUUSD", "name": "Altin", "dir": 1,
+                    "entry": 2000.0, "sl": 1990.0, "invalid": 1985.0, "point_value": 100,
+                    "decimals": 2, "grade": "A", "status": "FULL", "stage": 1,
+                    "filled": True, "filled_at": now - 3600, "created_at": now - 3600,
+                    "closed_at": now, "expires_at": now + 3600, "exit": 2005.0,
+                    "portions": [1.0, 0.0, 0.0],
+                    "tps": [{"label": "TP1", "price": 2005.0, "r": 0.5, "portion": 1.0},
+                            {"label": "TP2", "price": 2020.0, "r": 2.0, "portion": 0.0},
+                            {"label": "TP3", "price": 2032.0, "r": 3.2, "portion": 0.0}]}
+            paper_mod.sync(pp3, pcfg3, {"PT2": dict(tsig)}, {"XAUUSD": {"price": 2005.0}},
+                           now, None, send=False)
+            tev = [e for e in pp3.get("events") or [] if e.get("kind") == "TP1"]
+            ttxt = str(tev[0].get("text") or "") if tev else ""
+            chk("kagit tek hedef tp1",
+                pp3["stats"].get("n") == 1
+                and abs(float(pp3["account"]["balance"]) - 5005.0) < 0.05
+                and "işlem kapandı" in ttxt and "SL başabaşa" not in ttxt,
+                f"n {pp3['stats'].get('n')} bakiye {pp3['account']['balance']} metin {ttxt}")
             # --- kayıp otopsisi: RSS okuma, stop avı ölçümü, geniş SL, kural ---
             import postmortem as pm_mod
             rss = ('<rss><channel>'
@@ -342,4 +365,7 @@ if __name__ == "__main__":
     except Exception:  # noqa: BLE001
         pass
     import json
-    print(json.dumps(run(), ensure_ascii=False, indent=1))
+    _res = run()
+    print(json.dumps(_res, ensure_ascii=False, indent=1))
+    # CI (GitHub Actions "Motor selftest" adımı) kırmızı olsun: test düşerse tarama başlamaz
+    sys.exit(0 if _res.get("ok") else 1)
