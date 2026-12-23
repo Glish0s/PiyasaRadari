@@ -1,34 +1,34 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798005578,
+ "started": 1798005638,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 67.2,
+   "score": 59.0,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +1.22 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.51 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 67.8,
+   "score": 62.5,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.06 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.05 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.2,
+   "score": 53.9,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -36,9 +36,9 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.9,
-   "grade": "B",
-   "dir": 1,
+   "score": 52.4,
+   "grade": "A",
+   "dir": -1,
    "warnings": []
   },
   "US30": {
@@ -52,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 65.2,
+   "score": 66.3,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -60,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.8,
+   "score": 66.0,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -68,7 +68,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.2,
+   "score": 66.8,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.8,
+   "score": 57.9,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -84,7 +84,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 46.8,
+   "score": 46.0,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -92,7 +92,7 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 51.6,
+   "score": 48.7,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -100,7 +100,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.1,
+   "score": 52.6,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -108,14 +108,44 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.8,
+   "score": 60.2,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 33.0,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "XAGUSD-S-1798004139",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1798005638",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "XAGUSD-S-1798004139",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-XAGUSD-S-1798004139",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 49.1,
  "selftest": {
   "ok": true,
   "checks": [
@@ -182,7 +212,7 @@
    {
     "name": "analiz sonucu",
     "ok": true,
-    "extra": "44.1"
+    "extra": "49.6"
    },
    {
     "name": "SL dogru tarafta",
@@ -222,7 +252,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798005578), ('TP1', 1798005578), ('TP2', 1798009178), ('TP3', 1798012778)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798005638), ('TP1', 1798005638), ('TP2', 1798009238), ('TP3', 1798012838)]"
    },
    {
     "name": "ince yol TP once",
@@ -343,17 +373,24 @@
   "news": 6,
   "news_ok": true
  },
- "skipped": [
-  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "GBPUSD: geç kalmış: giriş 1,27728 fiyattan 1.05 ATR uzakta (> 1.0) — geri çekilme çok uzak",
-  "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "USOIL: portföy risk limiti dolu (%3.0/%3.0) — izleme"
+ "fixes": [
+  "XAGUSD-S-1798004139 açık sinyal grafikle tazelendi: SL"
  ],
- "finished": 1798005611,
+ "postmortem_web": [
+  "haber boş: silver price"
+ ],
+ "skipped": [
+  "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "USOIL: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "US500: portföy risk limiti dolu (%3.0/%3.0) — izleme"
+ ],
+ "finished": 1798005687,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
