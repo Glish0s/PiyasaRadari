@@ -1,18 +1,20 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798002518,
+ "started": 1798002579,
  "errors": [],
- "warnings": [],
+ "warnings": [
+  "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (72 olay)"
+ ],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 66.6,
+   "score": 67.2,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.33 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -2.33 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,7 +24,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.05 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -36,7 +38,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.5,
+   "score": 50.6,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -68,7 +70,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.0,
+   "score": 58.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -92,12 +94,10 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 49.4,
-   "grade": "B",
-   "dir": 1,
-   "warnings": [
-    "tv fiyat farkı: yahoo 1522.35 → tv 1524.07"
-   ]
+   "score": 50.0,
+   "grade": "A",
+   "dir": -1,
+   "warnings": []
   },
   "USOIL": {
    "ok": true,
@@ -116,8 +116,31 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 33.4,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1798002579",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "TP1",
+   "id": "XAGUSD-S-1797959882",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP1",
+   "id": "P-XAGUSD-S-1797959882",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 46.3,
  "selftest": {
   "ok": true,
   "checks": [
@@ -224,7 +247,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798002518), ('TP1', 1798002518), ('TP2', 1798006118), ('TP3', 1798009718)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798002579), ('TP1', 1798002579), ('TP2', 1798006179), ('TP3', 1798009779)]"
    },
    {
     "name": "ince yol TP once",
@@ -342,21 +365,25 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 6,
+  "news": 46,
   "news_ok": true
  },
+ "fixes": [
+  "XAGUSD-S-1797959882 açık sinyal grafikle tazelendi: TP1"
+ ],
  "skipped": [
-  "XAUUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "USOIL: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "US500: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 7.312,80 · TP1 7.304,85)"
+  "US500: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 7.313,00 · TP1 7.304,85)",
+  "ETHUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
+  "USOIL: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798002552,
+ "finished": 1798002625,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
