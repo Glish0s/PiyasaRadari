@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798028653,
+ "started": 1798028713,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (70 olay)"
@@ -10,11 +10,11 @@
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 67.6,
+   "score": 68.1,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.93 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.81 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -24,7 +24,7 @@
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.12 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.00 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -38,7 +38,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.0,
+   "score": 61.9,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -116,8 +116,16 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 50.8,
+ "notifications": [
+  {
+   "kind": "FILLED",
+   "id": "GBPUSD-S-1798028114",
+   "ok": false,
+   "status": 429,
+   "err": "{\"code\":42908,\"http\":429,\"error\":\"limit reached: daily message quota reached; increase your limits with a paid plan, see https://ntfy.sh\",\"link\":\"https://ntfy.sh/docs/publish/#limitations\"}\n"
+  }
+ ],
+ "duration": 43.2,
  "selftest": {
   "ok": true,
   "checks": [
@@ -234,7 +242,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798028653), ('TP1', 1798028653), ('TP2', 1798032253), ('TP3', 1798035853)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798028713), ('TP1', 1798028713), ('TP2', 1798032313), ('TP3', 1798035913)]"
    },
    {
     "name": "ince yol TP once",
@@ -249,7 +257,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798028653)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798028713)]"
    },
    {
     "name": "acik sinyal dogrulama",
@@ -370,17 +378,20 @@
   "news": 46,
   "news_ok": true
  },
+ "fixes": [
+  "GBPUSD-S-1798028114 açık sinyal grafikle tazelendi: FILLED"
+ ],
  "skipped": [
-  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "XAUUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
   "US500: portföy risk limiti dolu (%3.0/%3.0) — izleme",
   "EURUSD: aynı gruptan aktif sinyal var (korelasyon)"
  ],
- "finished": 1798028704,
+ "finished": 1798028756,
  "signals": {
   "active": 3,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
