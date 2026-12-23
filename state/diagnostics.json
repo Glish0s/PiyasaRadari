@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798011793,
+ "started": 1798011915,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (72 olay)"
@@ -10,36 +10,36 @@
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.6,
-   "grade": "A",
+   "score": 58.8,
+   "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -1.33 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -3.25 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 68.2,
+   "score": 66.7,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.04 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.02 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.3,
-   "grade": "B",
+   "score": 51.8,
+   "grade": "C",
    "dir": -1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.5,
-   "grade": "A",
+   "score": 53.8,
+   "grade": "C",
    "dir": 1,
    "warnings": []
   },
@@ -54,7 +54,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.8,
+   "score": 64.4,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -62,15 +62,15 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.2,
-   "grade": "A",
+   "score": 59.2,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.1,
+   "score": 63.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -78,23 +78,25 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.9,
-   "grade": "A",
+   "score": 60.2,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 53.8,
-   "grade": "B",
+   "score": 54.9,
+   "grade": "C",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 47371.87 → tv 47421.76"
+   ]
   },
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 53.0,
+   "score": 55.0,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -103,21 +105,21 @@
    "ok": true,
    "source": "tradingview",
    "score": 50.9,
-   "grade": "A",
+   "grade": "C",
    "dir": 1,
    "warnings": []
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.9,
-   "grade": "A",
+   "score": 60.8,
+   "grade": "B",
    "dir": 1,
    "warnings": []
   }
  },
  "notifications": [],
- "duration": 64.3,
+ "duration": 34.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -202,6 +204,16 @@
     "extra": "2.46"
    },
    {
+    "name": "hedefler seviyede",
+    "ok": true,
+    "extra": "0.56/2.46/3.28"
+   },
+   {
+    "name": "exits_key var",
+    "ok": true,
+    "extra": "0.800/2.000/3.200/0.300/0.400/0.300"
+   },
+   {
     "name": "lot pozitif",
     "ok": true,
     "extra": "0.77"
@@ -224,7 +236,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798011793), ('TP1', 1798011793), ('TP2', 1798015393), ('TP3', 1798018993)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798011915), ('TP1', 1798011915), ('TP2', 1798015515), ('TP3', 1798019115)]"
    },
    {
     "name": "ince yol TP once",
@@ -330,6 +342,11 @@
     "name": "tazelik kapisi",
     "ok": true,
     "extra": "True/False/False/False geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 100,00 · TP1 100,04) | geç kalmış: giriş 100,"
+   },
+   {
+    "name": "plan hedef korunur",
+    "ok": true,
+    "extra": "True 104.35 0.500/2.000/3.200/1.000/0.000/0.000"
    }
   ],
   "errors": []
@@ -345,15 +362,7 @@
   "news": 46,
   "news_ok": true
  },
- "skipped": [
-  "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "XAUUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 3.603,94 · TP1 3.607,13)",
-  "US500: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "USOIL: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 83,00 · TP1 82,85)"
- ],
- "finished": 1798011857,
+ "finished": 1798011949,
  "signals": {
   "active": 3,
   "created": 0,
