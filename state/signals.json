@@ -1,14 +1,14 @@
 {
- "updated": 1798039947,
+ "updated": 1798040007,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.458,
+  "dxy": 106.462,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.797,
-  "vix": 17.01,
-  "vix_chg": 0.1,
+  "vix": 17.11,
+  "vix_chg": 0.6,
   "tnx": 5.02,
   "risk": "risk-on (iştah açık)"
  },
@@ -425,11 +425,11 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.849,
+   "price": 161.856,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 69.1,
+   "score": 67.4,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -502,10 +502,170 @@
    }
   },
   {
+   "id": "US30",
+   "name": "Dow Jones 30",
+   "tv": "TVC:DJI",
+   "price": 49889.0,
+   "decimals": 1,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 65.7,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": 0,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 58.6,
+   "adx": 25.6,
+   "atr_pct": 5.0,
+   "supports": [
+    49806.0,
+    49784.5
+   ],
+   "resistance": [
+    49913.2,
+    50267.0
+   ],
+   "needs": [
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Gasoline Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": false,
+    "vwap": null,
+    "poc": 49649.2,
+    "vah": 51715.1,
+    "val": 48616.2,
+    "rvol": null,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 49913.2,
+    "entry_type": "limit",
+    "sl": 50058.9,
+    "tp2": 49557.0,
+    "rr2": 2.45
+   }
+  },
+  {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3580.0,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 65.0,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 36.2,
+   "adx": 25.8,
+   "atr_pct": 17.0,
+   "supports": [
+    3566.59,
+    3425.46
+   ],
+   "resistance": [
+    3588.89,
+    3591.65
+   ],
+   "needs": [
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Seviye konfluensi (2/12)"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Gasoline Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3595.97,
+    "poc": 3676.99,
+    "vah": 3736.66,
+    "val": 3599.41,
+    "rvol": 2.51,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 3588.89,
+    "entry_type": "limit",
+    "sl": 3617.13,
+    "tp2": 3532.42,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27388,
+   "price": 1.27375,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -582,94 +742,14 @@
    }
   },
   {
-   "id": "US30",
-   "name": "Dow Jones 30",
-   "tv": "TVC:DJI",
-   "price": 49880.0,
-   "decimals": 1,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 64.6,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": 0,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 58.6,
-   "adx": 25.6,
-   "atr_pct": 5.0,
-   "supports": [
-    49806.0,
-    49784.5
-   ],
-   "resistance": [
-    49913.2,
-    50267.0
-   ],
-   "needs": [
-    "Haber penceresinde değil",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
-   ],
-   "stale": false,
-   "blackout": true,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798039800,
-     "title": "EIA Crude Oil Exports Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798039800,
-     "title": "EIA Crude Oil Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798039800,
-     "title": "EIA Gasoline Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [
-    "Yüksek etkili haber penceresi (±15 dk)"
-   ],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": null,
-    "poc": 49649.2,
-    "vah": 51715.1,
-    "val": 48616.2,
-    "rvol": null,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 49913.2,
-    "entry_type": "limit",
-    "sl": 50058.9,
-    "tp2": 49557.0,
-    "rr2": 2.45
-   }
-  },
-  {
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7332.2,
+   "price": 7334.7,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 64.1,
+   "score": 63.0,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -742,96 +822,16 @@
    }
   },
   {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3578.87,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 63.8,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 36.2,
-   "adx": 25.8,
-   "atr_pct": 17.0,
-   "supports": [
-    3568.16,
-    3427.04
-   ],
-   "resistance": [
-    3590.47,
-    3593.23
-   ],
-   "needs": [
-    "Haber penceresinde değil",
-    "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (2/12)"
-   ],
-   "stale": false,
-   "blackout": true,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798039800,
-     "title": "EIA Crude Oil Exports Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798039800,
-     "title": "EIA Crude Oil Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798039800,
-     "title": "EIA Gasoline Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [
-    "Yüksek etkili haber penceresi (±15 dk)"
-   ],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3597.55,
-    "poc": 3678.56,
-    "vah": 3738.24,
-    "val": 3600.98,
-    "rvol": 2.51,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 3590.47,
-    "entry_type": "limit",
-    "sl": 3618.71,
-    "tp2": 3533.99,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 40.944,
+   "price": 40.958,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
    "score": 62.3,
    "grade": "B",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -847,7 +847,7 @@
     38.157
    ],
    "resistance": [
-    40.973,
+    40.972,
     41.146
    ],
    "needs": [
@@ -894,98 +894,18 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 40.944,
-    "entry_type": "market",
+    "entry": 41.23,
+    "entry_type": "limit",
     "sl": 41.659,
-    "tp2": 39.512,
+    "tp2": 40.373,
     "rr2": 2.0
-   }
-  },
-  {
-   "id": "USOIL",
-   "name": "Ham Petrol (WTI)",
-   "tv": "TVC:USOIL",
-   "price": 80.94,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 61.4,
-   "grade": "B",
-   "setup": "Dönüş denemesi (karşı trend)",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 0,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 46.6,
-   "adx": 33.4,
-   "atr_pct": 69.0,
-   "supports": [
-    80.91,
-    80.3
-   ],
-   "resistance": [
-    81.0,
-    81.3
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Haber penceresinde değil",
-    "Skor eşiği (71) aşıldı"
-   ],
-   "stale": false,
-   "blackout": true,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798039800,
-     "title": "EIA Crude Oil Exports Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798039800,
-     "title": "EIA Crude Oil Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798039800,
-     "title": "EIA Gasoline Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [
-    "Yüksek etkili haber penceresi (±15 dk)"
-   ],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 82.31,
-    "poc": 77.65,
-    "vah": 81.81,
-    "val": 75.67,
-    "rvol": 2.87,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 80.94,
-    "entry_type": "market",
-    "sl": 82.35,
-    "tp2": 77.9,
-    "rr2": 2.16
    }
   },
   {
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06686,
+   "price": 1.06684,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1064,13 +984,13 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.429,
+   "price": 106.438,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
    "score": 61.1,
    "grade": "B",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -1133,18 +1053,98 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 106.429,
-    "entry_type": "market",
-    "sl": 106.162,
-    "tp2": 106.963,
+    "entry": 106.42,
+    "entry_type": "limit",
+    "sl": 106.154,
+    "tp2": 106.954,
     "rr2": 2.0
+   }
+  },
+  {
+   "id": "USOIL",
+   "name": "Ham Petrol (WTI)",
+   "tv": "TVC:USOIL",
+   "price": 80.99,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 59.2,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 0,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 46.6,
+   "adx": 33.4,
+   "atr_pct": 69.0,
+   "supports": [
+    80.91,
+    80.3
+   ],
+   "resistance": [
+    81.0,
+    81.3
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Gasoline Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 82.31,
+    "poc": 77.65,
+    "vah": 81.81,
+    "val": 75.67,
+    "rvol": 2.87,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 81.18,
+    "entry_type": "limit",
+    "sl": 82.59,
+    "tp2": 78.41,
+    "rr2": 1.97
    }
   },
   {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64878,
+   "price": 0.6488,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1224,7 +1224,7 @@
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 46379.2,
+   "price": 46350.7,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -1304,7 +1304,7 @@
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1491.38,
+   "price": 1491.3,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -1384,7 +1384,7 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27634.0,
+   "price": 27647.8,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
