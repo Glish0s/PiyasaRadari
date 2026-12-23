@@ -500,12 +500,12 @@
     var active = openSignals(st.active_signals || []);
     var el = qs("#signals");
     var watch = st.watch || [];
-    var plus = watch.filter(function (w) { return w.grade === "A+"; }).length;
-    qs("#signals-hint").textContent = active.length ? active.length + " aktif" : (plus ? plus + " A+ kurulum tarayıcıda" : "tarama sürüyor");
+    var plus = watch.filter(function (w) { return w.grade === "A+" || w.grade === "A"; }).length;
+    qs("#signals-hint").textContent = active.length ? active.length + " aktif" : (plus ? plus + " A/A+ kurulum tarayıcıda" : "tarama sürüyor");
     var thr0 = Number((watch[0] || {}).threshold) || 70;
     if (!active.length) {
-      el.innerHTML = '<div class="empty"><b>Aktif A+ sinyal yok.</b><br>Motor 7/24 tarıyor; skor ' +
-        thr0 + '+ ve tüm kapılar geçilince burada belirir ve bildirim gider. Aşağıdaki tarayıcıdan en yakın kurulumlara bakabilirsin.</div>';
+      el.innerHTML = '<div class="empty"><b>Aktif sinyal yok.</b><br>Motor 7/24 tarıyor; skor ' +
+        thr0 + '+ ve kapılar geçilince (A/A+) burada belirir ve bildirim gider. Aşağıdaki tarayıcıdan en yakın kurulumlara bakabilirsin.</div>';
       return;
     }
     el.innerHTML = active.map(signalCard).join("");
@@ -1148,11 +1148,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "19") {
-      fl.setAttribute("data-ver", "19");
+    if (fl && fl.getAttribute("data-ver") !== "20") {
+      fl.setAttribute("data-ver", "20");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 19';
+        'sürüm 20';
     }
   }
 
