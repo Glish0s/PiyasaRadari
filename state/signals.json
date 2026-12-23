@@ -1,5 +1,5 @@
 {
- "updated": 1798068539,
+ "updated": 1798068599,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -425,7 +425,7 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7402.2,
+   "price": 7401.0,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -486,13 +486,13 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27985.1,
+   "price": 27980.1,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 61.4,
+   "score": 63.9,
    "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
     "D1": 0,
     "H4": 1,
@@ -536,11 +536,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 27985.1,
-    "entry_type": "market",
-    "sl": 27726.63,
+    "entry": 27883.1,
+    "entry_type": "limit",
+    "sl": 27624.63,
     "tp2": 28617.3,
-    "rr2": 2.45
+    "rr2": 2.84
    }
   },
   {
@@ -608,7 +608,7 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 81.22,
+   "price": 81.23,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -669,7 +669,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.822,
+   "price": 161.819,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -798,7 +798,7 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06742,
+   "price": 1.06745,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -856,16 +856,77 @@
    }
   },
   {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3625.87,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 51.9,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": 0,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 49.4,
+   "adx": 27.6,
+   "atr_pct": 9.0,
+   "supports": [
+    3616.5,
+    3614.55
+   ],
+   "resistance": [
+    3628.61,
+    3645.91
+   ],
+   "needs": [
+    "Rollover penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (0/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [],
+   "warnings": [
+    "Rollover penceresi (spread genişlemesi)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3597.68,
+    "poc": 3678.65,
+    "vah": 3732.36,
+    "val": 3601.07,
+    "rvol": 0.37,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 3628.61,
+    "entry_type": "limit",
+    "sl": 3640.52,
+    "tp2": 3605.48,
+    "rr2": 1.94
+   }
+  },
+  {
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 47072.9,
+   "price": 47071.0,
    "decimals": 1,
    "dir": 1,
    "bias": "AL",
-   "score": 52.7,
+   "score": 51.2,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -909,85 +970,24 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 47006.4,
-    "entry_type": "limit",
+    "entry": 47071.0,
+    "entry_type": "market",
     "sl": 45978.4,
     "tp2": 49588.0,
-    "rr2": 2.51
-   }
-  },
-  {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3627.98,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 52.4,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": 0,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 49.4,
-   "adx": 27.6,
-   "atr_pct": 9.0,
-   "supports": [
-    3617.89,
-    3615.94
-   ],
-   "resistance": [
-    3630.0,
-    3647.3
-   ],
-   "needs": [
-    "Rollover penceresinde değil",
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/15)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [
-    "Rollover penceresi (spread genişlemesi)"
-   ],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3599.07,
-    "poc": 3680.04,
-    "vah": 3733.75,
-    "val": 3602.46,
-    "rvol": 0.37,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 3630.0,
-    "entry_type": "limit",
-    "sl": 3641.91,
-    "tp2": 3606.86,
-    "rr2": 1.94
+    "rr2": 2.3
    }
   },
   {
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 42.227,
+   "price": 42.179,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
-   "score": 51.2,
+   "score": 49.1,
    "grade": "C",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -999,12 +999,12 @@
    "adx": 27.4,
    "atr_pct": 15.0,
    "supports": [
-    41.928,
-    41.884
+    41.916,
+    41.872
    ],
    "resistance": [
-    42.262,
-    42.337
+    42.25,
+    42.325
    ],
    "needs": [
     "Rollover penceresinde değil",
@@ -1022,27 +1022,27 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 41.401,
-    "poc": 42.9,
-    "vah": 43.721,
-    "val": 41.394,
+    "vwap": 41.389,
+    "poc": 42.888,
+    "vah": 43.71,
+    "val": 41.382,
     "rvol": 0.3,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 42.227,
-    "entry_type": "market",
-    "sl": 42.505,
-    "tp2": 41.611,
-    "rr2": 2.21
+    "entry": 42.25,
+    "entry_type": "limit",
+    "sl": 42.528,
+    "tp2": 41.699,
+    "rr2": 1.98
    }
   },
   {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.65028,
+   "price": 0.65031,
    "decimals": 5,
    "dir": 1,
    "bias": "AL",
@@ -1164,7 +1164,7 @@
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1524.31,
+   "price": 1523.86,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
