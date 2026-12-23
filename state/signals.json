@@ -1,9 +1,9 @@
 {
- "updated": 1798063483,
+ "updated": 1798063544,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.333,
+  "dxy": 106.331,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.797,
@@ -808,10 +808,90 @@
    }
   },
   {
+   "id": "USDJPY",
+   "name": "Dolar / Yen",
+   "tv": "OANDA:USDJPY",
+   "price": 161.753,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 58.8,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 55.5,
+   "adx": 26.1,
+   "atr_pct": 7.0,
+   "supports": [
+    161.716,
+    161.683
+   ],
+   "resistance": [
+    161.757,
+    161.852
+   ],
+   "needs": [
+    "Rollover penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (4/17)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798069800,
+     "title": "Bond Investment by Foreigners",
+     "country": "JPY",
+     "impact": "medium"
+    },
+    {
+     "t": 1798069800,
+     "title": "Foreign Stock Investment",
+     "country": "JPY",
+     "impact": "medium"
+    },
+    {
+     "t": 1798069800,
+     "title": "Services PPI YoY",
+     "country": "JPY",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Rollover penceresi (spread genişlemesi)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 161.757,
+    "poc": 161.645,
+    "vah": 161.995,
+    "val": 161.264,
+    "rvol": 0.58,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 161.734,
+    "entry_type": "limit",
+    "sl": 161.532,
+    "tp2": 162.215,
+    "rr2": 2.39
+   }
+  },
+  {
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.339,
+   "price": 106.348,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -869,62 +949,43 @@
    }
   },
   {
-   "id": "USDJPY",
-   "name": "Dolar / Yen",
-   "tv": "OANDA:USDJPY",
-   "price": 161.826,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 57.0,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "id": "BTCUSD",
+   "name": "Bitcoin / Dolar",
+   "tv": "BINANCE:BTCUSDT",
+   "price": 47186.5,
+   "decimals": 1,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 54.6,
+   "grade": "C",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
-    "D1": 1,
+    "D1": -1,
     "H4": 1,
     "H1": 1,
     "M30": 1,
     "M15": 1
    },
-   "rsi": 55.5,
-   "adx": 26.1,
-   "atr_pct": 7.0,
+   "rsi": 54.9,
+   "adx": 23.0,
+   "atr_pct": 49.0,
    "supports": [
-    161.757,
-    161.716
+    47095.6,
+    47006.4
    ],
    "resistance": [
-    161.852,
-    161.952
+    47207.4,
+    47378.9
    ],
    "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
     "Rollover penceresinde değil",
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (4/17)"
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
    "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798069800,
-     "title": "Bond Investment by Foreigners",
-     "country": "JPY",
-     "impact": "medium"
-    },
-    {
-     "t": 1798069800,
-     "title": "Foreign Stock Investment",
-     "country": "JPY",
-     "impact": "medium"
-    },
-    {
-     "t": 1798069800,
-     "title": "Services PPI YoY",
-     "country": "JPY",
-     "impact": "medium"
-    }
-   ],
+   "source": "binance",
+   "news_soon": [],
    "warnings": [
     "Rollover penceresi (spread genişlemesi)"
    ],
@@ -932,27 +993,27 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 161.757,
-    "poc": 161.645,
-    "vah": 161.995,
-    "val": 161.264,
-    "rvol": 0.58,
+    "vwap": 47095.6,
+    "poc": 45236.1,
+    "vah": 47006.4,
+    "val": 44498.5,
+    "rvol": 0.8,
     "sweep_bull": true,
-    "sweep_bear": true
+    "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 161.757,
-    "entry_type": "limit",
-    "sl": 161.532,
-    "tp2": 162.215,
-    "rr2": 2.04
+    "entry": 47186.5,
+    "entry_type": "market",
+    "sl": 47588.6,
+    "tp2": 46382.3,
+    "rr2": 2.0
    }
   },
   {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27552,
+   "price": 1.27539,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1013,11 +1074,11 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.0676,
+   "price": 1.0675,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 53.5,
+   "score": 52.9,
    "grade": "C",
    "setup": "Order block geri testi",
    "tf": {
@@ -1028,7 +1089,7 @@
     "M15": -1
    },
    "rsi": 40.9,
-   "adx": 14.7,
+   "adx": 14.8,
    "atr_pct": 1.0,
    "supports": [
     1.06701,
@@ -1132,77 +1193,16 @@
    }
   },
   {
-   "id": "BTCUSD",
-   "name": "Bitcoin / Dolar",
-   "tv": "BINANCE:BTCUSDT",
-   "price": 47246.8,
-   "decimals": 1,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 51.9,
-   "grade": "C",
-   "setup": "Order block geri testi",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 54.9,
-   "adx": 23.0,
-   "atr_pct": 49.0,
-   "supports": [
-    47207.4,
-    47095.6
-   ],
-   "resistance": [
-    47378.9,
-    47769.9
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Rollover penceresinde değil",
-    "Skor eşiği (71) aşıldı"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "binance",
-   "news_soon": [],
-   "warnings": [
-    "Rollover penceresi (spread genişlemesi)"
-   ],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 47095.6,
-    "poc": 45236.1,
-    "vah": 47006.4,
-    "val": 44498.5,
-    "rvol": 0.8,
-    "sweep_bull": true,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 47378.9,
-    "entry_type": "limit",
-    "sl": 47781.0,
-    "tp2": 46612.1,
-    "rr2": 1.91
-   }
-  },
-  {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.65007,
+   "price": 0.65003,
    "decimals": 5,
    "dir": 1,
    "bias": "AL",
    "score": 50.1,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -1246,11 +1246,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.64991,
-    "entry_type": "limit",
-    "sl": 0.64821,
+    "entry": 0.65003,
+    "entry_type": "market",
+    "sl": 0.64833,
     "tp2": 0.65343,
-    "rr2": 2.08
+    "rr2": 2.01
    }
   },
   {
@@ -1379,13 +1379,13 @@
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1534.75,
+   "price": 1532.03,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 43.5,
+   "score": 44.5,
    "grade": "C",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -1429,11 +1429,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1534.75,
-    "entry_type": "market",
-    "sl": 1548.08,
+    "entry": 1536.56,
+    "entry_type": "limit",
+    "sl": 1549.89,
     "tp2": 1508.9,
-    "rr2": 1.94
+    "rr2": 2.08
    }
   }
  ],
