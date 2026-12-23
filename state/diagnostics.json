@@ -1,9 +1,11 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798011013,
+ "started": 1798011073,
  "errors": [],
- "warnings": [],
+ "warnings": [
+  "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (72 olay)"
+ ],
  "instruments": {
   "XAUUSD": {
    "ok": true,
@@ -12,7 +14,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +1.83 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.79 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,7 +24,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.00 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -36,7 +38,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.5,
+   "score": 55.7,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -52,7 +54,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.3,
+   "score": 60.2,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -68,7 +70,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.0,
+   "score": 63.4,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -100,7 +102,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.2,
+   "score": 50.9,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -108,14 +110,37 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.9,
+   "score": 59.4,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 49.3,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "USDJPY-L-1798011073",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "TP1",
+   "id": "USDJPY-L-1798010139",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP1",
+   "id": "P-USDJPY-L-1798010139",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 45.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -222,7 +247,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798011013), ('TP1', 1798011013), ('TP2', 1798014613), ('TP3', 1798018213)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798011073), ('TP1', 1798011073), ('TP2', 1798014673), ('TP3', 1798018273)]"
    },
    {
     "name": "ince yol TP once",
@@ -340,21 +365,24 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 6,
+  "news": 46,
   "news_ok": true
  },
+ "fixes": [
+  "USDJPY-L-1798010139 açık sinyal grafikle tazelendi: TP1"
+ ],
  "skipped": [
-  "XAUUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "DXY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
   "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
   "US500: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "USOIL: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 83,15 · TP1 82,85)"
+  "USOIL: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 83,10 · TP1 82,85)"
  ],
- "finished": 1798011062,
+ "finished": 1798011119,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
