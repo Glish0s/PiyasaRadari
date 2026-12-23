@@ -1,15 +1,15 @@
 {
- "updated": 1798043487,
+ "updated": 1798043547,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.414,
+  "dxy": 106.4,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.797,
-  "vix": 16.69,
-  "vix_chg": -1.8,
-  "tnx": 5.03,
+  "vix": 16.65,
+  "vix_chg": -2.1,
+  "tnx": 5.04,
   "risk": "risk-on (iştah açık)"
  },
  "active_signals": [
@@ -597,7 +597,7 @@
    "seq": "FILLED",
    "last_bar_t": 1798042500,
    "source": "tradingview",
-   "ma_r": -0.227,
+   "ma_r": -0.234,
    "mf_r": 0.178,
    "risk_pct": 1.0,
    "flow": {
@@ -625,75 +625,16 @@
  ],
  "watch": [
   {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3581.34,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 71.6,
-   "grade": "A+",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 35.3,
-   "adx": 26.3,
-   "atr_pct": 21.0,
-   "supports": [
-    3561.23,
-    3420.11
-   ],
-   "resistance": [
-    3583.54,
-    3586.3
-   ],
-   "needs": [
-    "Mum onayı (6/15)",
-    "Momentum (8/15)",
-    "Seviye konfluensi (5/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3589.11,
-    "poc": 3671.63,
-    "vah": 3731.31,
-    "val": 3594.05,
-    "rvol": 1.38,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 3585.99,
-    "entry_type": "limit",
-    "sl": 3611.85,
-    "tp2": 3534.25,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.901,
+   "price": 161.888,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
    "score": 70.2,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "grade": "B",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -713,15 +654,36 @@
     161.963
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (6/17)",
-    "Seviye konfluensi (5/12)"
+    "Piyasa yapısı (6/17)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -735,10 +697,90 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 161.88,
+    "entry": 161.888,
+    "entry_type": "market",
+    "sl": 161.649,
+    "tp2": 162.366,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3586.71,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 69.0,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 35.3,
+   "adx": 26.3,
+   "atr_pct": 21.0,
+   "supports": [
+    3565.28,
+    3424.15
+   ],
+   "resistance": [
+    3587.59,
+    3590.35
+   ],
+   "needs": [
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (6/15)"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3593.16,
+    "poc": 3675.68,
+    "vah": 3735.36,
+    "val": 3598.1,
+    "rvol": 1.38,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 3590.03,
     "entry_type": "limit",
-    "sl": 161.64,
-    "tp2": 162.358,
+    "sl": 3615.9,
+    "tp2": 3538.3,
     "rr2": 2.0
    }
   },
@@ -746,12 +788,12 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27488,
+   "price": 1.27498,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 67.8,
-   "grade": "A",
+   "score": 64.1,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -772,15 +814,36 @@
     1.27605
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Mum onayı (3/15)",
-    "Piyasa yapısı (6/17)"
+    "Mum onayı (3/15)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -802,74 +865,15 @@
    }
   },
   {
-   "id": "XAGUSD",
-   "name": "Gümüş / Dolar",
-   "tv": "OANDA:XAGUSD",
-   "price": 41.171,
-   "decimals": 3,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 63.3,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 37.0,
-   "adx": 26.7,
-   "atr_pct": 27.0,
-   "supports": [
-    41.145,
-    41.083
-   ],
-   "resistance": [
-    41.311,
-    41.537
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (3/15)",
-    "Order flow (hacim/CVD/VWAP) (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 41.145,
-    "poc": 42.726,
-    "vah": 43.548,
-    "val": 41.083,
-    "rvol": 1.56,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 41.311,
-    "entry_type": "limit",
-    "sl": 41.608,
-    "tp2": 40.655,
-    "rr2": 2.21
-   }
-  },
-  {
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.368,
+   "price": 106.364,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 62.7,
-   "grade": "A",
+   "score": 61.3,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": 1,
@@ -890,15 +894,36 @@
     106.42
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (4/17)",
-    "Mum onayı (3/15)"
+    "Piyasa yapısı (4/17)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -920,73 +945,174 @@
    }
   },
   {
-   "id": "USOIL",
-   "name": "Ham Petrol (WTI)",
-   "tv": "TVC:USOIL",
-   "price": 81.38,
-   "decimals": 2,
+   "id": "XAGUSD",
+   "name": "Gümüş / Dolar",
+   "tv": "OANDA:XAGUSD",
+   "price": 41.266,
+   "decimals": 3,
    "dir": -1,
    "bias": "SAT",
-   "score": 61.0,
-   "grade": "A",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "score": 60.8,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
-    "H4": 1,
-    "H1": 0,
+    "H4": -1,
+    "H1": -1,
     "M30": -1,
     "M15": -1
    },
-   "rsi": 46.6,
-   "adx": 33.7,
-   "atr_pct": 69.0,
+   "rsi": 37.0,
+   "adx": 26.7,
+   "atr_pct": 27.0,
    "supports": [
-    81.3,
-    81.0
+    41.155,
+    41.093
    ],
    "resistance": [
-    81.45,
-    81.48
+    41.321,
+    41.547
    ],
    "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (11/27)"
+    "Mum onayı (3/15)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 82.14,
-    "poc": 77.65,
-    "vah": 81.61,
-    "val": 75.67,
-    "rvol": 2.25,
+    "vwap": 41.155,
+    "poc": 42.736,
+    "vah": 43.557,
+    "val": 41.093,
+    "rvol": 1.56,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 81.38,
-    "entry_type": "market",
-    "sl": 82.77,
-    "tp2": 78.41,
-    "rr2": 2.14
+    "entry": 41.321,
+    "entry_type": "limit",
+    "sl": 41.618,
+    "tp2": 40.665,
+    "rr2": 2.21
+   }
+  },
+  {
+   "id": "US30",
+   "name": "Dow Jones 30",
+   "tv": "TVC:DJI",
+   "price": 49852.0,
+   "decimals": 1,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 60.7,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": 0,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 58.6,
+   "adx": 25.6,
+   "atr_pct": 3.0,
+   "supports": [
+    49806.0,
+    49801.5
+   ],
+   "resistance": [
+    49875.7,
+    49913.2
+   ],
+   "needs": [
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": false,
+    "vwap": 49875.7,
+    "poc": 49649.2,
+    "vah": 51585.9,
+    "val": 48616.2,
+    "rvol": null,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 49875.7,
+    "entry_type": "limit",
+    "sl": 50057.7,
+    "tp2": 49511.7,
+    "rr2": 2.0
    }
   },
   {
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7337.7,
+   "price": 7337.9,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 60.6,
+   "score": 59.3,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1009,14 +1135,35 @@
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Güçlü ters momentum barı yok (son H1 gövde -1.34 ATR)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1038,73 +1185,94 @@
    }
   },
   {
-   "id": "US30",
-   "name": "Dow Jones 30",
-   "tv": "TVC:DJI",
-   "price": 49856.0,
-   "decimals": 1,
+   "id": "USOIL",
+   "name": "Ham Petrol (WTI)",
+   "tv": "TVC:USOIL",
+   "price": 81.4,
+   "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 60.1,
+   "score": 58.5,
    "grade": "B",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
-    "H4": -1,
+    "H4": 1,
     "H1": 0,
-    "M30": 1,
-    "M15": 1
+    "M30": -1,
+    "M15": -1
    },
-   "rsi": 58.6,
-   "adx": 25.6,
-   "atr_pct": 3.0,
+   "rsi": 46.6,
+   "adx": 33.7,
+   "atr_pct": 69.0,
    "supports": [
-    49806.0,
-    49801.5
+    81.3,
+    81.0
    ],
    "resistance": [
-    49875.7,
-    49913.2
+    81.45,
+    81.48
    ],
    "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)",
-    "Mum onayı (3/15)"
+    "H4 trendi işlem yönüyle uyumlu",
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
-    "vol_ok": false,
-    "vwap": 49875.7,
-    "poc": 49649.2,
-    "vah": 51585.9,
-    "val": 48616.2,
-    "rvol": null,
-    "sweep_bull": false,
+    "vol_ok": true,
+    "vwap": 82.14,
+    "poc": 77.65,
+    "vah": 81.61,
+    "val": 75.67,
+    "rvol": 2.25,
+    "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 49856.0,
+    "entry": 81.4,
     "entry_type": "market",
-    "sl": 50057.7,
-    "tp2": 49452.7,
-    "rr2": 2.0
+    "sl": 82.79,
+    "tp2": 78.41,
+    "rr2": 2.15
    }
   },
   {
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06748,
+   "price": 1.06755,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 59.3,
+   "score": 57.3,
    "grade": "B",
    "setup": "Order block geri testi",
    "tf": {
@@ -1126,15 +1294,36 @@
     1.06795
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Mum onayı (3/15)",
-    "Piyasa yapısı (6/17)"
+    "Mum onayı (3/15)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1143,7 +1332,7 @@
     "poc": 1.06995,
     "vah": 1.07876,
     "val": 1.06701,
-    "rvol": 1.43,
+    "rvol": 1.44,
     "sweep_bull": true,
     "sweep_bear": false
    },
@@ -1159,7 +1348,7 @@
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 46780.2,
+   "price": 46863.8,
    "decimals": 1,
    "dir": 1,
    "bias": "AL",
@@ -1186,14 +1375,35 @@
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (12/27)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "binance",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1218,11 +1428,11 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.6495,
+   "price": 0.64972,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 54.0,
+   "score": 50.9,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1236,23 +1446,44 @@
    "adx": 22.7,
    "atr_pct": 12.0,
    "supports": [
-    0.64926,
-    0.64924
+    0.64963,
+    0.64955
    ],
    "resistance": [
-    0.64953,
-    0.64955
+    0.65007,
+    0.65016
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/15)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1266,81 +1497,22 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.64983,
+    "entry": 0.65007,
     "entry_type": "limit",
-    "sl": 0.65049,
-    "tp2": 0.64851,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "US100",
-   "name": "Nasdaq 100",
-   "tv": "OANDA:NAS100USD",
-   "price": 27684.6,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 53.2,
-   "grade": "C",
-   "setup": "Order block geri testi",
-   "tf": {
-    "D1": 0,
-    "H4": 1,
-    "H1": 0,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 56.2,
-   "adx": 22.7,
-   "atr_pct": 26.0,
-   "supports": [
-    27617.65,
-    27581.72
-   ],
-   "resistance": [
-    27705.68,
-    27828.15
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (11/27)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 27581.72,
-    "poc": 26566.61,
-    "vah": 26884.46,
-    "val": 25983.89,
-    "rvol": 5.92,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 27601.0,
-    "entry_type": "limit",
-    "sl": 27350.59,
-    "tp2": 28250.8,
-    "rr2": 2.59
+    "sl": 0.65073,
+    "tp2": 0.64875,
+    "rr2": 2.02
    }
   },
   {
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1501.03,
+   "price": 1502.39,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 52.4,
+   "score": 49.9,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1363,14 +1535,35 @@
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/15)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "binance",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1390,18 +1583,89 @@
     "tp2": 1422.93,
     "rr2": 2.61
    }
-  }
- ],
- "news": [
+  },
   {
-   "t": 1798074300,
-   "title": "BOJ Gov Ueda Speaks",
-   "country": "JPY",
-   "impact": "high",
-   "forecast": "",
-   "previous": ""
+   "id": "US100",
+   "name": "Nasdaq 100",
+   "tv": "OANDA:NAS100USD",
+   "price": 27691.4,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 49.7,
+   "grade": "C",
+   "setup": "Order block geri testi",
+   "tf": {
+    "D1": 0,
+    "H4": 1,
+    "H1": 0,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 56.2,
+   "adx": 22.7,
+   "atr_pct": 26.0,
+   "supports": [
+    27617.65,
+    27581.72
+   ],
+   "resistance": [
+    27705.68,
+    27828.15
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798043400,
+     "title": "2-Year FRN Auction Total Accepted",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 27581.72,
+    "poc": 26566.61,
+    "vah": 26884.46,
+    "val": 25983.89,
+    "rvol": 5.92,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 27601.0,
+    "entry_type": "limit",
+    "sl": 27350.59,
+    "tp2": 28250.8,
+    "rr2": 2.59
+   }
   }
  ],
+ "news": [],
  "sources": {
   "tv": 11,
   "binance": 2,
@@ -1410,7 +1674,7 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 2,
+  "news": 17,
   "news_ok": true
  },
  "account": 10000,
