@@ -1,5 +1,5 @@
 {
- "updated": 1798043128,
+ "updated": 1798043187,
  "reports": [
   {
    "id": "GBPUSD-S-1798036228",
@@ -23,13 +23,13 @@
    "created": 1798038687,
    "causes": [
     {
-     "code": "unexplained",
-     "label": "Belirgin tetikleyici yok",
-     "detail": "Ölçülen faktörlerde eşiği aşan sebep yok (trend uyumlu, ani momentum yok, haber yok)",
-     "weight": 1
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 2 barda girişin kâr tarafına döndü; en fazla 0.00R daha aleyhte gitti",
+     "weight": 4
     }
    ],
-   "primary": "unexplained",
+   "primary": "stop_hunt",
    "lessons": [
     "Kayıp olağan dağılım içinde; kural değişikliği gerekmiyor."
    ],
@@ -59,7 +59,7 @@
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
     "continued_r": 0.0,
-    "reverted_bars": null,
+    "reverted_bars": 2,
     "favorable_after_r": 0.18,
     "counterfactual": [
      {
@@ -242,7 +242,7 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 5,
+   "enrich_tries": 6,
    "guards": [],
    "phase": "update",
    "note": null,
