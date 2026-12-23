@@ -1,5 +1,5 @@
 {
- "updated": 1798038687,
+ "updated": 1798042887,
  "reports": [
   {
    "id": "GBPUSD-S-1798036228",
@@ -23,13 +23,13 @@
    "created": 1798038687,
    "causes": [
     {
-     "code": "unexplained",
-     "label": "Belirgin tetikleyici yok",
-     "detail": "Ölçülen faktörlerde eşiği aşan sebep yok (trend uyumlu, ani momentum yok, haber yok)",
-     "weight": 1
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.00R daha aleyhte gitti",
+     "weight": 4
     }
    ],
-   "primary": "unexplained",
+   "primary": "stop_hunt",
    "lessons": [
     "Kayıp olağan dağılım içinde; kural değişikliği gerekmiyor."
    ],
@@ -45,23 +45,42 @@
     "mfe_r": 0.29,
     "mae_r": 0.0,
     "bars_n": 526,
-    "after_n": 0,
-    "dxy_chg_pct": -0.01,
+    "after_n": 1,
+    "dxy_chg_pct": -0.04,
     "atr_fill": 0.001242,
     "risk_atr": 2.79,
-    "adv3_r": -0.59,
-    "stopbar_atr": 0.0,
-    "day_chg_pct": -0.44,
+    "adv3_r": -0.6,
+    "stopbar_atr": 0.27,
+    "day_chg_pct": -0.47,
     "rsi_fill": 28.5,
     "adx_fill": 23.7,
     "ema20_dist_atr": 1.87,
     "d1_dir": -1,
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": null,
-    "reverted_bars": null,
-    "favorable_after_r": null,
-    "counterfactual": [],
+    "continued_r": 0.0,
+    "reverted_bars": 1,
+    "favorable_after_r": 0.18,
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 1.278631,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 1.279497,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 1.28123,
+      "survives": true,
+      "tp1_bar": null
+     }
+    ],
     "news_cal": [
      {
       "t": 1798038000,
@@ -223,9 +242,9 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
+   "enrich_tries": 1,
    "guards": [],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "GBPUSD-S-1798036228",
