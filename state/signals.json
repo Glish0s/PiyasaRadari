@@ -1,14 +1,14 @@
 {
- "updated": 1798038148,
+ "updated": 1798038207,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.46,
+  "dxy": 106.464,
   "dxy_dir": 1,
   "dxy_ema20": 105.145,
   "dxy_ema50": 103.797,
-  "vix": 16.74,
-  "vix_chg": -1.5,
+  "vix": 16.71,
+  "vix_chg": -1.7,
   "tnx": 5.02,
   "risk": "risk-on (iştah açık)"
  },
@@ -396,8 +396,8 @@
    "seq": "FILLED",
    "last_bar_t": 1798037100,
    "source": "tradingview",
-   "ma_r": -0.179,
-   "mf_r": 0.263,
+   "ma_r": -0.213,
+   "mf_r": 0.417,
    "risk_pct": 1.0,
    "flow": {
     "vol_ok": true,
@@ -415,7 +415,7 @@
    "closed_at": null,
    "exit": null,
    "r": null,
-   "best_px": 3582.985,
+   "best_px": 3578.635,
    "be_moved": false,
    "fine_on": true,
    "control_snap": "state/snaps/XAUUSD-S-1798036228-kontrol.png",
@@ -629,12 +629,12 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7352.0,
+   "price": 7346.9,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 68.2,
-   "grade": "A",
+   "score": 66.9,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -647,23 +647,44 @@
    "adx": 31.6,
    "atr_pct": 14.0,
    "supports": [
-    7347.43,
-    7341.15
+    7341.15,
+    7337.65
    ],
    "resistance": [
-    7354.6,
-    7376.83
+    7347.43,
+    7354.6
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (5/15)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -677,10 +698,90 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 7347.43,
+    "entry": 7341.15,
     "entry_type": "limit",
-    "sl": 7303.33,
-    "tp2": 7435.63,
+    "sl": 7297.05,
+    "tp2": 7429.2,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "USDJPY",
+   "name": "Dolar / Yen",
+   "tv": "OANDA:USDJPY",
+   "price": 161.918,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 66.1,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 59.5,
+   "adx": 26.0,
+   "atr_pct": 2.0,
+   "supports": [
+    161.88,
+    161.818
+   ],
+   "resistance": [
+    161.952,
+    161.963
+   ],
+   "needs": [
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (6/17)"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 161.722,
+    "poc": 161.645,
+    "vah": 161.963,
+    "val": 161.201,
+    "rvol": 1.51,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 161.88,
+    "entry_type": "limit",
+    "sl": 161.642,
+    "tp2": 162.355,
     "rr2": 2.0
    }
   },
@@ -688,12 +789,12 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27364,
+   "price": 1.2736,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 68.2,
-   "grade": "A",
+   "score": 65.6,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -714,15 +815,36 @@
     1.27526
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (6/17)",
-    "Seviye konfluensi (4/12)"
+    "Piyasa yapısı (6/17)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -747,12 +869,12 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.463,
+   "price": 106.46,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 66.8,
-   "grade": "A",
+   "score": 64.2,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": 1,
@@ -773,15 +895,36 @@
     106.65
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (6/17)",
-    "Seviye konfluensi (4/12)"
+    "Piyasa yapısı (6/17)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -803,134 +946,16 @@
    }
   },
   {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3586.3,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 66.2,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 36.2,
-   "adx": 25.8,
-   "atr_pct": 17.0,
-   "supports": [
-    3571.25,
-    3430.12
-   ],
-   "resistance": [
-    3593.56,
-    3596.31
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (4/15)",
-    "Order flow (hacim/CVD/VWAP) (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3600.63,
-    "poc": 3681.65,
-    "vah": 3741.32,
-    "val": 3604.07,
-    "rvol": 2.51,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 3593.56,
-    "entry_type": "limit",
-    "sl": 3621.79,
-    "tp2": 3537.08,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "USDJPY",
-   "name": "Dolar / Yen",
-   "tv": "OANDA:USDJPY",
-   "price": 161.922,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 66.1,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 59.5,
-   "adx": 26.0,
-   "atr_pct": 2.0,
-   "supports": [
-    161.88,
-    161.818
-   ],
-   "resistance": [
-    161.952,
-    161.963
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (6/17)",
-    "Seviye konfluensi (4/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 161.722,
-    "poc": 161.645,
-    "vah": 161.963,
-    "val": 161.201,
-    "rvol": 1.51,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 161.88,
-    "entry_type": "limit",
-    "sl": 161.642,
-    "tp2": 162.355,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06654,
+   "price": 1.06659,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 65.8,
-   "grade": "A",
-   "setup": "Trend devamı (momentum)",
+   "score": 63.3,
+   "grade": "B",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -947,15 +972,36 @@
     1.06701
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (6/17)",
-    "Oynaklık / ADX (2/10)"
+    "Piyasa yapısı (6/17)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -969,10 +1015,10 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 1.06654,
-    "entry_type": "market",
-    "sl": 1.06906,
-    "tp2": 1.06151,
+    "entry": 1.06726,
+    "entry_type": "limit",
+    "sl": 1.06978,
+    "tp2": 1.06223,
     "rr2": 2.0
    }
   },
@@ -980,12 +1026,12 @@
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
-   "price": 49970.0,
+   "price": 49932.0,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
    "score": 62.3,
-   "grade": "A",
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -1006,16 +1052,36 @@
     50585.4
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Piyasa açık / veri taze",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": true,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Tue 20:30 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Tue 20:30 UTC)",
+    "Yüksek etkili haber penceresi (±15 dk)"
    ],
    "threshold": 71,
    "news_wait": null,
@@ -1030,23 +1096,23 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 50039.5,
+    "entry": 50001.5,
     "entry_type": "limit",
-    "sl": 50178.5,
-    "tp2": 49738.2,
-    "rr2": 2.17
+    "sl": 50140.5,
+    "tp2": 49658.5,
+    "rr2": 2.47
    }
   },
   {
-   "id": "XAGUSD",
-   "name": "Gümüş / Dolar",
-   "tv": "OANDA:XAGUSD",
-   "price": 41.044,
-   "decimals": 3,
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3582.89,
+   "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 61.7,
-   "grade": "A",
+   "score": 61.4,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -1055,44 +1121,65 @@
     "M30": -1,
     "M15": -1
    },
-   "rsi": 37.7,
-   "adx": 26.2,
-   "atr_pct": 28.0,
+   "rsi": 36.2,
+   "adx": 25.8,
+   "atr_pct": 17.0,
    "supports": [
-    40.937,
-    40.682
+    3572.18,
+    3431.06
    ],
    "resistance": [
-    41.11,
-    41.195
+    3594.49,
+    3597.25
    ],
    "needs": [
+    "Haber penceresinde değil",
     "Skor eşiği (71) aşıldı",
-    "Mum onayı (1/15)",
-    "Order flow (hacim/CVD/VWAP) (2/12)"
+    "Mum onayı (4/15)"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 41.195,
-    "poc": 42.753,
-    "vah": 43.575,
-    "val": 41.11,
-    "rvol": 2.34,
-    "sweep_bull": true,
+    "vwap": 3601.57,
+    "poc": 3682.59,
+    "vah": 3742.26,
+    "val": 3605.01,
+    "rvol": 2.51,
+    "sweep_bull": false,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.11,
+    "entry": 3594.49,
     "entry_type": "limit",
-    "sl": 41.624,
-    "tp2": 40.083,
+    "sl": 3622.73,
+    "tp2": 3538.02,
     "rr2": 2.0
    }
   },
@@ -1104,8 +1191,8 @@
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 61.3,
-   "grade": "A",
+   "score": 58.7,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -1127,14 +1214,35 @@
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (11/27)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1156,14 +1264,94 @@
    }
   },
   {
+   "id": "XAGUSD",
+   "name": "Gümüş / Dolar",
+   "tv": "OANDA:XAGUSD",
+   "price": 40.985,
+   "decimals": 3,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 58.6,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 37.7,
+   "adx": 26.2,
+   "atr_pct": 28.0,
+   "supports": [
+    40.976,
+    40.721
+   ],
+   "resistance": [
+    41.149,
+    41.233
+   ],
+   "needs": [
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (1/15)"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 41.233,
+    "poc": 42.792,
+    "vah": 43.613,
+    "val": 41.149,
+    "rvol": 2.34,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 41.149,
+    "entry_type": "limit",
+    "sl": 41.662,
+    "tp2": 40.121,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64856,
+   "price": 0.64858,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 59.3,
+   "score": 56.8,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1186,14 +1374,35 @@
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (4/17)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1207,23 +1416,23 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.64912,
+    "entry": 0.64924,
     "entry_type": "limit",
     "sl": 0.6504,
-    "tp2": 0.64614,
-    "rr2": 2.34
+    "tp2": 0.64684,
+    "rr2": 2.07
    }
   },
   {
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 46847.4,
+   "price": 46779.9,
    "decimals": 1,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 56.9,
-   "grade": "B",
+   "dir": 1,
+   "bias": "AL",
+   "score": 53.7,
+   "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -1244,15 +1453,36 @@
     47153.9
    ],
    "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (13/27)"
+    "D1 trendi işlem yönüyle uyumlu",
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "binance",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1266,81 +1496,22 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 47128.2,
+    "entry": 46612.1,
     "entry_type": "limit",
-    "sl": 47691.1,
-    "tp2": 45950.1,
-    "rr2": 2.09
-   }
-  },
-  {
-   "id": "US100",
-   "name": "Nasdaq 100",
-   "tv": "OANDA:NAS100USD",
-   "price": 27732.8,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 53.1,
-   "grade": "C",
-   "setup": "Order block geri testi",
-   "tf": {
-    "D1": 0,
-    "H4": 1,
-    "H1": 0,
-    "M30": 0,
-    "M15": 1
-   },
-   "rsi": 58.0,
-   "adx": 22.6,
-   "atr_pct": 21.0,
-   "supports": [
-    27727.85,
-    27705.68
-   ],
-   "resistance": [
-    27828.15,
-    27852.2
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (9/27)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 27548.02,
-    "poc": 26566.61,
-    "vah": 26884.46,
-    "val": 25983.89,
-    "rvol": 5.09,
-    "sweep_bull": false,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 27684.17,
-    "entry_type": "limit",
-    "sl": 27403.18,
-    "tp2": 28250.8,
-    "rr2": 2.02
+    "sl": 46083.9,
+    "tp2": 47769.9,
+    "rr2": 2.19
    }
   },
   {
    "id": "ETHUSD",
    "name": "Ethereum / Dolar",
    "tv": "BINANCE:ETHUSDT",
-   "price": 1505.7,
+   "price": 1502.46,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 51.6,
+   "score": 53.7,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1363,14 +1534,35 @@
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (13/27)"
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
    ],
    "stale": false,
-   "blackout": false,
+   "blackout": true,
    "source": "binance",
-   "news_soon": [],
-   "warnings": [],
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
@@ -1384,24 +1576,95 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1508.9,
+    "entry": 1505.06,
     "entry_type": "limit",
     "sl": 1536.98,
-    "tp2": 1453.03,
-    "rr2": 1.99
+    "tp2": 1422.93,
+    "rr2": 2.57
+   }
+  },
+  {
+   "id": "US100",
+   "name": "Nasdaq 100",
+   "tv": "OANDA:NAS100USD",
+   "price": 27714.8,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 50.2,
+   "grade": "C",
+   "setup": "Yapı kırılımı (BOS) devamı",
+   "tf": {
+    "D1": 0,
+    "H4": 1,
+    "H1": 0,
+    "M30": 0,
+    "M15": 1
+   },
+   "rsi": 58.0,
+   "adx": 22.6,
+   "atr_pct": 21.0,
+   "supports": [
+    27705.68,
+    27700.75
+   ],
+   "resistance": [
+    27727.85,
+    27828.15
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Haber penceresinde değil",
+    "Skor eşiği (71) aşıldı"
+   ],
+   "stale": false,
+   "blackout": true,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798038000,
+     "title": "New Home Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798038000,
+     "title": "New Home Sales MoM",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798039800,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Yüksek etkili haber penceresi (±15 dk)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 27548.02,
+    "poc": 26566.61,
+    "vah": 26884.46,
+    "val": 25983.89,
+    "rvol": 5.09,
+    "sweep_bull": false,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 27714.8,
+    "entry_type": "market",
+    "sl": 27433.81,
+    "tp2": 28250.8,
+    "rr2": 1.91
    }
   }
  ],
- "news": [
-  {
-   "t": 1798074300,
-   "title": "BOJ Gov Ueda Speaks",
-   "country": "JPY",
-   "impact": "high",
-   "forecast": "",
-   "previous": ""
-  }
- ],
+ "news": [],
  "sources": {
   "tv": 11,
   "binance": 2,
@@ -1410,7 +1673,7 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 2,
+  "news": 22,
   "news_ok": true
  },
  "account": 10000,
