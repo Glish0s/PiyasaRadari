@@ -30,7 +30,7 @@ from util import read_json, write_json
 from sources import yahoo_bars, resample
 from indicators import ema
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
-from state import simulate_signal, counted_signal, update_performance
+from state import simulate_signal, counted_signal, update_performance, TERMINAL
 from main import build_signal, creation_filter, fresh_filter
 import newscal
 
@@ -232,6 +232,7 @@ def run(cfg, watchlist, root, verbose=True):
             "Politika taraması (`policies`): aynı sinyaller farklı çıkış yönetimiyle simüle edilir; seçim YALNIZ doğrulama kümesinde yapılır (`policy_best_val`), test sonucu olduğu gibi raporlanır.",
             "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
             "Geç kalmış kapısı (`fresh_filter`) canlıdaki gibi uygulanır: fiyat TP1'i geçmişse, limit giriş 1 ATR'dan uzaksa ya da kripto verisi bayatsa sinyal açılmaz (`fresh_skips`).",
+            "Girişi dolmuş sinyal süre dolunca kapanmaz: TP veya stop olana kadar sonraki barlarla (veri sonuna kadar) izlenir — canlıdaki gibi (`sim_full`); yalnızca dolmamış limit sinyal `expires_at`ta EXPIRED olur (istatistiğe girmez).",
         ],
         "errors": [],
     }
@@ -420,20 +421,31 @@ def run(cfg, watchlist, root, verbose=True):
         sig["risk_usd_fixed"] = round(abs(float(sig["entry"]) - float(sig["sl"])) * pv_ * lots_fixed / div_, 2)
         sig["cost_r"] = float(cost_by_group.get(res.get("group") or d["inst"].get("group") or "", cost_r))
         exp = int(sig["expires_at"])
+        rest_all = h1[i + 1:]
         fut = []
-        for b in h1[i + 1:]:
+        for b in rest_all:
             if b["t"] > exp:
                 break
             fut.append(b)
         endp = fut[-1]["c"] if fut else h1_slice[-1]["c"]
+
+        def sim_full(s_):
+            """Canlıdaki gibi: giriş dolduysa süre dolunca kapanmaz — TP veya stop olana
+            kadar sonraki barlarla (veri sonuna kadar) sürer; dolmamış limit exp'te EXPIRED."""
+            simulate_signal(s_, fut, endp, exp + 1)
+            if s_.get("filled") and s_.get("status") not in TERMINAL:
+                if rest_all and int(rest_all[-1]["t"]) > int(s_.get("last_bar_t") or 0):
+                    simulate_signal(s_, rest_all, rest_all[-1]["c"], int(rest_all[-1]["t"]) + 1)
+            if s_.get("status") in TERMINAL and not s_.get("closed_at"):
+                s_["closed_at"] = exp
+            return s_
+
         pristine = copy.deepcopy(sig)
         try:
-            simulate_signal(sig, fut, endp, exp + 1)
+            sim_full(sig)
         except Exception as e:  # noqa: BLE001
             out["errors"].append(f"{iid} sim: {repr(e)[:110]}")
             continue
-        if not sig.get("closed_at"):
-            sig["closed_at"] = exp
         d["open"].append(sig)
         out["coverage"][iid]["signals"] = int(out["coverage"][iid]["signals"]) + 1
         if counted_signal(sig):
@@ -445,11 +457,9 @@ def run(cfg, watchlist, root, verbose=True):
                 else:
                     alt = _variant(pristine, pol, pv_, lots_fixed, dec_)
                     try:
-                        simulate_signal(alt, fut, endp, exp + 1)
+                        sim_full(alt)
                     except Exception:  # noqa: BLE001
                         continue
-                    if not alt.get("closed_at"):
-                        alt["closed_at"] = exp
                 if not counted_signal(alt):
                     continue
                 pol_sigs.setdefault(pname, {}).setdefault(sphase, []).append(alt)

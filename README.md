@@ -225,7 +225,15 @@ Her sinyal için motor şunları üretir:
   - H4 kapanışı EMA50'nin ters tarafında → trend zayıfladı, TP1'de kısmi kâr al.
   - DXY'nin H4 kapanışı EMA50 üzerine (dolar güçleniyor) → USD ters korelasyonlu enstrümanlarda baskı.
   - VIX eşiğin üzerine çıkarsa endeks long'larını kapat.
-- **Geçerlilik**: 12 saat (config `signal_valid_hours`). Süre dolunca sinyal kapanır.
+- **Geçerlilik**: 12 saat (config `signal_valid_hours`) **yalnızca girişi dolmamış (bekleyen
+  limit) sinyal** için — süre dolunca `EXPIRED` olur (`r` yok, istatistiğe girmez). **Girişi dolmuş
+  pozisyon TP veya stop olana kadar açıktır**; süreyle kapanmaz (eskiden 12 saatte `EXPIRED`
+  sayılıyordu → kullanıcının açık işlemi sürerken bot sinyali kapatıp yeni "işlem aç" bildirimi
+  gönderiyordu; sabit R dışı EXPIRED sonuçlar öğrenme/istatistiği bozuyordu).
+- **Açık işlem varken aynı enstrümanda yeni sinyal açılmaz**: bir enstrümanda açık sinyal
+  (`ACTIVE/FILLED/TP1/TP2`) varsa — yön fark etmez — o enstrüman için yeni sinyal oluşturulup
+  bildirim gitmez; tanı dosyasında "açık işlem var (TP/SL bekleniyor)" olarak düşer. Pozisyon
+  TP veya stop olunca enstrüman yeniden sinyale açılır.
 - **Kaçırıldı / Geçersiz**: giriş dolmadan TP1 görüldüyse "MISSED"; iptal seviyesi girişten önce
   kırıldıysa "INVALID". İkisi de istatistiğe dahil edilmez.
 
@@ -460,7 +468,7 @@ Her satır bir enstrümandır:
 | `notify_min_grade` | "A" | Bildirim için en düşük not — **"A" = hem A+ hem A bildirilir** ("A+" yaparsan yalnızca A+) |
 | `max_active_signals` | 6 | Aynı anda en fazla aktif sinyal |
 | `max_portfolio_risk` | 3.0 | Açık sinyallerin toplam risk üst sınırı (%) — kalkan lotu buna göre küçültür |
-| `signal_valid_hours` | 12 | Sinyal geçerlilik süresi (saat) |
+| `signal_valid_hours` | 12 | Bekleyen (girişi dolmamış) sinyalin geçerlilik süresi (saat); dolmuş pozisyon TP/SL'ye kadar açık |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
 | `news_pre_minutes` | 60 | Yüksek etkili haberden **önce** yeni sinyal açılmayan süre (dk) |
@@ -660,7 +668,9 @@ altta hacim çubukları. Görsel `state/snaps/<id>.png` olarak repoya eklenir; b
 
 `engine/backtest.py` + `.github/workflows/backtest.yml`: son ~2 yılın 1h + 1d gerçek verisiyle motor
 günlük adımlarla baştan sona tekrar oynatılır. Sinyaller canlıdaki gibi (giriş/SL/TP1-3/iptal, kısmi
-çıkışlar, süre dolumu) simüle edilir; ilk **%70 eğitim** (ağırlık/eşik öğrenir), son **%30 test**
+çıkışlar) simüle edilir; **girişi dolmuş sinyal süre dolunca kapanmaz** — TP veya stop olana kadar
+sonraki barlarla (veri sonuna kadar) izlenir (`sim_full`); yalnızca dolmamış limit sinyal `expires_at`ta
+EXPIRED olur ve istatistiğe girmez. İlk **%70 eğitim** (ağırlık/eşik öğrenir), son **%30 test**
 (kurallar dondurulmuş). Sonuç `state/backtest.json` içine yazılır ve dashboard'daki **Geçmiş Test**
 bölümünde eğitim/test kartları, enstrümana göre R tablosu ve notlar olarak görünür. Elle başlatma:
 Actions → **Piyasa Radari Backtest** → Run workflow (haftada bir Pazar 05:20 UTC de çalışır).

@@ -451,6 +451,7 @@ def main():
     min_grade = cfg.get("notify_min_grade", "A")
     min_ord = GRADE_ORDER.get(min_grade, 3)
     active_keys = {(s.get("instrument"), s.get("dir")) for s in active}
+    active_insts = {s.get("instrument") for s in active if s.get("instrument")}
     active_groups = {(s.get("group"), s.get("dir")) for s in active if s.get("group")}
     created = []
     max_active = int(cfg.get("max_active_signals", 6) or 6)
@@ -468,6 +469,12 @@ def main():
             continue
         key = (res["id"], res["dir"])
         if key in active_keys:
+            continue
+        # açık işlem/sinyal varken aynı enstrümanda yeni sinyal açılmaz (yön fark etmez):
+        # pozisyon TP veya stop olmadan başka seviyeden "işlem aç" bildirimi gitmesin
+        if res["id"] in active_insts:
+            diag.setdefault("skipped", []).append(
+                f"{res['id']}: açık işlem var (TP/SL bekleniyor) — aynı enstrümanda yeni sinyal açılmaz")
             continue
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:
@@ -517,6 +524,7 @@ def main():
         created.append(sig)
         active.append(sig)
         active_keys.add(key)
+        active_insts.add(res["id"])
         active_groups.add(gkey)
         perf.setdefault("counts", {})
         perf["counts"]["signals_total"] = int(perf["counts"].get("signals_total", 0)) + 1

@@ -156,6 +156,34 @@ def run():
             ks = [k for k, _ in ev2]
             chk("ince yol TP once", "TP1" in ks and sig2.get("r") is not None and sig2["r"] > 0.0,
                 f"{ks} r={sig2.get('r')} durum={sig2.get('status')}")
+            # süre dolumu: girişi dolmuş pozisyon TP veya stop olmadan süreyle kapanmaz;
+            # girişi dolmamış limit sinyal expires_at'ta EXPIRED olur (r yok, sayılmaz)
+            xsig = {"id": "S4", "dir": 1, "entry": 100.0, "sl": 98.0, "invalid": 97.5,
+                    "risk": 2.0, "tps": [{"label": "TP1", "price": 101.0, "r": 0.5, "portion": 1.0},
+                                         {"label": "TP2", "price": 104.0, "r": 2.0, "portion": 0.0},
+                                         {"label": "TP3", "price": 106.4, "r": 3.2, "portion": 0.0}],
+                    "portions": [1.0, 0.0, 0.0],
+                    "status": "FILLED", "stage": 0, "filled": True, "filled_at": now - 13 * 3600,
+                    "last_bar_t": now - 13 * 3600, "created_at": now - 13 * 3600,
+                    "expires_at": now - 3600}
+            xb = [{"t": now - 12 * 3600, "o": 99.6, "h": 99.9, "l": 99.2, "c": 99.6, "v": 1.0}]
+            evx = simulate_signal(xsig, xb, 99.6, now)
+            chk("dolmus sinyal sureyle kapanmaz",
+                xsig.get("status") == "FILLED" and xsig.get("r") is None and not evx,
+                f"{xsig.get('status')} r={xsig.get('r')} ev={evx}")
+            ysig = {"id": "S5", "dir": 1, "entry": 99.0, "sl": 97.0, "invalid": 97.5,
+                    "risk": 2.0, "tps": [{"label": "TP1", "price": 100.0, "r": 0.5, "portion": 1.0},
+                                         {"label": "TP2", "price": 103.0, "r": 2.0, "portion": 0.0},
+                                         {"label": "TP3", "price": 105.4, "r": 3.2, "portion": 0.0}],
+                    "portions": [1.0, 0.0, 0.0], "entry_type": "limit",
+                    "status": "ACTIVE", "stage": 0, "filled": False, "filled_at": None,
+                    "last_bar_t": now - 13 * 3600, "created_at": now - 13 * 3600,
+                    "expires_at": now - 3600}
+            evy = simulate_signal(ysig, xb, 99.6, now)
+            chk("dolmamis limit suresi dolar",
+                ysig.get("status") == "EXPIRED" and ysig.get("r") is None
+                and "EXPIRED" in [k for k, _ in evy],
+                f"{ysig.get('status')} r={ysig.get('r')} ev={evy}")
             # açık sinyal doğrulaması: panelde "Pozisyon açık / TP yok" kalmış açık sinyal,
             # karar anından itibaren 15 dk yoluyla baştan ölçülünce TP1 yakalanır, panel tazelenir
             import verify as verify_mod

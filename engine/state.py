@@ -72,6 +72,8 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
     - `live`: TradingView anlık fiyatı — son kapanmış barın ardından o an için düz bir kontrol
       (dokunulan seviye aynı taramada işlenir; `last_bar_t` ilerlemez, sonraki gerçek bar kaybolmaz).
     - `fine` yoksa eski davranış: H1 barları; aynı bar içinde SL/TP çakışması `_hit_order` ile çözülür.
+    - Süre dolumu (`expires_at`) yalnızca girişi DOLMAMIŞ sinyali kapatır (EXPIRED, r yok →
+      istatistiğe girmez). Girişi dolmuş pozisyon TP veya stop olana kadar açık kalır.
     """
     events = []
     if sig.get("status") in TERMINAL:
@@ -260,21 +262,16 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
         lp = float(live)
         if step(lp, lp, lp, lp, int(now), flat_live=True):
             return events
-    # süre dolumu
-    if now > int(sig.get("expires_at") or 0):
-        if not sig.get("filled"):
-            sig["status"] = "EXPIRED"
-            sig["closed_at"] = now
-            sig["r"] = None
-            events.append(("EXPIRED", now))
-        else:
-            stage = int(sig.get("stage", 0))
-            r = compute_r(sig, stage, price)
-            sig["status"] = "EXPIRED"
-            sig["closed_at"] = now
-            sig["r"] = round(r, 3)
-            sig["exit"] = round(float(price), 6)
-            events.append(("EXPIRED", now))
+    # süre dolumu — YALNIZCA girişi dolmamış (bekleyen limit) sinyal için.
+    # Açık pozisyon (filled) TP veya stop olmadan süreyle kapanmaz: eskiden 12 saatte
+    # "EXPIRED" sayılıyordu → kullanıcının açık işlemi sürerken bot sinyali kapatıp
+    # başka seviyeden yeni "işlem aç" bildirimi gönderiyordu; sabit R dışı EXPIRED
+    # sonuçları (ör. −0.17R) öğrenme/istatistiği de bozuyordu.
+    if now > int(sig.get("expires_at") or 0) and not sig.get("filled"):
+        sig["status"] = "EXPIRED"
+        sig["closed_at"] = now
+        sig["r"] = None
+        events.append(("EXPIRED", now))
     return events
 
 
