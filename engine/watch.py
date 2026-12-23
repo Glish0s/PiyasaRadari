@@ -17,6 +17,10 @@ tek tur atılıp çıkılır; böylece iki nöbetçi aynı anda tarama yapmaz (h
 bir 5 sa 20 dk döngü açıp taramaları çoğaltmaz). Eski bir nöbetçi farklı adımla
 (ör. 5 dk) çalışıyorsa: döngü açan taraf her turda `sync_origin()` ile kodu
 tazelediğinden yeni nöbetçi onun yanında 1 dakikalık taramaya devam eder.
+
+Gün sonu raporu: nöbetçi her gün TR 23:50'de (veya gece yarısından sonra henüz
+gönderilmediyse) `engine/daily_report.py --schedule` çalıştırır — GitHub cron'u
+saatlerce gecikse bile günlük rapor zamanında gider (gönderildiyse tekrar tetiklenmez).
 """
 import os
 import subprocess
@@ -76,7 +80,7 @@ def commit_state(now):
     Başka bir tarama (push tetikli koşu) aynı anda durumu yazdıysa rebase çakışabilir:
     o zaman rebase iptal edilir, `origin/main` bizim taranan durumumuzla birleştirilir
     (`-X ours`: çakışan state dosyalarında bu taramanın durumu kalır) ve push edilir."""
-    git("add", "state/")
+    git("add", "state/", "reports/")
     rc, _out, _err = git("diff", "--cached", "--quiet")
     if rc == 0:
         return False
@@ -209,6 +213,37 @@ def dispatch_next():
     return ok
 
 
+REPORT_TZ = 3 * 3600   # Türkiye saati (rapor günü/saati TR'ye göre)
+
+
+def _report_sent(day):
+    """O günün raporu başarıyla gönderilmiş mi? (reports/<gün>/rapor.json → sends)"""
+    rj = read_json(os.path.join(ROOT, "reports", day, "rapor.json"), None) or {}
+    for s in rj.get("sends") or []:
+        if isinstance(s, dict) and s.get("ok"):
+            return True
+    return False
+
+
+def report_day_due(now):
+    """Gün sonu raporu zamanı mı? TR 23:50–05:59: 23:xx'te bugün, sonrasında dün.
+
+    GitHub cron'u saatlerce gecikebildiği için raporu sürekli dönen radar nöbetçisi
+    tetikler (daily_report.py --schedule); gönderim zaten yapılmışsa None döner."""
+    g = time.gmtime(int(now) + REPORT_TZ)
+    if g.tm_hour == 23:
+        if g.tm_min < 50:
+            return None
+        day = time.strftime("%Y-%m-%d", g)
+    elif g.tm_hour < 6:
+        day = time.strftime("%Y-%m-%d", time.gmtime(int(now) + REPORT_TZ - 86400))
+    else:
+        return None
+    if _report_sent(day):
+        return None
+    return day
+
+
 def main():
     now = int(time.time())
     solo = other_older_loop()
@@ -223,9 +258,28 @@ def main():
     phase = now % STEP   # kendi fazımız: iki nöbetçi (itme + zamanlama) aynı saniyede taramasın
     scans = 0
     skips = 0
+    rep_try = 0
     while int(time.time()) < end:
         t0 = int(time.time())
         sync_origin()
+        # gün sonu raporu: TR 23:50'de (veya gece yarısından sonra henüz gönderilmediyse)
+        # — cron gecikse bile rapor her gün gider (gönderim yapıldıysa tekrar tetiklenmez)
+        try:
+            rep_day = report_day_due(t0)
+            if rep_day and (t0 - rep_try) >= 300:
+                rep_try = t0
+                rc, out, err = _run([sys.executable,
+                                     os.path.join(ROOT, "engine", "daily_report.py"), "--schedule"],
+                                    timeout=420)
+                rtail = [x for x in (out or "").strip().splitlines() if x.strip()]
+                print("[%s] gun sonu raporu %s rc=%s | %s"
+                      % (time.strftime("%H:%M:%SZ", time.gmtime(t0)), rep_day, rc,
+                         " | ".join(rtail[-3:])[:300]), flush=True)
+                if rc != 0 and (err or "").strip():
+                    print("  stderr:", (err or "").strip()[-300:], flush=True)
+                commit_state(int(time.time()))
+        except Exception as e:  # noqa: BLE001
+            print("gun sonu raporu hata:", repr(e)[:160], flush=True)
         age = last_scan_age(t0)
         if age >= MIN_GAP:
             rc, out, err = _run([sys.executable, os.path.join(ROOT, "engine", "main.py")],

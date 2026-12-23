@@ -381,9 +381,14 @@ def build_html(rep, urls=None):
         rows = []
         for t in trades:
             tone = t.get("tone") or "muted"
+            times = ""
+            if t.get("open_txt") or t.get("close_txt"):
+                times = ("<div class=\"tiny\">Açılış " + _se(t.get("open_txt") or "—") +
+                         " · Kapanış " + _se(t.get("close_txt") or "—") + "</div>")
             rows.append(
                 "<tr><td><b>" + _se(t.get("name") or t.get("id") or "") + "</b>"
-                "<div class=\"tiny\">" + _se(t.get("id") or "") + " · " + _se(t.get("side") or "") + "</div></td>"
+                "<div class=\"tiny\">" + _se(t.get("id") or "") + " · " + _se(t.get("side") or "") + "</div>"
+                + times + "</td>"
                 "<td class=\"" + tone + "\">" + _se(t.get("result") or "") + "</td>"
                 "<td class=\"r " + tone + "\">" + _se(t.get("pnl_txt") or "") +
                 "<div class=\"tiny\">" + _se(t.get("r_txt") or "") + "</div></td></tr>")
@@ -500,10 +505,11 @@ def build_md(rep, urls=None):
     out.append("## Bugün kapanan işlemler")
     if trades:
         out.append("")
-        out.append("| İşlem | Yön | Sonuç | Kâr/Zarar |")
-        out.append("|---|---|---|---|")
+        out.append("| İşlem | Yön | Açılış | Kapanış | Sonuç | Kâr/Zarar |")
+        out.append("|---|---|---|---|---|---|")
         for t in trades:
             out.append("| " + str(t.get("name") or t.get("id") or "") + " | " + str(t.get("side") or "") +
+                       " | " + str(t.get("open_txt") or "—") + " | " + str(t.get("close_txt") or "—") +
                        " | " + str(t.get("result") or "") + " | " + str(t.get("pnl_txt") or "") +
                        " (" + str(t.get("r_txt") or "") + ") |")
     else:

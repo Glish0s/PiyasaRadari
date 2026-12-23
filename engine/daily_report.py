@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gün sonu raporu — dashboard'dan bağımsız, aşırı sade günlük özet.
 
-Her gün Türkiye saati 23:50'de (20:50 UTC) çalışır:
+Her gün Türkiye saati 23:50'de radar nöbetçisi (`engine/watch.py`) tarafından çalıştırılır
+(`--schedule`); zamanlanmış yedek koşu 00:30 TR'dedir (cron gecikirse rapor yine gider).
 - `state/` dosyalarını okur (paper, signals, performance, learning),
 - `reports/<YYYY-MM-DD>/` klasörüne raporu yazar:
     rapor.html (grafiklerle), rapor.md (sade yazı), rapor.json (veri),
@@ -247,19 +248,37 @@ def collect(root, cfg, day, now):
         curve = []
 
     # --- bugün kapanan işlemler (sade dil) ---
+    def _tr_time(ts, with_day=False):
+        """Türkiye saatiyle saat (aynı gün değilse gün de yazılır)."""
+        try:
+            ts = int(ts or 0)
+        except Exception:  # noqa: BLE001
+            return "—"
+        if not ts:
+            return "—"
+        return time.strftime("%d.%m %H:%M" if with_day else "%H:%M", time.gmtime(ts + TZ))
+
     today_trades = []
     for t in sorted(today_raw, key=lambda x: -abs(float(x.get("pnl") or 0.0))):
         iid = t.get("instrument") or ""
         pnl = float(t.get("pnl") or 0.0)
         tone = "pos" if pnl > 0.004 else ("neg" if pnl < -0.004 else "muted")
+        st_ = str(t.get("status") or "")
+        res_txt = PLAIN_RESULT.get(st_, str(st_ or "kapandı"))
+        if st_ == "SL" and pnl > 0.004:
+            res_txt = "başabaş stopu — kârla kapandı"
+        op_ts = int(t.get("filled_at") or t.get("created_at") or 0)
+        cl_ts = int(t.get("closed_at") or 0)
         today_trades.append({
             "id": iid,
             "name": short_name(t.get("name") or names.get(iid, iid), iid),
             "side": "AL" if int(t.get("dir") or 0) > 0 else "SAT",
-            "result": PLAIN_RESULT.get(str(t.get("status") or ""), str(t.get("status") or "kapandı")),
+            "result": res_txt,
             "pnl_txt": signed_money(pnl),
             "r_txt": r_txt(t.get("r")),
             "tone": tone,
+            "open_txt": _tr_time(op_ts, day_of(op_ts) != day) if op_ts else "—",
+            "close_txt": _tr_time(cl_ts) if cl_ts else "—",
         })
 
     best_t = max(today_raw, key=lambda x: float(x.get("pnl") or 0.0)) if today_raw else None
@@ -711,9 +730,15 @@ def main():
 
     now = int(time.time())
     day = args.day or day_of(now)
-    if not args.day and args.schedule and time.gmtime(now + TZ).tm_hour < 6:
-        # zamanlanmış koşu gece yarısından sonra geç geldiyse dünü raporla
-        day = day_of(now - 86400)
+    if not args.day:
+        tr_h = time.gmtime(now + TZ).tm_hour
+        if args.schedule:
+            # zamanlanmış rapor her gün: gün bitiyorsa (TR 23:00+) bugünü, aksi hâlde son
+            # tamamlanan günü (dün) raporla — cron geç/erken gelse de doğru gün gider
+            day = day_of(now) if tr_h >= 23 else day_of(now - 86400)
+        elif tr_h < 6:
+            # gece yarısından sonra tetiklenen (push / elle) koşu: dünü raporla
+            day = day_of(now - 86400)
     try:
         day_bounds(day)
     except Exception:  # noqa: BLE001

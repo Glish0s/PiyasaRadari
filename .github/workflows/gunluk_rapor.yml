@@ -4,18 +4,17 @@ name: Gun Sonu Raporu
 #     ve grafik-gunluk.png / grafik-hesap.png yazar,
 #   - raporu telefonuna mesaj olarak gonderir (ntfy + varsa Telegram),
 #   - reports/index.html arsivini yeniler.
+# ASIL tetikleyici: radar nobetcisi (engine/watch.py) her gun TR 23:50'de
+# `daily_report.py --schedule` calistirir (GitHub cron'u saatlerce gecikebiliyor).
+# Asagidaki zamanlanmis kosu 00:30 TR'de YEDEK'tir; rapor zaten gonderildiyse
+# tekrar mesaj atmaz (rapor.json -> sends). Elle: Actions -> Gun Sonu Raporu -> Run workflow.
+# (Push tetikleyicisi kaldirildi: kod degisince otomatik rapor/mesaj gitmesin; nobetci zaten
+# gonderiyor, yedek cron kacirsa yine gonderir.)
 # Dashboard'dan (web/) tamamen bagimsizdir; yalnizca reports/ klasoruyle ilgilenir.
-# Ilk kez push edince (kod yolu tetikler) bir kez ornek rapor gonderir; elle
-# denemek icin: Actions -> Gun Sonu Raporu -> Run workflow.
 on:
   schedule:
-    - cron: "50 20 * * *"
+    - cron: "30 21 * * *"
   workflow_dispatch:
-  push:
-    paths:
-      - "engine/daily_report.py"
-      - "engine/report_view.py"
-      - ".github/workflows/gunluk_rapor.yml"
 permissions:
   contents: write
 concurrency:

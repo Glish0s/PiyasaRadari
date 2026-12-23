@@ -1,4 +1,5 @@
 """Motor kendi kendini test eder (ağ olmadan, sentetik veriyle)."""
+import calendar
 import math
 import os
 import random
@@ -400,6 +401,22 @@ def run():
             main_mod._replan(rsig, xcfg)
             chk("plan hedef korunur", ok_x1 and abs(float(rsig["tps"][0]["price"]) - 104.35) < 1e-9,
                 f"{ok_x1} {rsig['tps'][0]['price']} {rsig.get('exits_key')}")
+            # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
+            import watch as watch_mod
+            old_root = watch_mod.ROOT
+            try:
+                watch_mod.ROOT = tempfile.mkdtemp(prefix="radar_rep_")
+                t23 = calendar.timegm((2026, 12, 23, 20, 55, 0, 0, 0, 0))  # 23:55 TR
+                t00 = calendar.timegm((2026, 12, 23, 21, 30, 0, 0, 0, 0))  # 00:30 TR (24 Aralık)
+                t12 = calendar.timegm((2026, 12, 23, 9, 0, 0, 0, 0, 0))    # 12:00 TR
+                d23 = watch_mod.report_day_due(t23)
+                d24 = watch_mod.report_day_due(t00)
+                d12 = watch_mod.report_day_due(t12)
+                chk("gun sonu rapor zamani",
+                    d23 == "2026-12-23" and d24 == "2026-12-23" and d12 is None,
+                    f"{d23}/{d24}/{d12}")
+            finally:
+                watch_mod.ROOT = old_root
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])

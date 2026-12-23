@@ -316,16 +316,23 @@ iptal koşulu, geçerlilik süresi, tavsiye ve gerekçeler.
 ### Gün sonu raporu (dashboard'dan bağımsız)
 
 `engine/daily_report.py` + `engine/report_view.py` + `.github/workflows/gunluk_rapor.yml`:
-her gün Türkiye saati **23:50**'de (20:50 UTC) `state/` verilerinden **aşırı sade** bir gün
+her gün Türkiye saati **23:50**'de `state/` verilerinden **aşırı sade** bir gün
 sonu raporu üretir ve telefonuna **mesaj** olarak gönderir (ntfy + varsa Telegram).
+**Tetikleme**: GitHub cron'u saatlerce gecikebildiği için raporu asıl olarak sürekli dönen
+radar nöbetçisi (`engine/watch.py`) TR 23:50–05:59 arasında `daily_report.py --schedule` ile
+çalıştırır (rapor o gün için bir kez gönderilmişse tekrar tetiklenmez); zamanlanmış yedek koşu
+00:30 TR'dedir. `--schedule` her zaman doğru günü seçer: TR 23:00+ ise bugün, değilse son
+tamamlanan gün (dün) — cron geç kalıp gece yarısından sonra çalışsa bile rapor doğru güne gider.
 Dashboard'a yazmaz; raporlar kendi klasöründe yaşar (dashboard yalnızca sol üstteki menüden
 **Günlük Raporlar** seçilince `reports/list.json`'u okuyup listeler):
 
 - `reports/<YYYY-MM-DD>/rapor.html` — telefon için sade rapor: büyük özet kartları, "Bugün ne
   oldu?" maddeleri, **hatalar ve çözümü** (sorun nerede, nasıl düzeltilir), **son 14 günün
   kâr/zarar çubukları**, **hesabın son 30 günü çizgisi**, **sinyal karnesi** (kazanan/kaybeden
-  halkası + enstrümana göre çubuklar), bugün kapanan işlemler ve "Yarın için" notları (geçici
-  korumalar + yaklaşan önemli haberler).
+  halkası + enstrümana göre çubuklar), **bugün kapanan işlemler** (her satırda **açılış ve
+  kapanış saati** TR saatiyle — işlem önceki gün açıldıysa gün de yazılır — sonuç, kâr/zarar $ ve R;
+  başabaş stopuyla kârla kapananlar "başabaş stopu — kârla kapandı" görünür) ve "Yarın için"
+  notları (geçici korumalar + yaklaşan önemli haberler).
 - `reports/<YYYY-MM-DD>/grafik-gunluk.png`, `grafik-hesap.png` — aynı grafiklerin PNG hali
   (sıfır bağımlılık, `snapshot.Canvas`).
 - `reports/<YYYY-MM-DD>/rapor.md` — sade yazı özeti; `rapor.json` — veri + gönderim kaydı.
@@ -554,7 +561,7 @@ engine/
   diagnose.py                tani raporu
 .github/workflows/radar.yml     cron + nöbetçi döngü + tarama + durum commit + tani
 .github/workflows/backtest.yml  geçmiş test (elle + haftada bir)
-.github/workflows/gunluk_rapor.yml  her gün 23:50 (TR) gün sonu raporu + mesaj + reports/ commit
+.github/workflows/gunluk_rapor.yml  gün sonu raporu (asıl: radar nöbetçisi 23:50 TR; yedek cron 00:30 TR) + mesaj + reports/ commit
 web/
   index.html, app.css, app.js, config.js   dashboard (TradingView + ntfy SSE + sonuçlar + backtest)
 state/
