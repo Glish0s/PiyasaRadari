@@ -1,5 +1,5 @@
 {
- "updated": 1798144601,
+ "updated": 1798144661,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -282,13 +282,13 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.932,
+   "price": 161.935,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
    "score": 58.3,
    "grade": "B",
-   "setup": "Order block geri testi",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -349,10 +349,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 161.878,
-    "entry_type": "limit",
+    "entry": 161.935,
+    "entry_type": "market",
     "sl": 161.779,
-    "tp2": 162.075,
+    "tp2": 162.247,
     "rr2": 2.0
    }
   },
@@ -360,7 +360,7 @@
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 48375.7,
+   "price": 48340.1,
    "decimals": 1,
    "dir": 1,
    "bias": "AL",
@@ -652,14 +652,73 @@
    }
   },
   {
+   "id": "ETHUSD",
+   "name": "Ethereum / Dolar",
+   "tv": "BINANCE:ETHUSDT",
+   "price": 1539.33,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 49.6,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 0,
+    "M15": 0
+   },
+   "rsi": 52.8,
+   "adx": 22.3,
+   "atr_pct": 75.0,
+   "supports": [
+    1524.13,
+    1523.21
+   ],
+   "resistance": [
+    1540.17,
+    1545.48
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (0/17)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "binance",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1561.3,
+    "poc": 1563.14,
+    "vah": 1575.6,
+    "val": 1426.06,
+    "rvol": 0.77,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 1548.03,
+    "entry_type": "limit",
+    "sl": 1592.4,
+    "tp2": 1459.79,
+    "rr2": 1.99
+   }
+  },
+  {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27892,
+   "price": 1.27894,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 49.9,
+   "score": 48.8,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -714,11 +773,11 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.07034,
+   "price": 1.07041,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 49.8,
+   "score": 48.1,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -732,12 +791,12 @@
    "adx": 12.3,
    "atr_pct": 9.0,
    "supports": [
-    1.0697,
-    1.06948
+    1.07038,
+    1.0697
    ],
    "resistance": [
-    1.07038,
-    1.07122
+    1.07122,
+    1.07167
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -767,65 +826,6 @@
     "sl": 1.07206,
     "tp2": 1.06779,
     "rr2": 2.11
-   }
-  },
-  {
-   "id": "ETHUSD",
-   "name": "Ethereum / Dolar",
-   "tv": "BINANCE:ETHUSDT",
-   "price": 1539.09,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 49.6,
-   "grade": "C",
-   "setup": "Dönüş denemesi (karşı trend)",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 0,
-    "M15": 0
-   },
-   "rsi": 52.8,
-   "adx": 22.3,
-   "atr_pct": 75.0,
-   "supports": [
-    1524.13,
-    1523.21
-   ],
-   "resistance": [
-    1540.17,
-    1545.48
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (0/17)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "binance",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1561.3,
-    "poc": 1563.14,
-    "vah": 1575.6,
-    "val": 1426.06,
-    "rvol": 0.77,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 1539.09,
-    "entry_type": "market",
-    "sl": 1583.46,
-    "tp2": 1453.03,
-    "rr2": 1.94
    }
   },
   {
@@ -893,11 +893,11 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.125,
+   "price": 106.116,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 44.2,
+   "score": 45.3,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
