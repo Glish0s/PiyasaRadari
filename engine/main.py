@@ -12,7 +12,7 @@ from sources import load_market, load_context, fine_bars
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, exits_key
 from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
-                    default_perf, counted_signal, recent_closes, cooldown_left)
+                    default_perf, counted_signal)
 from notify import notify_new, notify_event, notify_failure
 import snapshot
 import selftest
@@ -329,15 +329,26 @@ def main():
                 # TradingView anlık fiyatıyla baştan ölçülür; dolum/TP1-3/SL, MFE/MAE ve en iyi
                 # fiyat tazelenir, panelde eksik kalan seviye yakalanırsa sinyal güncellenir.
                 # (ince barlar başlangıcı kapsamıyorsa eski artımlı ilerletme yapılır)
+                prev_status = sig.get("status")
                 ev = verify.replay_open(sig, bars_, mk["price"], now, fine,
                                         live=mk.get("tv_price"))
+                # canlı fiyatla TP1 "bekle" demişti ama bar TP1'in gerisinde kapandı (kırılım
+                # riski) → durum FULL'e döndü; olay listesi aynı olduğu için kapanış bildirimi
+                # ayrıca üretilir (yoksa kullanıcı "beklemeye devam" mesajıyla kalırdı)
+                if (not ev and prev_status and prev_status != sig.get("status")
+                        and sig.get("status") in TERMINAL):
+                    kfix = str(sig.get("status"))
+                    if kfix == "FULL" and str(sig.get("tp1_exit") or "") == "close":
+                        kfix = "TP1"  # kırılım kapanışı: "TP1 geldi — işlemi kapatın" bildirimi
+                    ev = [(kfix, int(sig.get("closed_at") or now))]
             except Exception as e:  # noqa: BLE001
                 diag["errors"].append(f"{sig.get('id')} sim: {repr(e)[:160]}")
                 ev = []
             for kind, ts in ev:
                 events_all.append((sig, kind, ts))
                 s0_ = str(sig.get("seq") or "")
-                sig["seq"] = (s0_ + ">" if s0_ else "") + str(kind)
+                if (s0_.split(">")[-1] if s0_ else "") != str(kind):
+                    sig["seq"] = (s0_ + ">" if s0_ else "") + str(kind)
             if ev:
                 # açık sinyalin paneli grafik doğrulamayla tazelendi (gecikmiş dolum/TP/SL yakalandı)
                 k_txt = ">".join(k for k, _ in ev)
@@ -463,13 +474,11 @@ def main():
     active_keys = {(s.get("instrument"), s.get("dir")) for s in active}
     active_insts = {s.get("instrument") for s in active if s.get("instrument")}
     active_groups = {(s.get("group"), s.get("dir")) for s in active if s.get("group")}
-    # aynı enstrümanda sinyal zinciri olmasın: dolmuş işlem kapandıktan sonra kısa bir
-    # bekleme (config.cooldown_hours, varsayılan 3 sa) boyunca yeni sinyal açılmaz
-    last_close = recent_closes(perf.get("history"))
     created = []
     max_active = int(cfg.get("max_active_signals", 6) or 6)
     max_pr = float(cfg.get("max_portfolio_risk", 3.0) or 3.0)
     base_rp = float(cfg.get("risk_percent", 1.0) or 1.0)
+    analysis_only = {str(x) for x in (cfg.get("analysis_only") or [])}
     snap_base = (cfg.get("snap_base")
                  or "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/")
     if not snap_base.endswith("/"):
@@ -480,6 +489,11 @@ def main():
             continue
         if res.get("stale") or res.get("blackout") or res.get("confirm") == "wait":
             continue
+        # yalnız analiz enstrümanları (ör. DXY): tarayıcıda görünür, bağlam için analiz edilir,
+        # ama işlem sinyali açılmaz
+        if res["id"] in analysis_only:
+            diag.setdefault("skipped", []).append(f"{res['id']}: sadece analiz — işlem açılmaz")
+            continue
         key = (res["id"], res["dir"])
         if key in active_keys:
             continue
@@ -488,11 +502,6 @@ def main():
         if res["id"] in active_insts:
             diag.setdefault("skipped", []).append(
                 f"{res['id']}: açık işlem var (TP/SL bekleniyor) — aynı enstrümanda yeni sinyal açılmaz")
-            continue
-        left_cd = cooldown_left(last_close, res["id"], now, cfg)
-        if left_cd > 0:
-            diag.setdefault("skipped", []).append(
-                f"{res['id']}: son işlem yeni kapandı — {left_cd / 3600.0:.1f} saat bekleme")
             continue
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:

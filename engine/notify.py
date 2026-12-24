@@ -67,10 +67,10 @@ def format_signal(sig):
 
 EVENT_TITLES = {
     "FILLED": ("✅ Giriş doldu", 3, ["white_check_mark"]),
-    "TP1": ("🎯 TP1", 4, ["dart"]),
+    "TP1": ("🎯 Hedef TP1 oldu", 4, ["dart"]),
     "TP2": ("🎯 TP2", 4, ["dart"]),
     "TP3": ("🏁 TP3", 4, ["checkered_flag"]),
-    "FULL": ("🏁 TP1 hedefi", 4, ["checkered_flag"]),
+    "FULL": ("🏁 TP1 geldi — kapatıldı", 4, ["checkered_flag"]),
     "SL": ("🛑 STOP", 4, ["octagonal_sign"]),
     "EXPIRED": ("⌛ Süre doldu", 2, ["hourglass"]),
     "MISSED": ("⏭️ Kaçtı (TP1)", 2, ["fast_forward"]),
@@ -84,14 +84,44 @@ def event_notification(sig, kind):
     side = "LONG" if int(sig["dir"]) > 0 else "SHORT"
     title_base, prio, tags = EVENT_TITLES.get(kind, (kind, 3, ["bell"]))
     code = sig.get("instrument") or sig.get("name")
-    title = f"{title_base} · {code} {side}"
     r = sig.get("r")
     rtxt = f"{float(r):+.2f}R" if r is not None else "—"
     ex = sig.get("exit")
     ex_txt = f" · çıkış {fmt_num(ex, dec)}" if ex is not None else ""
+    tp1_close = str(sig.get("tp1_exit") or "") == "close"
+    tp1_wait = str(sig.get("tp1_exit") or "") == "wait"
+    title = f"{title_base} · {code} {side}"
+    if kind == "TP1" and tp1_close:
+        # fitil TP1'e değdi ama mum geride kapandı (kırılım riski) → işlemi kapat
+        title = f"🎯 TP1 geldi — işlemi kapatın · {code} {side}"
+        text = "Kırılım riski var: TP1 geldi, işlemi kapatın."
+        if r is not None:
+            text += f"\nSonuç {rtxt}{ex_txt}"
+        return title, text, 4, ["dart"]
+    if kind == "TP1" and tp1_wait:
+        # TP1 tuttu: kısmi kâr alındı, SL girişe çekilir, TP2/TP3 beklenir
+        text = "SL'yi girişe çekin, beklemeye devam edin."
+        text += f"\nSL (giriş): {fmt_num(sig.get('entry'), dec)}"
+        tps_txt = _tp_line({"tps": (sig.get("tps") or [])[1:3]}, dec)
+        if tps_txt:
+            text += " · " + tps_txt
+        por = sig.get("portions") or []
+        try:
+            if por and 0 < float(por[0]) < 0.999:
+                text += f"\nTP1'de %{int(round(float(por[0]) * 100))} kâr alındı"
+        except Exception:  # noqa: BLE001
+            pass
+        return title, text, 4, ["dart"]
     if kind == "FILLED":
         text = f"Giriş {fmt_num(sig['entry'], dec)} · SL {fmt_num(sig['sl'], dec)}"
-    elif kind in ("TP1", "TP2", "FULL", "TP3", "SL"):
+    elif kind == "SL":
+        if tp1_wait:
+            text = "Başabaş stop — SL girişe çekilmişti, TP1 kârı kilitli."
+            if r is not None:
+                text += f"\nSonuç {rtxt}{ex_txt}"
+        else:
+            text = rtxt + ex_txt
+    elif kind in ("TP1", "TP2", "FULL", "TP3"):
         text = rtxt + ex_txt
     elif kind == "MISSED":
         text = "Girişe değmeden TP1 göründü"

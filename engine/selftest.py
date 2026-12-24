@@ -223,22 +223,40 @@ def run():
             chk("guncel stop takip", float(gsig.get("cur_sl") or 0) > 100.0
                 and gsig.get("be_moved") and gsig.get("status") == "FILLED",
                 f"cur_sl={gsig.get('cur_sl')} be={gsig.get('be_moved')} durum={gsig.get('status')} ev={evg}")
-            # aynı enstrümanda sinyal zinciri önleme: dolmuş işlem kapandıktan sonra
-            # cooldown_hours boyunca yeni sinyal açılmaz; dolmamış (MISSED) sayılmaz
-            from state import recent_closes, cooldown_left
-            lc_hist = [
-                {"instrument": "XAUUSD", "filled": True, "status": "SL", "closed_at": now - 1800},
-                {"instrument": "XAGUSD", "filled": False, "status": "MISSED", "closed_at": now - 600},
-                {"instrument": "US500", "status": "FULL", "closed_at": now - 5 * 3600},
+            # TP1 kuralı (tüm enstrümanlar): fitil TP1'e değip mum hedefin gerisinde
+            # kapanırsa (kırılım riski) tüm pozisyon TP1'den kapatılır; hedefi korursa
+            # kısmi kâr alınır, SL girişe çekilir ve TP2/TP3'e beklenir.
+            def tp1_sig(sid, t_fill):
+                return {"id": sid, "dir": 1, "entry": 100.0, "sl": 98.0, "invalid": 97.5,
+                        "risk": 2.0, "tps": [{"label": "TP1", "price": 101.0, "r": 0.5, "portion": 0.3},
+                                              {"label": "TP2", "price": 104.0, "r": 2.0, "portion": 0.4},
+                                              {"label": "TP3", "price": 106.4, "r": 3.2, "portion": 0.3}],
+                        "portions": [0.3, 0.4, 0.3], "be_at_r": 0.0, "be_lock_r": 0.0,
+                        "status": "FILLED", "stage": 0, "filled": True, "filled_at": t_fill,
+                        "last_bar_t": t_fill, "created_at": t_fill,
+                        "expires_at": t_fill + 12 * 3600, "fine_on": True}
+            usig = tp1_sig("S-TP1A", now - 5400)
+            ufine = [
+                {"t": now - 4500, "o": 100.0, "h": 101.4, "l": 99.8, "c": 101.2, "v": 1.0},
+                {"t": now - 3600, "o": 101.2, "h": 101.3, "l": 99.9, "c": 100.0, "v": 1.0},
             ]
-            lc = recent_closes(lc_hist)
-            cc = {"cooldown_hours": 3}
-            chk("ayni enstruman bekleme",
-                cooldown_left(lc, "XAUUSD", now, cc) > 0
-                and cooldown_left(lc, "XAGUSD", now, cc) == 0
-                and cooldown_left(lc, "US500", now, cc) == 0
-                and cooldown_left(lc, "XAUUSD", now, {"cooldown_hours": 0}) == 0,
-                f"{lc}")
+            uev = simulate_signal(usig, [], 100.0, now - 2700, fine=ufine)
+            uks = [k for k, _ in uev]
+            chk("tp1 sonrasi sl girise",
+                uks == ["TP1", "SL"] and usig.get("status") == "SL"
+                and usig.get("tp1_exit") == "wait" and abs(float(usig.get("exit") or 0) - 100.0) < 1e-6
+                and abs(float(usig.get("r") or 0) - 0.15) < 0.01,
+                f"{uks} durum={usig.get('status')} exit={usig.get('exit')} r={usig.get('r')}")
+            vsig = tp1_sig("S-TP1B", now - 3600)
+            vfine = [{"t": now - 2700, "o": 100.0, "h": 101.4, "l": 99.8, "c": 100.4, "v": 1.0}]
+            vev = simulate_signal(vsig, [], 100.4, now - 1800, fine=vfine)
+            vks = [k for k, _ in vev]
+            chk("tp1 kirilim kapat",
+                vks == ["TP1"] and vsig.get("status") == "FULL"
+                and vsig.get("tp1_exit") == "close"
+                and abs(float(vsig.get("r") or 0) - 0.5) < 0.01
+                and abs(float(vsig.get("exit") or 0) - 101.0) < 1e-6,
+                f"{vks} durum={vsig.get('status')} r={vsig.get('r')} exit={vsig.get('exit')}")
             # açık sinyal doğrulaması: panelde "Pozisyon açık / TP yok" kalmış açık sinyal,
             # karar anından itibaren 15 dk yoluyla baştan ölçülünce TP1 yakalanır, panel tazelenir
             import verify as verify_mod
@@ -358,6 +376,28 @@ def run():
                 and abs(float(pp3["account"]["balance"]) - 5005.0) < 0.05
                 and "işlem kapandı" in ttxt and "SL başabaşa" not in ttxt,
                 f"n {pp3['stats'].get('n')} bakiye {pp3['account']['balance']} metin {ttxt}")
+            # TP1'de kırılım riski (tp1_exit=close): kâğıt işlem %100 TP1'den kapanır
+            pcfg5 = {"paper": {"enabled": True, "account_size": 5000, "lots": 0.01,
+                               "symbols": ["XAUUSD"]}}
+            pp5 = paper_mod.default(pcfg5)
+            csig = {"id": "PT5", "instrument": "XAUUSD", "name": "Altin", "dir": 1,
+                    "entry": 2000.0, "sl": 1990.0, "invalid": 1985.0, "point_value": 100,
+                    "decimals": 2, "grade": "A", "status": "FULL", "stage": 1,
+                    "tp1_exit": "close", "filled": True, "filled_at": now - 3600,
+                    "created_at": now - 3600, "closed_at": now, "expires_at": now + 3600,
+                    "exit": 2005.0, "portions": [0.3, 0.4, 0.3],
+                    "tps": [{"label": "TP1", "price": 2005.0, "r": 0.5, "portion": 0.3},
+                            {"label": "TP2", "price": 2020.0, "r": 2.0, "portion": 0.4},
+                            {"label": "TP3", "price": 2032.0, "r": 3.2, "portion": 0.3}]}
+            paper_mod.sync(pp5, pcfg5, {"PT5": dict(csig)}, {"XAUUSD": {"price": 2005.0}},
+                           now, None, send=False)
+            cev = [e for e in pp5.get("events") or [] if e.get("kind") == "TP1"]
+            ctxt = str(cev[0].get("text") or "") if cev else ""
+            chk("kagit tp1 kirilim kapat",
+                pp5["stats"].get("n") == 1
+                and abs(float(pp5["account"]["balance"]) - 5005.0) < 0.05
+                and "kırılım" in ctxt and "%100" in ctxt,
+                f"n {pp5['stats'].get('n')} bakiye {pp5['account']['balance']} metin {ctxt}")
             # girişi dolmayan sinyal (MISSED) kapanan işlem istatistiğine girmez
             pcfg4 = {"paper": {"enabled": True, "account_size": 5000, "lots": 0.01,
                                "symbols": ["XAUUSD"]}}
@@ -484,6 +524,42 @@ def run():
             main_mod._replan(rsig, xcfg)
             chk("plan hedef korunur", ok_x1 and abs(float(rsig["tps"][0]["price"]) - 104.35) < 1e-9,
                 f"{ok_x1} {rsig['tps'][0]['price']} {rsig.get('exits_key')}")
+            # --- TP1 bildirimi: hedef tuttu → "SL'yi girişe çekin, beklemeye devam edin";
+            # kırılım riski (fitil TP1, kapanış geride) → "TP1 geldi — işlemi kapatın" ---
+            import notify as notify_mod
+            nsig = {"instrument": "XAUUSD", "name": "Altın", "dir": 1, "decimals": 2,
+                    "entry": 2000.0, "sl": 1990.0, "exit": 2005.0, "r": 0.25,
+                    "tp1_exit": "wait", "portions": [0.3, 0.4, 0.3],
+                    "tps": [{"label": "TP1", "price": 2005.0}, {"label": "TP2", "price": 2020.0},
+                            {"label": "TP3", "price": 2032.0}]}
+            nt1, nx1, _, _ = notify_mod.event_notification(nsig, "TP1")
+            chk("tp1 bildirimi sl girise",
+                "SL'yi girişe çekin" in nx1 and "beklemeye devam" in nx1
+                and "2.000,00" in nx1 and "TP2" in nx1,
+                f"{nt1} | {nx1}")
+            bsig = dict(nsig)
+            bsig.update({"tp1_exit": "close", "r": 0.5})
+            nt2, nx2, _, _ = notify_mod.event_notification(bsig, "TP1")
+            chk("tp1 bildirimi kapat",
+                "kapatın" in nt2.lower() and "Kırılım riski" in nx2,
+                f"{nt2} | {nx2}")
+            # --- öğrenme otomatik: enstrüman eşiği 10 işlemde bir kendi beklentisine göre ---
+            import state as state_mod
+            lperf = {"stats": {}, "by_instrument": {"DXY": {"n": 9, "r_sum": -2.0, "wins": 0,
+                                                           "losses": 9, "gross_win": 0.0,
+                                                           "gross_loss": 2.0}},
+                     "by_setup": {}, "by_grade": {}, "equity": [], "weights": {},
+                     "thresholds": {"global": 71, "per_instrument": {}},
+                     "history": [], "log": [], "counts": {}}
+            lsig = {"id": "L1", "instrument": "DXY", "dir": 1, "grade": "A", "setup": "SWEEP",
+                    "entry": 100.0, "sl": 99.0, "exit": 99.0, "status": "SL", "r": -1.0,
+                    "closed_at": now, "created_at": now - 3600, "decimals": 3,
+                    "factor_shares": {}, "tps": []}
+            state_mod.update_performance(lperf, lsig, {"learning_rate": 0.06,
+                                                       "min_score_a_plus": 70})
+            chk("enstruman esigi ogrenir",
+                int((lperf["thresholds"].get("per_instrument") or {}).get("DXY") or 0) == 72,
+                lperf["thresholds"])
             # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
             import watch as watch_mod
             old_root = watch_mod.ROOT

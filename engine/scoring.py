@@ -683,6 +683,7 @@ def plan_for(C, d):
             add_c(ob["top"] if s > 0 else ob["bottom"], 1.5)
     cands = [(c_, w_) for c_, w_ in cands
              if (price - c_) * s > 0.05 * atr_h1 and abs(price - c_) <= 1.6 * atr_h1]
+    trigger = None
     if cands:
         # Konfluens bölgesi: 0.25 ATR içindeki adaylar aynı bölge sayılır, ağırlıkları
         # toplanır; fiyata yakınlıkla dengelenir (1.0 ATR üstü limit giriş "geç kalmış" olur).
@@ -698,25 +699,64 @@ def plan_for(C, d):
                 best_c = (sc_c, c_)
         if best_c is not None:
             trigger = best_c[1]
-        else:
-            trigger = min((c_ for c_, _w in cands), key=lambda c_: abs(price - c_))
-    else:
-        trigger = price - s * 0.45 * atr_h1
-    if abs(price - trigger) <= 0.15 * atr_h1:
+    if trigger is None:
+        # gerçek seviye yoksa uydurma limit koyma: piyasadan gir (eskiden 0.45 ATR aşağıya
+        # keyfi bir limit konuyordu → "giriş seviyeden alakasız" görünüyordu)
+        entry = price
+        entry_type = "market"
+        trigger = price
+    elif abs(price - trigger) <= 0.15 * atr_h1:
         entry = price
         entry_type = "market"
     else:
         entry = trigger
         entry_type = "limit"
-    risk_min = 0.9 * atr_h1
-    risk_max = 2.6 * atr_h1
-    sl_struct = extreme - s * 0.35 * atr_h1
-    if (entry - sl_struct) * s > risk_min:
-        sl = sl_struct
-    else:
-        sl = entry - s * risk_min
-    if (entry - sl) * s > risk_max:
-        sl = entry - s * risk_max
+    # --- yapısal SL: girişin ters tarafındaki GERÇEK seviyelerin (son 12 bar ucu, H1/H4
+    # swing'leri, destek/direnç kümeleri, önceki gün ucu) ötesine küçük tamponla konur.
+    # Eski kod 0.9 ATR'ye zorluyor / 2.6 ATR'ye kırpıyordu → SL seviyeden kopuk olabiliyordu.
+    sl_cands = []
+    ex_c = extreme - s * 0.15 * atr_h1
+    if (entry - ex_c) * s > 0.05 * atr_h1:
+        sl_cands.append(ex_c)
+    h1_sw = (h1.get("swing_lows") or [])[-6:] if s > 0 else (h1.get("swing_highs") or [])[-6:]
+    for sw_ in h1_sw:
+        try:
+            p_ = float(sw_.get("p") if isinstance(sw_, dict) else sw_)
+        except Exception:  # noqa: BLE001
+            continue
+        if (entry - p_) * s > 0.05 * atr_h1:
+            sl_cands.append(p_ - s * 0.15 * atr_h1)
+    if h4:
+        h4_sw = (h4.get("swing_lows") or [])[-4:] if s > 0 else (h4.get("swing_highs") or [])[-4:]
+        for sw_ in h4_sw:
+            try:
+                p_ = float(sw_.get("p") if isinstance(sw_, dict) else sw_)
+            except Exception:  # noqa: BLE001
+                continue
+            if (entry - p_) * s > 0.05 * atr_h1:
+                sl_cands.append(p_ - s * 0.20 * atr_h1)
+    for lv_ in C.get("levels") or []:
+        try:
+            p_ = float(lv_["price"])
+        except Exception:  # noqa: BLE001
+            continue
+        if (entry - p_) * s > 0.05 * atr_h1:
+            sl_cands.append(p_ - s * 0.15 * atr_h1)
+    pday = C.get("pdl") if s > 0 else C.get("pdh")
+    if pday and (entry - float(pday)) * s > 0.05 * atr_h1:
+        sl_cands.append(float(pday) - s * 0.15 * atr_h1)
+    sl_cands = sorted({round(x, 8) for x in sl_cands if x and x > 0},
+                      key=lambda x: abs(entry - x))
+    min_risk = 0.55 * atr_h1
+    best_sl = None
+    for cand in sl_cands:
+        if (entry - cand) * s >= min_risk:
+            best_sl = cand
+            break
+    if best_sl is None:
+        # tüm yapısal adaylar çok yakın: en korunaklı (en uzak) yapı; hiç aday yoksa ATR
+        best_sl = max(sl_cands, key=lambda x: (entry - x) * s) if sl_cands else entry - s * 0.6 * atr_h1
+    sl = best_sl
     risk = abs(entry - sl)
     if risk < 1e-9:
         risk = max(atr_h1, price * 0.001)
@@ -917,6 +957,13 @@ def _evaluate(C, d):
     # (state/backtest.json → diag.bands) → A çubuğu thr−10, B çubuğu thr−16.
     a_bar = max(45, thr - 10)
     b_bar = max(35, thr - 16)
+    # enstrümana özel A çubuğu (ör. XAUUSD): config.quality.a_bar_by_instrument
+    a_map = (C["cfg"].get("quality") or {}).get("a_bar_by_instrument") or {}
+    if C["inst"].get("id") in a_map:
+        try:
+            a_bar = max(40, min(int(thr), int(a_map[C["inst"]["id"]])))
+        except Exception:  # noqa: BLE001
+            pass
     if all_ok:
         grade = "A+"
     elif score >= a_bar and (d1_ok or h4_ok) and rr_ok and news_ok and confirm_ok:

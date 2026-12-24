@@ -65,21 +65,23 @@ def _div_of(t):
     return 1.0
 
 
-def _tp_note(portions, i):
-    """TP kademesi notu: kalan pozisyon kapanıyorsa 'işlem kapandı', değilse SL'in yeni yeri.
+def _tp_note(portions, i, tp1_close=False):
+    """TP kademesi notu: TP1'de kırılım riskiyle tam kapanış / kısmi kâr + SL girişe.
 
     Paylar motorun `exits.portions` ayarından gelir (varsayılan %30/%40/%30; tek hedef
-    [1.0, 0.0, 0.0] olabilir). Not artık sabit değil — paylara göre yazılır:
-    TP1'de tüm pozisyon kapanıyorsa "SL başabaşa" demek yanlıştı."""
+    [1.0, 0.0, 0.0] olabilir). Not paylara göre yazılır:
+    TP1'de tüm pozisyon kapanıyorsa "işlem kapandı"; kısmi kârda "SL girişe çekildi"."""
     try:
         por = [float(x) for x in (portions or PORTIONS)]
         tot = sum(por[:i + 1])
     except Exception:  # noqa: BLE001
         tot = 0.0
+    if tp1_close:
+        return " — işlem kapatıldı (kırılım riski)"
     if tot >= 0.999:
         return " — işlem kapandı"
     if i == 0:
-        return " — SL başabaşa"
+        return " — SL girişe çekildi"
     if i == 1:
         return " — SL TP1'e"
     return " — kalan yok"
@@ -140,15 +142,21 @@ def _sync_trade(t, sig, now, out):
     sstage = int(sig.get("stage") or 0)
     if sstage > 0 and not t["filled"]:
         sstage = 0  # giriş dolmadan TP görüldüyse işlem açılmaz (MISSED)
+    tp1_close = str(sig.get("tp1_exit") or "") == "close"
     while t["stage"] < min(sstage, 3):
         i = t["stage"]
         price = t["tps"][i]["price"]
-        portion = float((t.get("portions") or PORTIONS)[i])
+        por_now = t.get("portions") or PORTIONS
+        portion = float(por_now[i])
+        if i == 0 and tp1_close:
+            # TP1'de kırılım riskiyle tam kapanış: kalan paylar da TP1'den kapanır
+            portion = round(1.0 - sum(float(x) for x in por_now[:i]), 6)
+            t["_tp1_full"] = True
         pnl_p = round(_pnl(entry, price, d, lots * portion, pv, div), 2)
         t["pnl"] = round(t["pnl"] + pnl_p, 2)
         t["stage"] = i + 1
         t["status"] = f"TP{i + 1}"
-        note = _tp_note(t.get("portions") or PORTIONS, i)
+        note = _tp_note(por_now, i, tp1_close=(i == 0 and tp1_close))
         out.append({"kind": f"TP{i + 1}", "t": int(sig.get("closed_at") or now) if i == 2 else now,
                     "price": price, "pnl": pnl_p, "portion": portion, "note": note,
                     "text": f"{t['tps'][i]['label']} %{int(round(portion * 100))} kapatıldı @ "
@@ -167,10 +175,17 @@ def _sync_trade(t, sig, now, out):
                         "text": "Kurgu bozuldu, işlem açılmadı" if st == "INVALID"
                                 else "Giriş dolmadan TP1 görüldü, işlem açılmadı"})
         elif st in ("TP3", "FULL"):
-            # TP olayı yukarıdaki TP döngüsünde yazıldı; burada yalnız kapanışı işaretle
+            # TP olayı yukarıdaki TP döngüsünde yazıldı; burada kalan pay (varsa) çıkıştan
+            # kapatılır ve kapanış işaretlenir (TP1 kırılım kapanışında pay zaten %100'dü)
             t["status"] = st
             st_i = min(2, max(0, int(t.get("stage") or 1) - 1))
-            t["exit"] = float(t["tps"][st_i]["price"]) if t.get("tps") else entry
+            exitp = float(t["tps"][st_i]["price"]) if t.get("tps") else entry
+            rem = 1.0 - sum((t.get("portions") or PORTIONS)[:t["stage"]])
+            if rem > 1e-9 and not t.get("_tp1_full"):
+                pnl_r = round(_pnl(entry, exitp, d, lots * rem, pv, div), 2)
+                t["pnl"] = round(t["pnl"] + pnl_r, 2)
+            t.pop("_tp1_full", None)
+            t["exit"] = exitp
             t["closed"] = True
             t["closed_at"] = ct
         elif not t["filled"]:

@@ -43,7 +43,7 @@ def _plain(st):
 
 # baştan ölçümde sinyalden kopyalanacak durum alanları (sıra `seq` main'de eklenir)
 STATE_KEYS = ("status", "stage", "filled", "filled_at", "closed_at", "exit", "r",
-              "last_bar_t", "best_px", "be_moved", "cur_sl", "mf_r", "ma_r", "fine_on")
+              "last_bar_t", "best_px", "be_moved", "cur_sl", "tp1_exit", "mf_r", "ma_r", "fine_on")
 
 
 def _seq_kinds(v):
@@ -64,6 +64,7 @@ def fresh_state(sig, c_at):
     s["best_px"] = None
     s["be_moved"] = False
     s["cur_sl"] = None
+    s["tp1_exit"] = None
     s["mf_r"] = 0.0
     s["ma_r"] = 0.0
     s["fine_on"] = False

@@ -8,9 +8,9 @@ TERMINAL = {"TP3", "FULL", "SL", "EXPIRED", "MISSED", "INVALID"}
 STATUS_TEXT = {
     "ACTIVE": "Giriş bekleniyor",
     "FILLED": "Pozisyon açık",
-    "TP1": "TP1 alındı — kalan sürüyor",
-    "TP2": "TP2 alındı — kalan sürüyor",
-    "FULL": "TP1 hedefi — kapatıldı",
+    "TP1": "Hedef TP1 oldu — SL girişte, beklemeye devam",
+    "TP2": "TP2 oldu — SL TP1'de, beklemeye devam",
+    "FULL": "TP1 geldi — işlem kapatıldı",
     "TP3": "TP3 alındı — kapatıldı",
     "SL": "Stop oldu",
     "EXPIRED": "Süresi doldu",
@@ -72,6 +72,10 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
     - `live`: TradingView anlık fiyatı — son kapanmış barın ardından o an için düz bir kontrol
       (dokunulan seviye aynı taramada işlenir; `last_bar_t` ilerlemez, sonraki gerçek bar kaybolmaz).
     - `fine` yoksa eski davranış: H1 barları; aynı bar içinde SL/TP çakışması `_hit_order` ile çözülür.
+    - **TP1 kuralı**: fitil TP1'e değip mum TP1'in gerisinde kapandıysa (reddedilme / kırılım
+      riski) pozisyonun tamamı TP1'den kapatılır (`status=FULL`, `tp1_exit="close"`). Aksi
+      halde TP1'de kısmi kâr alınır, SL girişe çekilir ve TP2/TP3'e beklenir
+      (`status=TP1`, `tp1_exit="wait"`).
     - Açık pozisyonun **güncel stopu** `cur_sl` alanında tutulur (başabaş / kısmi kâr kilidi /
       trailing dahil). Panel bunu "güncel stop" olarak gösterir; kontrol grafiği açılıştan
       itibaren çizilir, böylece sinyalden ÖNCEKİ fitillerin stop çizgisini kesmesi yanlış
@@ -243,8 +247,23 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
             stage = i + 1
             sig["stage"] = stage
             events.append((f"TP{stage}", t))
+            if i == 0:
+                # TP1 kuralı (tüm enstrümanlar): fitil TP1'e değdi ama mum TP1'in gerisinde
+                # kapandıysa (reddedilme = kırılım riski) tüm pozisyon TP1'den kapatılır;
+                # mum TP1'i koruyorsa kısmi kâr alınır, SL girişe çekilir ve TP2/TP3 beklenir.
+                back = (cl < tps[0]) if d > 0 else (cl > tps[0])
+                if back:
+                    sig["tp1_exit"] = "close"
+                    sig["status"] = "FULL"
+                    sig["closed_at"] = t
+                    sig["r"] = round(((tps[0] - entry) * d / risk), 3) if risk else 0.0
+                    sig["exit"] = round(float(tps[0]), 6)
+                    return True
+                sig["tp1_exit"] = "wait"
             if sum(portions[:stage]) >= 0.999:
                 # plan tek hedef: tüm pozisyon bu TP'de kapanır
+                if i == 0:
+                    sig["tp1_exit"] = "full"
                 r = compute_r(sig, stage, None)
                 sig["status"] = f"TP{stage}" if stage == 3 else "FULL"
                 sig["closed_at"] = t
@@ -289,49 +308,6 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
 def counted_signal(sig):
     """İstatistiğe dahil mi? (dolmadan iptal/kaçan/geçersiz sinyaller hariç)"""
     return sig.get("status") in TERMINAL and sig.get("r") is not None and bool(sig.get("filled"))
-
-
-def recent_closes(history):
-    """Enstrüman başına son DOLMUŞ işlem kapanış zamanı (TP/SL/FULL).
-
-    Dolmamış sinyaller (MISSED/EXPIRED/INVALID) sayılmaz — işlem açılmadı.
-    Aynı enstrümanda art arda sinyal yağmasını önleyen bekleme süresi bunu kullanır."""
-    out = {}
-    for h in history or []:
-        if not isinstance(h, dict) or h.get("filled") is False:
-            continue
-        if str(h.get("status") or "") not in ("TP1", "TP2", "TP3", "FULL", "SL"):
-            continue
-        iid = h.get("instrument")
-        try:
-            t = int(h.get("closed_at") or 0)
-        except Exception:  # noqa: BLE001
-            continue
-        if iid and t > out.get(iid, 0):
-            out[iid] = t
-    return out
-
-
-def cooldown_left(last_close, iid, now, cfg):
-    """Aynı enstrümanda yeni sinyal için kalan bekleme (saniye); 0 = serbest.
-
-    config: cooldown_hours (varsayılan 3, 0 = kapalı). Bir işlem TP/stop ile kapandıktan
-    sonra aynı enstrümanda bu süre boyunca yeni sinyal açılmaz (ör. TP1'in hemen ardından
-    aynı seviyeden ikinci sinyal zinciri oluşuyordu)."""
-    try:
-        hours = float((cfg or {}).get("cooldown_hours", 3.0) or 0.0)
-    except Exception:  # noqa: BLE001
-        hours = 3.0
-    if hours <= 0:
-        return 0
-    try:
-        t = int((last_close or {}).get(iid) or 0)
-    except Exception:  # noqa: BLE001
-        t = 0
-    if not t:
-        return 0
-    left = hours * 3600.0 - (int(now) - t)
-    return left if left > 0 else 0
 
 
 def recompute_perf(perf, records, now):
@@ -467,7 +443,9 @@ def update_performance(perf, sig, cfg):
             changed.append(f"eşik {g}→{g - 1} (beklenti {ar:+.2f}R)")
     bi = perf.get("by_instrument", {}).get(sig.get("instrument", "?"), {})
     per = thr.setdefault("per_instrument", {})
-    if int(bi.get("n", 0)) >= 20 and int(bi.get("n", 0)) % 20 == 0:
+    # enstrüman kendi beklentisi negatifse eşiği yükseltir, iyiyse düşürür (10 işlemde bir;
+    # eskiden 20'ydi → az işlem gören enstrümanlarda öğrenme hiç devreye girmiyordu)
+    if int(bi.get("n", 0)) >= 10 and int(bi.get("n", 0)) % 10 == 0:
         cur = int(per.get(sig.get("instrument"), thr.get("global", 70)))
         ar = float(bi.get("avg_r", 0.0))
         if ar < 0.0 and cur < 90:

@@ -1,12 +1,13 @@
 # Piyasa Radarı — 7/24 A+ Sinyal Motoru
 
 Altın (XAUUSD), Gümüş (XAGUSD), Nasdaq 100 (US100), S&P 500 (US500), Dow 30 (US30),
-Euro/Dolar (EURUSD), Sterlin/Dolar (GBPUSD), Dolar/Yen (USDJPY), Avustralya Doları (AUDUSD),
-Bitcoin (BTCUSD), Ethereum (ETHUSD), Ham Petrol (USOIL) ve Dolar Endeksi (DXY) için
-**7 gün 24 saat** çalışan, **gerçek piyasa verisiyle** beslenen, çoklu zaman dilimi konfluens
+Euro/Dolar (EURUSD), Sterlin/Dolar (GBPUSD), Dolar/Yen (USDJPY), Avustralya Doları (AUDUSD) ve
+Ham Petrol (USOIL) için **7 gün 24 saat** çalışan, **gerçek piyasa verisiyle** beslenen, çoklu
+zaman dilimi konfluens
 puanlaması yapan, **A+ kalitesine ulaşan kurulumda anında telefonuna bildirim gönderen**,
 TP/SL/giriş/iptal/ters tepme senaryolarını raporlayan ve **her kapanan sinyalden öğrenen**
-kural bazlı bir analiz sistemidir.
+kural bazlı bir analiz sistemidir. Dolar Endeksi (DXY) **sadece analiz/bağlam** için taranır
+(`config.analysis_only`), DXY'den işlem açılmaz. BTCUSD ve ETHUSD sistemden kaldırıldı.
 
 > Yatırım tavsiyesi değildir. Sistem kural bazlı olasılık analizi üretir; emir ve risk kararı sana aittir.
 
@@ -194,7 +195,12 @@ Her sinyal için motor şunları üretir:
   yerde EMA + fib + seviye + VWAP/POC birleşiyorsa giriş oraya konur; mum o seviyeye dokununca dolar.
 - **Kurgu tipi**: BREAKOUT (H4 BOS), PULLBACK (değer bölgesi), MOMENTUM, REVERSAL,
   **SWEEP** (likidite süpürmesi / stop avı sonrası geri dönüş), **OB** (order block geri testi).
-- **SL**: son swing dip/zirve ± 0.35 ATR (en az 0.9 ATR, en fazla 2.6 ATR H1).
+- **SL**: girişin ters tarafındaki **gerçek seviyenin ötesine** konur — son 12 bar ucu, H1/H4
+  swing dip-zirveleri, destek/direnç kümeleri ve önceki gün ucu adayları arasından girişe en
+  yakın yapısal seviye (`seviye ∓ 0.15–0.20 ATR` tampon; en az 0.55 ATR uzak). Eskiden 0.9 ATR'ye
+  zorlanıyor / 2.6 ATR'ye kırpılıyordu → SL seviyeden kopuk, keyfi bir yerde kalabiliyordu.
+- **Giriş**: konfluens bölgesindeki gerçek seviyeye konur (limit) ya da fiyat seviyedeyse
+  piyasadan girilir; gerçek seviye yoksa uydurma 0.45 ATR limiti konmaz, piyasa girişi olur.
 - **TP1/TP2/TP3 — nokta atışı hedefler**: sabit R çarpanı yerine **gerçek seviyeye** oturtulur
   (`scoring.plan_for → snap_target`). Seviyeler `C["levels"]`: D1/H4/H1 swing kümeleri + VWAP/POC/
   VAH/VAL/FVG/OB — fiyatın gerçekten tepki verdiği yerler. Bantlar: TP1 `0.6–1.6 × tp1_r`
@@ -203,8 +209,8 @@ Her sinyal için motor şunları üretir:
   (şu an 2,6–4,5R). Seçim: tercih edilen R'ye yakınlık − 0.06 × seviye gücü (dokunuş/konfluens,
   en çok 3). Bantta seviye yoksa sabit R (entry ± R × risk) kullanılır. Hedef seviyenin tam
   kendisine konur (mum o seviyeye dokununca TP dolar); sıralama zorlanır (TP1 < TP2 < TP3, arada
-  en az 0.6R). Paylar `exits.portions`'tan gelir (varsayılan %30/%40/%30; **şu an [1.0, 0.0, 0.0]**
-  → tüm pozisyon TP1'de kapanır, durum `FULL`). **Çıkış ayarı imzası `exits_key`** (tp1/tp2/tp3 R +
+  en az 0.6R). Paylar `exits.portions`'tan gelir (varsayılan ve şu an **[0.3, 0.4, 0.3]** →
+  TP1'de %30, TP2'de %40, TP3'te %30 kapanır; TP1 kuralı aşağıda). **Çıkış ayarı imzası `exits_key`** (tp1/tp2/tp3 R +
   paylar) sinyale yazılır: `main._replan` eski sinyalleri yalnızca ayar değiştiğinde sabit R'ye göre
   yeniden hizalar; ayar aynıysa seviyeye oturtulmuş hedefler her taramada sıfırlanmaz. Eski ölçüm
   (TP1 = 0,2R, 6. çalıştırma, son 2 yıl, haber filtreli): kazanma oranı %80,9 (eğitim) / %80,7
@@ -215,11 +221,20 @@ Her sinyal için motor şunları üretir:
   Iptal seviyesi son swing ± 0.10 ATR'dır; SL'den önce gelir (SL %0.35 ATR, iptal %0.10 ATR).
 - **Pozisyon**: `risk% × hesap / (risk × point_value)` lot (2 ondalık, min 0.01). Kartta hesap/risk
   ayarlarını değiştirince lot anında yeniden hesaplanır.
-- **Yönetim kuralı (simülasyonda aynen uygulanır)**: paylar `exits.portions`'tan gelir — varsayılan
-  %30/%40/%30: TP1'de %30 kapat + SL'yi başabaşa çek; TP2'de %40 kapat + SL'yi TP1'e çek; TP3'te
-  kalanı kapat. **Tek hedef [1.0, 0.0, 0.0]** ise tüm pozisyon TP1'de kapanır (`FULL`), kalan
-  koşmaz; kâğıt bildirimi de paya göre yazar ("TP1 (%100) — işlem kapandı"; eskiden sabit
-  "%30 — SL başabaşa" yazıyordu). SL önce kontrol edilir (muhafazakâr).
+- **Yönetim kuralı (simülasyonda aynen uygulanır, tüm enstrümanlar)**: paylar `exits.portions`'tan
+  gelir — %30/%40/%30.
+  - **TP1 kuralı**: fitil TP1'e değip mum TP1'in gerisinde kapandıysa (reddedilme = kırılım riski)
+    pozisyonun tamamı TP1'den kapatılır (`FULL`, `tp1_exit="close"`); bildirim "🎯 TP1 geldi —
+    işlemi kapatın · ... · Kırılım riski var: TP1 geldi, işlemi kapatın." olur.
+  - Mum TP1'i koruyorsa (`tp1_exit="wait"`): TP1'de %30 kâr alınır, **SL girişe çekilir**, kalan
+    %70 TP2/TP3'e beklenir. Bildirim: "🎯 Hedef TP1 oldu · ... · SL'yi girişe çekin, beklemeye devam
+    edin. / SL (giriş): ... · TP2 ... · TP3 ...". Böylece TP1'den hemen sonra yeni bir sinyal
+    açılmaz (pozisyon kalanıyla açık kalır); TP2'de %40 kapanır + SL TP1'e çekilir; TP3'te kalan
+    kapanır. TP1 sonrası SL girişe gelirse olay "Başabaş stop — TP1 kârı kilitli" olarak bildirilir.
+  - Eski erken başabaş kilidi (`be_at_r`/`be_lock_r`) kapatıldı (`be_at_r=0`): SL ancak TP1
+    gerçekleşince girişe çekilir, TP1'e varmadan +0.1R'de kesilme olmaz. SL önce kontrol edilir
+    (muhafazakâr). `[1.0, 0.0, 0.0]` ayarlanırsa tüm pozisyon TP1'de kapanır (eski tek hedef).
+  - TP1 kuralında TA geri çekilme yoktur: kırılım riski kararı mumun TP1 kapanışına göredir.
 - **Ters tepme senaryoları**:
   - H1 kapanışı iptal seviyesinin ötesinde → kurgu iptal, işlem açma.
   - H4 kapanışı EMA50'nin ters tarafında → trend zayıfladı, TP1'de kısmi kâr al.
@@ -255,7 +270,7 @@ Her sinyal için motor şunları üretir:
   (VWAP/POC/VAH/VAL/RVOL/süpürme), **iptal
   koşulu**, **tavsiyeler**, **olası ters tepme senaryoları**, gerekçe çipleri, toplam açık risk /
   limit satırı, geçerlilik geri sayımı. A+ kartı altın, A kartı yeşil çerçeveli.
-- **Tarayıcı**: 13 enstrümanın fiyat, skor, yön, D1/H4/H1/M30/M15 trend okları, RSI, ADX, kurgu tipi;
+- **Tarayıcı**: 11 enstrümanın (10 işlem + DXY analiz) fiyat, skor, yön, D1/H4/H1/M30/M15 trend okları, RSI, ADX, kurgu tipi;
   "kapalı", "haber", "teyit bekliyor" rozetleri. Satıra dokun → grafik o enstrümana geçer.
 - **Grafik**: TradingView'ın resmî widget'ı (gerçek veri), TR arayüz, saatlik mum, EMA + RSI.
 - **Performans**: kazanma oranı, ortalama R, kâr faktörü, R eğrisi (canvas), enstrümana/kurguya
@@ -302,9 +317,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=23` ile aç ya da sayfayı yenile. Altbilgide "sürüm 23" yazmalı.
+  adresi `…/web/index.html?v=24` ile aç ya da sayfayı yenile. Altbilgide "sürüm 24" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=23` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=24` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -413,7 +428,7 @@ Depo oluşturup dosyaları push ettikten sonra:
    kullandığı için artış sınırlıdır (tahmini ayda birkaç MB) ama depo boyutu büyürse cron'u
    seyreltebilir (`*/15` veya `*/30 * * * *`) — sinyaller 12 saat geçerli olduğundan çok seyrek
    tarama da çalışır.
-7. Kota/rate limit notu: her tarama ~13 enstrüman için Yahoo'dan H1+D1 çeker (aralarında ~1,1 sn
+7. Kota/rate limit notu: her tarama ~11 enstrüman için Yahoo'dan H1+D1 çeker (aralarında ~1,1 sn
    tempo, çerez ısıtma, 429 beklemesi, yedek kaynak zinciri var). 10 dk = günde ~144 tarama; Yahoo
    bir gün 429 vermeye başlarsa motor yedeklere düşer ve gerekirse cron'u `*/15`/`*/30` yapmak yeterli.
 
@@ -476,7 +491,7 @@ Her satır bir enstrümandır:
 | `notify_min_grade` | "A" | Bildirim için en düşük not — **"A" = hem A+ hem A bildirilir** ("A+" yaparsan yalnızca A+) |
 | `max_active_signals` | 6 | Aynı anda en fazla aktif sinyal |
 | `max_portfolio_risk` | 3.0 | Açık sinyallerin toplam risk üst sınırı (%) — kalkan lotu buna göre küçültür |
-| `cooldown_hours` | 3 | Aynı enstrümanda dolmuş işlem kapandıktan sonra yeni sinyal için bekleme (saat; 0 = kapalı) |
+| `analysis_only` | ["DXY"] | Yalnız analiz edilir (tarayıcı/bağlam), işlem sinyali açılmaz |
 | `signal_valid_hours` | 12 | Bekleyen (girişi dolmamış) sinyalin geçerlilik süresi (saat); dolmuş pozisyon TP/SL'ye kadar açık |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
@@ -498,7 +513,8 @@ Her satır bir enstrümandır:
 | `twelvedata_key` | boş | Opsiyonel **ücretsiz** Twelve Data anahtarı (Yahoo 429 yediğinde gerçek H1 yedeği) |
 | `telegram_bot_token` / `telegram_chat_id` | boş | Opsiyonel Telegram |
 | `quality.max_entry_atr` | 1.0 | Limit giriş fiyattan bu kadar ATR'dan uzaksa sinyal açılmaz (geç sinyal) |
-| `quality.max_data_age_min` | 135 | 24 saat açık piyasada (kripto) son kapanmış H1 mum bu kadar dakikadan eskiyse sinyal açılmaz |
+| `quality.max_data_age_min` | 135 | 24 saat açık piyasada son kapanmış H1 mum bu kadar dakikadan eskiyse sinyal açılmaz |
+| `quality.a_bar_by_instrument` | {"XAUUSD": 58} | Enstrümana özel A notu puan çubuğu (XAUUSD daha sık sinyal versin diye hafif gevşek) |
 
 ---
 
@@ -625,7 +641,10 @@ petrol (vadeli) ve kriptoda hacim gerçek olduğu için tam puanlanır.
 A sinyalin kapıları: puan ≥ eşik − 10, D1 **veya** H4 uyumu, R:R ≥ 1.8, haber penceresi yok,
 haber sonrası teyit tamam (D1'in tersine H4 dönüşü de A olur). B çubuğu eşik − 16. (M15/M30
 puanları eklendikten sonra skor dağılımı yukarı kaydı; eski `eşik − 22` çok düşüktü — backtest
-bantları: 50–59 negatif, 65+ pozitif → A çubuğu yükseltildi.)
+bantları: 50–59 negatif, 65+ pozitif → A çubuğu yükseltildi.) Enstrümana özel A çubuğu
+`quality.a_bar_by_instrument` ile ayarlanabilir (şu an XAUUSD 58: altın son günlerde 53–61
+bandında kalıp hiç sinyal üretmiyordu; diğer enstrümanlarda çubuk değişmedi). Öğrenme artık
+**her enstrümanın kendi beklentisine göre 10 işlemde bir** eşiğini uyarlar (eskiden 20 işlem).
 
 ### Geç kalmış sinyal kapısı (tazelik) ve simülasyon başlangıcı
 
@@ -647,9 +666,8 @@ Sinyal, karar verildiği anda hâlâ geçerli mi diye bakılır (`engine/main.py
   sinyalden önce kapanmış bir barın fitiliyle geçmişe dönük dolum/TP yazılmaz. TradingView anlık
   fiyatından eklenen sanal bar yalnız o anı temsil eder ve sonra sayaç geri alınır; böylece saat
   kapanınca o saatin gerçek barı (kendi fitiliyle) bir kez işlenir.
-- Kripto (BTCUSD, ETHUSD) verisi **Binance klines**'tan gelir (`data-api.binance.vision` →
-  `api.binance.com`) — TradingView'daki `BINANCE:BTCUSDT` grafiğiyle aynı fitiller; hata olursa
-  Yahoo'ya düşer.
+- Kripto enstrümanları (BTCUSD, ETHUSD) sistemden kaldırıldı; DXY yalnız analiz edilir
+  (`config.analysis_only`). Binance kaynağı kodda destek olarak durur.
 
 ### Portföy risk kalkanı
 
@@ -660,16 +678,23 @@ Sinyal, karar verildiği anda hâlâ geçerli mi diye bakılır (`engine/main.py
 - kalan risk işlem riskinden az → lot otomatik küçültülür (risk_usd de düşer), kartta ve tavsiyede yazar,
 - sinyal kartında "Toplam açık risk: %x / limit %y" satırı, `signals.json → portfolio` içinde özet.
 
-### Aynı enstrümanda bekleme (sinyal zinciri önleme)
+### TP1 kuralı (tüm enstrümanlar)
 
-`config.json → cooldown_hours` (varsayılan **3 saat**, 0 = kapalı). Bir enstrümanda **dolmuş**
-işlem TP/stop/başabaş ile kapandıktan sonra o enstrümanda bu süre boyunca yeni sinyal açılmaz
-(`state.recent_closes` + `state.cooldown_left`; `perf.history` son kapanışları kullanır).
-Eskiden işlem kapanır kapanmaz aynı taramada (aynı saniyede) aynı enstrümanda yeni sinyal
-açılabiliyordu — ör. TP1'e değen BTC/ETH'te dakikalar içinde aynı seviyeden ikinci/üçüncü sinyal
-zinciri oluşup çoğu başabaşta (+0,1R) veya kaçırılmış (MISSED) bitiyordu. Kaçırılmış/süresi
-dolmuş sinyaller (giriş dolmadı) bekleme başlatmaz. Tarayıcıda "son işlem yeni kapandı — x saat
-bekleme" notu düşülür; geçmiş test (`backtest.py`) aynı kuralı uygular.
+TP1'e ulaşıldığında iki yol vardır (motor 15 dk barlarıyla bunu kendisi uygular, `state.py`):
+
+- **Hedef tuttu** (mum TP1'in doğru tarafında kapandı): kısmi kâr alınır (%30), **SL girişe
+  çekilir**, kalan pozisyon TP2/TP3'e beklenir (`status=TP1`, `tp1_exit="wait"`). Bildirim:
+  "🎯 Hedef TP1 oldu — SL'yi girişe çekin, beklemeye devam edin." Panelde durum "Hedef TP1 oldu —
+  SL girişte, beklemeye devam", SL hücresinde "güncel: [giriş] · başabaş" görünür.
+- **Kırılım riski** (fitil TP1'e değdi ama mum TP1'in gerisinde kapandı — reddedilme): tüm
+  pozisyon TP1'den kapatılır (`status=FULL`, `tp1_exit="close"`). Bildirim: "🎯 TP1 geldi —
+  işlemi kapatın · ... · Kırılım riski var: TP1 geldi, işlemi kapatın." Panelde "TP1 geldi —
+  işlem kapatıldı".
+
+TP1'de pozisyon kısmen açık kaldığı için aynı enstrümanda hemen yeni sinyal açılmaz (açık işlem
+kuralı); kırılım kapanışından sonra ise yeni sinyal ancak kurulum yeniden kalite kapılarını
+geçerse gelir — **zamanla bekleme/cooldown yoktur** (önceki 3 saatlik bekleme kuralı kaldırıldı).
+Kâğıt hesapta da TP1 %30 kâr yazar, SL girişe çekilir; kırılım kapanışında %100 TP1'den kapanır.
 
 ### Haber penceresi ve haber sonrası teyit
 
@@ -862,11 +887,12 @@ ile açılır (`enabled: true`, `account_size: 5000`, `lots: 0.01`, `symbols: ["
   P&L fiyat farkı × fiyat → **fiyata bölünür** (`watchlist.json → pnl_div: "price"`, backtest'le
   aynı kural; 0.01 lot 25 pip SL = −1,55 $, −250 $ değil; lot hesabı da USD riskine göre).
   Eski kayıtlarda JPY sayılmış USDJPY işlemleri ilk taramada bir kez düzeltilir
-  (`usd_div_fixed`). Kısmi çıkışlar motorun `exits.portions` ayarıyla uygulanır (varsayılan
-  %30 / %40 / %30; **şu an [1.0, 0.0, 0.0]** → tüm pozisyon TP1'de kapanır, kısmi pay yok; 0.01
+  (`usd_div_fixed`). Kısmi çıkışlar motorun `exits.portions` ayarıyla uygulanır (varsayılan ve
+  şu an **%30 / %40 / %30**: TP1'de %30 kâr yazar, SL girişe çekilir; TP2'de %40; TP3'te kalan;
+  TP1'de kırılım riski varsa %100 TP1'den kapanır; 0.01
   lotun %30'u = 0.003 lot, broker'da 0.01 altı lot yoktur, bu yüzden kısmi paylar **sanal**
-  hesaplanır ve panelde yazar). Bildirim başlığı/metni paya göre yazılır: "TP1 (%100) — işlem
-  kapandı"; kısmi planda "TP1 (%30) — SL başabaşa".
+  hesaplanır ve panelde yazar). Bildirim başlığı/metni paya göre yazılır: "TP1 (%30) — SL girişe
+  çekildi" ya da kırılım kapanışında "TP1 (%100) — işlem kapatıldı (kırılım riski)".
 - **Bildirim**: hesap başladığında ve her olayda (giriş doldu / TP1 / TP2 / TP3 / SL / süre doldu /
   iptal) ntfy'ye "📄 Kâğıt: ..." başlıklı push gider (işlem sonucu $, bakiye, özkaynak). Yeni sinyal
   bildirimi ayrıca normal akıştan gelir (`notify_signals: false` ile kâğıt tarafında tekrarlanmaz).
@@ -914,7 +940,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   anından itibaren** TradingView anlık fiyatı + 15 dk barlarla baştan ölçülür: dolum, TP1-3,
   SL, MFE/MAE ve en iyi fiyat tazelenir. Panelde eksik kalan seviye (ör. fiyat TP1'e değmiş
   ama sinyal hâlâ "Pozisyon açık" görünüyor) yakalanırsa sinyal güncellenir ve yeni olay
-  (`🎯 TP1 alındı` / `🛑 STOP oldu` …) bildirilir; kapanan sinyalin sonuç grafiği çizilir.
+  (`🎯 Hedef TP1 oldu` / `🛑 STOP oldu` …) bildirilir; kapanan sinyalin sonuç grafiği çizilir.
   Piyasa girişli sinyaller doğuştan "Pozisyon açık" (`FILLED`) sayılır.
 - **Açık sinyal kontrol grafiği**: her taramada `state/snaps/<sinyal>-kontrol.png` tazelenir
   (`control_snap_url`; sinyal kartında "açılıştan itibaren — her taramada tazelenir", açılış
@@ -952,7 +978,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 23).
+  Günlük Raporlar (sürüm 24).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

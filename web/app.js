@@ -386,8 +386,9 @@
       '<span class="muted small"> ' + esc(sig.entry_type || "") + '</span></div>' + zoneRow + '</div>');
     var curSlNote = "";
     if (sig.cur_sl != null && fmt(sig.cur_sl, dec) !== fmt(sig.sl, dec)) {
+      var beNow = sig.be_moved || fmt(sig.cur_sl, dec) === fmt(sig.entry, dec);
       curSlNote = '<div class="muted small">güncel: ' + fmt(sig.cur_sl, dec) +
-        (sig.be_moved ? ' · başabaş' : '') + '</div>';
+        (beNow ? ' · başabaş' : '') + '</div>';
     }
     grid.push('<div class="pg sl"><div class="k">SL</div><div class="v">' + fmt(sig.sl, dec) + '</div>' + curSlNote + '</div>');
     grid.push('<div class="pg"><div class="k">Risk</div><div class="v">' + fmt(sig.risk, dec) +
@@ -426,7 +427,11 @@
       (scen ? '<div class="note warn"><div class="note-title">Olası ters tepme senaryoları</div><ul>' + scen + '</ul></div>' : "") +
       (reasons ? '<div class="note"><div class="note-title">Gerekçeler (konfluens)</div><div class="chips">' + reasons + '</div></div>' : "") +
       '</div>' + warns +
-      '<div class="card-foot">' + (sig.status === "FILLED" || sig.status === "TP1" || sig.status === "TP2"
+      '<div class="card-foot">' + (sig.status === "TP1"
+        ? '<span class="countdown">SL girişte — TP2/TP3 bekleniyor</span>'
+        : sig.status === "TP2"
+        ? '<span class="countdown">SL TP1\'de — TP3 bekleniyor</span>'
+        : sig.status === "FILLED"
         ? '<span class="countdown">açık — TP veya stop bekleniyor</span>'
         : '<span class="countdown" data-until="' + (Number(sig.expires_at) || 0) + '">kalan: ' + countdown(sig.expires_at) + '</span>') +
       '<span class="riskline">Toplam açık risk: %' + fmt(portfolioTotal(), 1) + ' / limit %' + fmt(portfolioLimit(), 1) + '</span>' +
@@ -1175,11 +1180,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "23") {
-      fl.setAttribute("data-ver", "23");
+    if (fl && fl.getAttribute("data-ver") !== "24") {
+      fl.setAttribute("data-ver", "24");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 23';
+        'sürüm 24';
     }
   }
 
