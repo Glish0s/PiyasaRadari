@@ -20,9 +20,9 @@
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 42.7,
+   "score": 40.5,
    "grade": "C",
-   "dir": -1,
+   "dir": 1,
    "warnings": [
     "Spot baz düzeltmesi uygulandı: +0.00 (kaynak → canlı spot)"
    ]
@@ -30,7 +30,7 @@
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.3,
+   "score": 51.1,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -38,7 +38,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.9,
+   "score": 62.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -46,7 +46,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.6,
+   "score": 49.7,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -62,7 +62,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 44.9,
+   "score": 47.1,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -102,7 +102,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.3,
+   "score": 51.8,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -189,7 +189,7 @@
    {
     "name": "SL dogru tarafta",
     "ok": true,
-    "extra": "104.76/106.05"
+    "extra": "104.28/104.92"
    },
    {
     "name": "TP sirali",
@@ -199,12 +199,12 @@
    {
     "name": "RR makul",
     "ok": true,
-    "extra": "2.46"
+    "extra": "2.0"
    },
    {
     "name": "hedefler seviyede",
     "ok": true,
-    "extra": "0.56/2.46/3.28"
+    "extra": "0.8/2.0/4.17"
    },
    {
     "name": "exits_key var",
@@ -214,12 +214,12 @@
    {
     "name": "lot pozitif",
     "ok": true,
-    "extra": "0.77"
+    "extra": "1.55"
    },
    {
     "name": "AV/TP sirali",
     "ok": true,
-    "extra": "invalid 105.73 sl 106.05"
+    "extra": "invalid 104.76 sl 104.92"
    },
    {
     "name": "gerekce var",
@@ -262,7 +262,7 @@
     "extra": "cur_sl=100.2 be=True durum=FILLED ev=[]"
    },
    {
-    "name": "ayni enstruman bekleme",
+    "name": "tp1 sonrasi sl girise",
     "ok": true,
     "extra": "{'XAUUSD': 1798146418, 'US500': 1798130218}"
    },
@@ -332,6 +332,11 @@
     "extra": "n 1 bakiye 5005.0 metin TP1 %100 kapatıldı @ 2.005,00 — işlem kapandı"
    },
    {
+    "name": "kagit tp1 kirilim kapat",
+    "ok": true,
+    "extra": "n 1 bakiye 5005.0 metin TP1 %100 kapatıldı @ 2.005,00 — işlem kapatıldı (kırılım riski)"
+   },
+   {
     "name": "kagit miss sayilmaz",
     "ok": true,
     "extra": "n=0 trades=1"
@@ -382,6 +387,21 @@
     "extra": "True 104.35 0.500/2.000/3.200/1.000/0.000/0.000"
    },
    {
+    "name": "tp1 bildirimi sl girise",
+    "ok": true,
+    "extra": "🎯 Hedef TP1 oldu · XAUUSD LONG | SL'yi girişe çekin, beklemeye devam edin.\nSL (giriş): 2.000,00 · TP2 2.020,00 · TP3 2.0"
+   },
+   {
+    "name": "tp1 bildirimi kapat",
+    "ok": true,
+    "extra": "🎯 TP1 geldi — işlemi kapatın · XAUUSD LONG | Kırılım riski var: TP1 geldi, işlemi kapatın.\nSonuç +0.50R · çıkış 2.005,00"
+   },
+   {
+    "name": "enstruman esigi ogrenir",
+    "ok": true,
+    "extra": "{'global': 71, 'per_instrument': {'DXY': 72}}"
+   },
+   {
     "name": "gun sonu rapor zamani",
     "ok": true,
     "extra": "2026-12-23/2026-12-23/None"
@@ -396,7 +416,7 @@
  },
  "sources": {
   "tv": 11,
-  "binance": 2,
+  "binance": 0,
   "market_yahoo": 0,
   "yahoo": true,
   "dxy": true,
