@@ -205,6 +205,24 @@ def run():
                 ysig.get("status") == "EXPIRED" and ysig.get("r") is None
                 and "EXPIRED" in [k for k, _ in evy],
                 f"{ysig.get('status')} r={ysig.get('r')} ev={evy}")
+            # güncel stop: başabaş kilidi devreye girince cur_sl girişin üstüne çıkar (panelde
+            # "güncel stop · başabaş" görünür); fiyat stopun üstünde kaldıkça işlem açık kalır
+            gsig = {"id": "S8", "dir": 1, "entry": 100.0, "sl": 98.0, "invalid": 97.5,
+                    "risk": 2.0, "tps": [{"label": "TP1", "price": 104.0, "r": 2.0, "portion": 1.0},
+                                         {"label": "TP2", "price": 106.0, "r": 3.0, "portion": 0.0},
+                                         {"label": "TP3", "price": 108.0, "r": 4.0, "portion": 0.0}],
+                    "portions": [1.0, 0.0, 0.0], "status": "FILLED", "stage": 0, "filled": True,
+                    "filled_at": now - 5400, "last_bar_t": now - 5400,
+                    "created_at": now - 5400, "expires_at": now + 3600,
+                    "be_at_r": 0.5, "be_lock_r": 0.1, "fine_on": True}
+            gfine = [
+                {"t": now - 4500, "o": 100.5, "h": 102.5, "l": 100.0, "c": 102.0, "v": 1.0},
+                {"t": now - 3600, "o": 102.0, "h": 102.2, "l": 100.5, "c": 101.0, "v": 1.0},
+            ]
+            evg = simulate_signal(gsig, [], 101.0, now - 2700, fine=gfine)
+            chk("guncel stop takip", float(gsig.get("cur_sl") or 0) > 100.0
+                and gsig.get("be_moved") and gsig.get("status") == "FILLED",
+                f"cur_sl={gsig.get('cur_sl')} be={gsig.get('be_moved')} durum={gsig.get('status')} ev={evg}")
             # açık sinyal doğrulaması: panelde "Pozisyon açık / TP yok" kalmış açık sinyal,
             # karar anından itibaren 15 dk yoluyla baştan ölçülünce TP1 yakalanır, panel tazelenir
             import verify as verify_mod
@@ -253,6 +271,10 @@ def run():
             tmp = os.path.join(tempfile.gettempdir(), "radar_selftest.png")
             okpng = render_signal(sig, bars[-120:], tmp)
             chk("gorsel png", bool(okpng and os.path.getsize(tmp) > 300))
+            # kontrol grafiği açılıştan itibaren kırpılır (sinyal öncesi fitiller SL'yi kesmesin)
+            tmp_s = os.path.join(tempfile.gettempdir(), "radar_selftest_since.png")
+            ok_since = render_signal(sig, bars[-120:], tmp_s, since=bars[-20]["t"])
+            chk("gorsel acilistan", bool(ok_since and os.path.getsize(tmp_s) > 300))
             # --- kagit hesap testi: 5000$, 0.01 lot, P&L birebir ---
             import paper as paper_mod
             pcfg = {"paper": {"enabled": True, "account_size": 5000, "lots": 0.01,

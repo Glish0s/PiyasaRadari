@@ -1,10 +1,16 @@
-"""Sinyal anı grafiği: son 120 H1 mumu + giriş/SL/TP seviyeleri → PNG (sıfır bağımlılık).
+"""Sinyal grafiği: H1 mumları + giriş/SL/TP seviyeleri → PNG (sıfır bağımlılık).
 
 Görsel işaretleri (metin yerine sembol):
   - Giriş: beyaz çizgi + beyaz üçgen (sağda)
   - SL: kırmızı kesik çizgi + kırmızı X
   - TP1 / TP2 / TP3: yeşil kesik çizgi + sırasıyla 1 / 2 / 3 yeşil nokta
+  - Açılış: gri kesik dikey çizgi (since verildiyse; işlemin başladığı an)
 Dashboard'daki lejant bu sembolleri açıklar; bildirim metninde seviyeler sayıyla yazılıdır.
+
+`since` / `until`: açık işlemin kontrol grafiği ve kapanmış işlemin sonuç grafiği yalnız
+işlemin kendi penceresini çizer (en az 12 mum kalacak şekilde öncesinden bağlam eklenir).
+Böylece sinyalden önceki fitillerin SL çizgisini kesmesi "stop oldu" gibi görünmez; eskiden
+120 saatlik grafikte stop çizgisi tüm geçmişe çiziliyordu.
 """
 import os
 import struct
@@ -20,6 +26,7 @@ C_WHITE = (229, 231, 235)
 C_RED = (239, 68, 68)
 C_GREEN = (74, 222, 128)
 C_DIM = (100, 116, 139)
+C_SLATE = (148, 163, 184)
 
 
 class Canvas:
@@ -98,11 +105,32 @@ class Canvas:
         return out
 
 
-def render_signal(sig, h1_bars, path, n_bars=120):
-    """Sinyal kartı görselini çiz; başarılıysa True döner."""
+def render_signal(sig, h1_bars, path, n_bars=120, since=None, until=None):
+    """Sinyal kartı görselini çiz; başarılıysa True döner.
+
+    `since` (işlem başlangıcı) / `until` (kapanış) verilirse grafik o pencereye kırpılır;
+    en az 12 mum görünsün diye gerekiyorsa öncesinden bağlam eklenir. `since` grafikte
+    görünüyorsa dikey kesik çizgiyle "açılış" işaretlenir."""
     try:
         bars = (h1_bars or [])[-n_bars:]
         if len(bars) < 10:
+            return False
+        since_i = int(since) if since else None
+        until_i = int(until) if until else None
+        if since_i or until_i:
+            idx = [i for i, b in enumerate(bars)
+                   if (since_i is None or int(b["t"]) + 3600 > since_i)
+                   and (until_i is None or int(b["t"]) < until_i)]
+            if idx:
+                i0, i1 = idx[0], idx[-1]
+                cut = bars[i0:i1 + 1]
+                need = max(0, 12 - len(cut))
+                if need:
+                    cut = bars[max(0, i0 - need):i0] + cut
+                bars = cut
+            else:
+                bars = bars[-12:]
+        if len(bars) < 2:
             return False
         cv = Canvas()
         for gy in range(30, H, 40):
@@ -135,6 +163,12 @@ def render_signal(sig, h1_bars, path, n_bars=120):
             if y1 - y0 < 1.0:
                 y1 = y0 + 1.0
             cv.rect(x - bw / 2.0, y0, x + bw / 2.0, y1, col)
+        # işlem başlangıcı (açılış) dikey çizgisi
+        if since_i and bars:
+            i_open = (since_i - int(bars[0]["t"])) / 3600.0
+            if -0.5 <= i_open <= n - 0.5:
+                xo = left + max(0.0, min(float(n - 1), i_open)) * step
+                cv.line(xo, top, xo, bot, C_SLATE, dash=True)
         mx = W - 150
         ey = py(float(sig["entry"]))
         cv.line(6, ey, W - 6, ey, C_WHITE)

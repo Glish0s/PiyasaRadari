@@ -352,7 +352,9 @@ def main():
                     sb_s = (cfg.get("snap_base")
                             or "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/").rstrip("/") + "/"
                     rel_s = f"state/snaps/{sig['id']}-sonuc.png"
-                    if snapshot.render_signal(sig, mk["h1"], os.path.join(root, rel_s)):
+                    if snapshot.render_signal(sig, mk["h1"], os.path.join(root, rel_s),
+                                              since=int(sig.get("created_at") or 0) or None,
+                                              until=int(sig.get("closed_at") or 0) or None):
                         sig["result_snap"] = rel_s
                         sig["result_snap_url"] = sb_s + rel_s
             except Exception as e:  # noqa: BLE001
@@ -366,13 +368,16 @@ def main():
             elif sig.get("status") in ("INVALID", "MISSED"):
                 append_jsonl(hist_path, sig)
         else:
-            # canlı kontrol grafiği (her 5 dk taramada tazelenir): TP/SL kıyası görseli
+            # canlı kontrol grafiği (her taramada tazelenir): yalnız işlemin açılışından
+            # itibaren çizilir — sinyalden önceki fitiller SL çizgisini kesip "stop oldu"
+            # gibi görünmesin; açılış anı dikey çizgiyle işaretlenir.
             try:
                 if bool(cfg.get("snapshots", True)) and mk and mk.get("h1"):
                     sb_k = (cfg.get("snap_base")
                             or "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/").rstrip("/") + "/"
                     rel_k = f"state/snaps/{sig['id']}-kontrol.png"
-                    if snapshot.render_signal(sig, mk["h1"], os.path.join(root, rel_k)):
+                    since_k = int(sig.get("filled_at") or sig.get("created_at") or 0) or None
+                    if snapshot.render_signal(sig, mk["h1"], os.path.join(root, rel_k), since=since_k):
                         sig["control_snap"] = rel_k
                         sig["control_snap_url"] = sb_k + rel_k
             except Exception as e:  # noqa: BLE001
@@ -418,7 +423,8 @@ def main():
                     ]
                 sig_draw = {"id": h_.get("id"), "dir": dir_, "entry": ent_, "sl": sl_, "tps": tps_}
                 rel_h = f"state/snaps/{h_.get('id')}-sonuc.png"
-                if snapshot.render_signal(sig_draw, bars_h, os.path.join(root, rel_h)):
+                if snapshot.render_signal(sig_draw, bars_h, os.path.join(root, rel_h),
+                                          since=c_at, until=cl_at):
                     h_["result_snap"] = rel_h
                     h_["result_snap_url"] = sb_h + rel_h
     except Exception as e:  # noqa: BLE001
@@ -523,6 +529,13 @@ def main():
                 if mk_i.get("h1") and snapshot.render_signal(sig, mk_i["h1"], os.path.join(root, rel)):
                     sig["snap"] = rel
                     sig["snap_url"] = snap_base + rel
+                # kartta görünen canlı grafik: işlem açılışından itibaren (hemen hazır olsun)
+                rel_k = f"state/snaps/{sig['id']}-kontrol.png"
+                since_i = int(sig.get("filled_at") or sig.get("created_at") or 0) or None
+                if mk_i.get("h1") and snapshot.render_signal(sig, mk_i["h1"], os.path.join(root, rel_k),
+                                                             since=since_i):
+                    sig["control_snap"] = rel_k
+                    sig["control_snap_url"] = snap_base + rel_k
             except Exception as e:  # noqa: BLE001
                 diag["errors"].append(f"{sig['id']} gorsel: {repr(e)[:120]}")
         created.append(sig)

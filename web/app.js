@@ -384,7 +384,12 @@
     var grid = [];
     grid.push('<div class="pg"><div class="k">Giriş</div><div class="v">' + fmt(sig.entry, dec) +
       '<span class="muted small"> ' + esc(sig.entry_type || "") + '</span></div>' + zoneRow + '</div>');
-    grid.push('<div class="pg sl"><div class="k">SL</div><div class="v">' + fmt(sig.sl, dec) + '</div></div>');
+    var curSlNote = "";
+    if (sig.cur_sl != null && fmt(sig.cur_sl, dec) !== fmt(sig.sl, dec)) {
+      curSlNote = '<div class="muted small">güncel: ' + fmt(sig.cur_sl, dec) +
+        (sig.be_moved ? ' · başabaş' : '') + '</div>';
+    }
+    grid.push('<div class="pg sl"><div class="k">SL</div><div class="v">' + fmt(sig.sl, dec) + '</div>' + curSlNote + '</div>');
     grid.push('<div class="pg"><div class="k">Risk</div><div class="v">' + fmt(sig.risk, dec) +
       ' <span class="muted small">(' + (Number(sig.entry) ? fmtPct(Number(sig.risk) / Number(sig.entry) * 100, 2) : "—") + ')</span></div></div>');
     tps.forEach(function (t) {
@@ -409,10 +414,8 @@
       ladderHTML(sig) +
       '<div class="plan-grid">' + grid.join("") + '</div>' +
       '<div class="card-notes">' +
-      (sig.snap_url ? '<div class="snap-wrap"><img class="snap" src="' + esc(sig.snap_url) + '" alt="Sinyal anı grafiği" loading="lazy">' +
-        '<div class="snap-legend"><span class="lg lg-e">▲ Giriş</span><span class="lg lg-s">✕ SL</span><span class="lg lg-t">● TP1/2/3</span><span class="muted small">son 120 H1 mumu</span></div></div>' : "") +
-      (sig.control_snap_url ? '<div class="snap-wrap"><img class="snap" src="' + esc(sig.control_snap_url) + '" alt="5 dk kontrol grafiği — TP/SL kıyası" loading="lazy">' +
-        '<div class="snap-legend"><span class="lg lg-e">▲ Giriş</span><span class="lg lg-s">✕ SL</span><span class="lg lg-t">● TP1/2/3</span><span class="muted small">5 dk kontrol — her taramada tazelenir</span></div></div>' : "") +
+      (sig.control_snap_url ? '<div class="snap-wrap"><img class="snap" src="' + esc(sig.control_snap_url) + '" alt="Kontrol grafiği — açılıştan itibaren" loading="lazy">' +
+        '<div class="snap-legend"><span class="lg lg-e">▲ Giriş</span><span class="lg lg-s">✕ SL</span><span class="lg lg-t">● TP1/2/3</span><span class="lg lg-v">┆ Açılış</span><span class="muted small">açılıştan itibaren — her taramada tazelenir</span></div></div>' : "") +
       (sig.flow && sig.flow.vol_ok ? '<div class="note flow"><div class="note-title">Order flow</div>' +
         'VWAP ' + fmt(sig.flow.vwap, dec) + ' · POC ' + fmt(sig.flow.poc, dec) + ' · VAH ' + fmt(sig.flow.vah, dec) + ' · VAL ' + fmt(sig.flow.val, dec) +
         (sig.flow.rvol != null ? ' · RVOL ' + Number(sig.flow.rvol).toFixed(1) : "") +
@@ -1172,11 +1175,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "22") {
-      fl.setAttribute("data-ver", "22");
+    if (fl && fl.getAttribute("data-ver") !== "23") {
+      fl.setAttribute("data-ver", "23");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 22';
+        'sürüm 23';
     }
   }
 

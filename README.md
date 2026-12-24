@@ -250,8 +250,9 @@ Her sinyal için motor şunları üretir:
 - **Kâğıt hesap**: 5000$ · 0.01 lot XAUUSD simülasyonu — bakiye/özkaynak/kâr-zarar kartları, açık
   kâğıt işlem, olay günlüğü (giriş doldu, TP1/2/3, SL, süre doldu) ve kapanan kâğıt işlemler.
 - **Aktif sinyaller**: skor halkası, yön/not, R-merdiveni (SL → Giriş → TP1/TP2/TP3 görsel
-  yol haritası), giriş/SL/TP/R:R/lot/risk kartları, **sinyal anı grafiği** (son 120 H1 mumu,
-  ▲ giriş · ✕ SL · ● TP1/2/3), **order flow** kutusu (VWAP/POC/VAH/VAL/RVOL/süpürme), **iptal
+  yol haritası), giriş/SL/TP/R:R/lot/risk kartları, **kontrol grafiği** (işlemin açılışından
+  itibaren H1 mumları; ▲ giriş · ✕ SL · ● TP1/2/3 · ┆ açılış), **order flow** kutusu
+  (VWAP/POC/VAH/VAL/RVOL/süpürme), **iptal
   koşulu**, **tavsiyeler**, **olası ters tepme senaryoları**, gerekçe çipleri, toplam açık risk /
   limit satırı, geçerlilik geri sayımı. A+ kartı altın, A kartı yeşil çerçeveli.
 - **Tarayıcı**: 13 enstrümanın fiyat, skor, yön, D1/H4/H1/M30/M15 trend okları, RSI, ADX, kurgu tipi;
@@ -301,9 +302,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=22` ile aç ya da sayfayı yenile. Altbilgide "sürüm 22" yazmalı.
+  adresi `…/web/index.html?v=23` ile aç ya da sayfayı yenile. Altbilgide "sürüm 23" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=22` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=23` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -573,6 +574,8 @@ state/
   diagnostics.json           son taramanın tanısı
   backtest.json              walk-forward geçmiş test sonucu
   snaps/<sinyal>.png         sinyal anı grafiği (son 120 H1 mumu, giriş/SL/TP işaretli)
+  snaps/<sinyal>-kontrol.png açık işlem grafiği (açılıştan itibaren, her taramada tazelenir)
+  snaps/<sinyal>-sonuc.png   kapanmış işlem grafiği (açılış → kapanış penceresi)
 reports/                       gün sonu raporları (dashboard'dan bağımsız)
   <YYYY-MM-DD>/rapor.html       sade rapor + grafikler (satır içi SVG)
   <YYYY-MM-DD>/rapor.md         sade yazı özeti
@@ -664,12 +667,22 @@ Sinyal, karar verildiği anda hâlâ geçerli mi diye bakılır (`engine/main.py
   kalır (tarayıcıda "teyit bekliyor" rozeti, A+/A kapısı olarak "Haber sonrası H1 teyidi").
 - Dashboard'da "SONRAKİ haber" sayacı ve haber listesi.
 
-### Sinyal anı grafiği (PNG)
+### Sinyal ve kontrol grafiği (PNG)
 
-A/A+ sinyal açılınca `engine/snapshot.py` son 120 H1 mumunu çizer (sıfır bağımlılık, kendi PNG
+| A/A+ sinyal açılınca `engine/snapshot.py` son 120 H1 mumunu çizer (sıfır bağımlılık, kendi PNG
 yazıcısı): giriş beyaz çizgi + ▲, SL kırmızı kesik çizgi + ✕, TP1/2/3 yeşil kesik çizgi + 1/2/3 nokta,
 altta hacim çubukları. Görsel `state/snaps/<id>.png` olarak repoya eklenir; bildirimde
-"Grafiği gör" eylem düğmesi ve bağlantı, dashboard kartında da aynı görsel + lejant bulunur.
+"Grafiği gör" eylem düğmesi ve bağlantı bulunur.
+
+- **Kontrol grafiği** (`<id>-kontrol.png`, `control_snap_url`): açık işlem için her taramada
+  tazelenir ve **yalnız işlemin açılışından itibaren** çizilir (`since=filled_at/created_at`; en az
+  12 mum kalacak şekilde öncesinden bağlam eklenir). Açılış anı gri kesik dikey çizgiyle (┆)
+  işaretlenir. Sinyalden önceki fitiller SL çizgisini kesip yanlış "stop oldu" izlenimi vermez.
+- **Sonuç grafiği** (`<id>-sonuc.png`): kapanmış işlemde açılış → kapanış penceresi çizilir
+  (`since=created_at`, `until=closed_at`).
+- **Güncel stop** (`cur_sl`): motor açık pozisyonun güncel stopunu (başabaş / kısmi kâr kilidi /
+  trailing) sinyalde tutar; kartta SL hücresinde plan SL'sinden farklıysa "güncel: … · başabaş"
+  olarak yazar (kontrol grafiği ve R-merdiveni plan SL'sini gösterir).
 
 ### Geçmiş test (walk-forward backtest)
 
@@ -874,9 +887,10 @@ MFE/MAE, süre, not, kurgu, risk %, ayrıca **sıra** ve **sonuç grafiği**). D
 **Doğrulama (sistem doğru mu, yanlış mı?)** — her kapanan sinyalin altında:
 - **Sıra**: motorun gördüğü olay sırası (ör. `Giriş → TP1 → Stop`) — TP1 stop'tan önce miymiş,
   yoksa stop ilk mi gelmiş, doğrudan görünür (`seq` alanı).
-- **Sonuç grafiği**: kapanan sinyalin H1 mumları (son 120) giriş/SL/TP1-3 çizgileriyle PNG'ye
-  çizilir (`state/snaps/<sinyal>-sonuc.png`, `result_snap_url`); kartta küçük görsel, dokununca
-  büyük hâli açılır — kullanıcı kendi TradingView grafiğiyle karşılaştırıp kararı doğrulayabilir.
+- **Sonuç grafiği**: kapanan sinyalin H1 mumları açılış → kapanış penceresinde giriş/SL/TP1-3
+  çizgileriyle PNG'ye çizilir (`state/snaps/<sinyal>-sonuc.png`, `result_snap_url`); kartta küçük
+  görsel, dokununca büyük hâli açılır — kullanıcı kendi TradingView grafiğiyle karşılaştırıp kararı
+  doğrulayabilir.
 - Grafik/sıra kaydı olmayan eski kapanışlar için motor geriye dönük grafik çizmeyi dener (barlar
   son ~110 H1 barı içindeyse; TP seviyeleri eski kayıtta yoksa giriş/SL + çıkış ayarından türetilir
   — yaklaşıktır). Yine de kayıt yoksa kartta "eski" rozeti görünür.
@@ -891,9 +905,9 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (`🎯 TP1 alındı` / `🛑 STOP oldu` …) bildirilir; kapanan sinyalin sonuç grafiği çizilir.
   Piyasa girişli sinyaller doğuştan "Pozisyon açık" (`FILLED`) sayılır.
 - **Açık sinyal kontrol grafiği**: her taramada `state/snaps/<sinyal>-kontrol.png` tazelenir
-  (`control_snap_url`; sinyal kartında "5 dk kontrol — her taramada tazelenir"). TradingView
-  anlık fiyatı + 15 dk barlar giriş/SL/TP1-3 seviyeleriyle kıyaslanır. Görsel aynı veriden
-  çizildiği için değişmediyse commit'e girmez.
+  (`control_snap_url`; sinyal kartında "açılıştan itibaren — her taramada tazelenir", açılış
+  anı ┆ dikey çizgiyle). TradingView anlık fiyatı + 15 dk barlar giriş/SL/TP1-3 seviyeleriyle
+  kıyaslanır. Görsel aynı veriden çizildiği için değişmediyse commit'e girmez.
 - **Kapanmış sinyal düzeltmesi** (`engine/verify.py`): son ~36 saatte kapanmış sinyaller
   (history.jsonl) 15 dk yoluyla **baştan** simüle edilir — fiyat önce TP'ye mi SL'ye mi değmiş?
   Kayıtlı sonuç farklıysa (ör. "SL" yazılmış ama önce TP'ye değmişse) kayıt düzeltilir:
@@ -926,7 +940,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 22).
+  Günlük Raporlar (sürüm 23).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

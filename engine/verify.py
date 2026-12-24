@@ -43,7 +43,7 @@ def _plain(st):
 
 # baştan ölçümde sinyalden kopyalanacak durum alanları (sıra `seq` main'de eklenir)
 STATE_KEYS = ("status", "stage", "filled", "filled_at", "closed_at", "exit", "r",
-              "last_bar_t", "best_px", "be_moved", "mf_r", "ma_r", "fine_on")
+              "last_bar_t", "best_px", "be_moved", "cur_sl", "mf_r", "ma_r", "fine_on")
 
 
 def _seq_kinds(v):
@@ -63,6 +63,7 @@ def fresh_state(sig, c_at):
     s["last_bar_t"] = c_at
     s["best_px"] = None
     s["be_moved"] = False
+    s["cur_sl"] = None
     s["mf_r"] = 0.0
     s["ma_r"] = 0.0
     s["fine_on"] = False
@@ -202,7 +203,9 @@ def verify_closed(root, cfg, watchlist, markets, perf, now, diag=None):
             # sonuç grafiğini taze çiz
             try:
                 rel_ = f"state/snaps/{rid}-sonuc.png"
-                if snapshot.render_signal(s, mk.get("h1") or [], os.path.join(root, rel_)):
+                if snapshot.render_signal(s, mk.get("h1") or [], os.path.join(root, rel_),
+                                          since=int(s.get("created_at") or 0) or None,
+                                          until=int(s.get("closed_at") or 0) or None):
                     s["result_snap"] = rel_
                     s["result_snap_url"] = sb + rel_
             except Exception:  # noqa: BLE001
