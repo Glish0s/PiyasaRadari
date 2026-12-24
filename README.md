@@ -476,6 +476,7 @@ Her satır bir enstrümandır:
 | `notify_min_grade` | "A" | Bildirim için en düşük not — **"A" = hem A+ hem A bildirilir** ("A+" yaparsan yalnızca A+) |
 | `max_active_signals` | 6 | Aynı anda en fazla aktif sinyal |
 | `max_portfolio_risk` | 3.0 | Açık sinyallerin toplam risk üst sınırı (%) — kalkan lotu buna göre küçültür |
+| `cooldown_hours` | 3 | Aynı enstrümanda dolmuş işlem kapandıktan sonra yeni sinyal için bekleme (saat; 0 = kapalı) |
 | `signal_valid_hours` | 12 | Bekleyen (girişi dolmamış) sinyalin geçerlilik süresi (saat); dolmuş pozisyon TP/SL'ye kadar açık |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
@@ -658,6 +659,17 @@ Sinyal, karar verildiği anda hâlâ geçerli mi diye bakılır (`engine/main.py
 - kalan risk < işlem riskinin %25'i → sinyal açılmaz, tarayıcıda not düşülür ("portföy risk limiti dolu — izleme"),
 - kalan risk işlem riskinden az → lot otomatik küçültülür (risk_usd de düşer), kartta ve tavsiyede yazar,
 - sinyal kartında "Toplam açık risk: %x / limit %y" satırı, `signals.json → portfolio` içinde özet.
+
+### Aynı enstrümanda bekleme (sinyal zinciri önleme)
+
+`config.json → cooldown_hours` (varsayılan **3 saat**, 0 = kapalı). Bir enstrümanda **dolmuş**
+işlem TP/stop/başabaş ile kapandıktan sonra o enstrümanda bu süre boyunca yeni sinyal açılmaz
+(`state.recent_closes` + `state.cooldown_left`; `perf.history` son kapanışları kullanır).
+Eskiden işlem kapanır kapanmaz aynı taramada (aynı saniyede) aynı enstrümanda yeni sinyal
+açılabiliyordu — ör. TP1'e değen BTC/ETH'te dakikalar içinde aynı seviyeden ikinci/üçüncü sinyal
+zinciri oluşup çoğu başabaşta (+0,1R) veya kaçırılmış (MISSED) bitiyordu. Kaçırılmış/süresi
+dolmuş sinyaller (giriş dolmadı) bekleme başlatmaz. Tarayıcıda "son işlem yeni kapandı — x saat
+bekleme" notu düşülür; geçmiş test (`backtest.py`) aynı kuralı uygular.
 
 ### Haber penceresi ve haber sonrası teyit
 

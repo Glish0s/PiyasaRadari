@@ -30,7 +30,8 @@ from util import read_json, write_json
 from sources import yahoo_bars, resample
 from indicators import ema
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
-from state import simulate_signal, counted_signal, update_performance, TERMINAL
+from state import (simulate_signal, counted_signal, update_performance, TERMINAL,
+                   cooldown_left)
 from main import build_signal, creation_filter, fresh_filter
 import newscal
 
@@ -233,6 +234,7 @@ def run(cfg, watchlist, root, verbose=True):
             "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
             "Geç kalmış kapısı (`fresh_filter`) canlıdaki gibi uygulanır: fiyat TP1'i geçmişse, limit giriş 1 ATR'dan uzaksa ya da kripto verisi bayatsa sinyal açılmaz (`fresh_skips`).",
             "Girişi dolmuş sinyal süre dolunca kapanmaz: TP veya stop olana kadar sonraki barlarla (veri sonuna kadar) izlenir — canlıdaki gibi (`sim_full`); yalnızca dolmamış limit sinyal `expires_at`ta EXPIRED olur (istatistiğe girmez).",
+            "Aynı enstrümanda dolmuş işlem kapandıktan sonra `cooldown_hours` (varsayılan 3 saat) yeni sinyal açılmaz — canlıdaki sinyal zinciri kuralı burada da uygulanır.",
         ],
         "errors": [],
     }
@@ -308,6 +310,7 @@ def run(cfg, watchlist, root, verbose=True):
     pol_sigs = {}
     pol_paper = {}
     paper_syms = set((cfg.get("paper") or {}).get("symbols") or [])
+    last_close = {}
 
     def all_open(t_now):
         res_ = []
@@ -396,6 +399,8 @@ def run(cfg, watchlist, root, verbose=True):
             fsk = out.setdefault("fresh_skips", {})
             fsk[kf] = int(fsk.get(kf, 0)) + 1
             continue
+        if cooldown_left(last_close, iid, t_now, cfg) > 0:
+            continue
         opens = all_open(t_now)
         if any(s.get("instrument") == iid and int(s.get("dir") or 0) == int(res["dir"]) for s in opens):
             continue
@@ -447,6 +452,9 @@ def run(cfg, watchlist, root, verbose=True):
             out["errors"].append(f"{iid} sim: {repr(e)[:110]}")
             continue
         d["open"].append(sig)
+        if (sig.get("filled") and sig.get("status") in ("TP1", "TP2", "TP3", "FULL", "SL")
+                and sig.get("closed_at")):
+            last_close[iid] = max(int(last_close.get(iid) or 0), int(sig["closed_at"]))
         out["coverage"][iid]["signals"] = int(out["coverage"][iid]["signals"]) + 1
         if counted_signal(sig):
             # --- politika taraması: AYNI sinyal (giriş/SL), farklı çıkış yönetimi ---

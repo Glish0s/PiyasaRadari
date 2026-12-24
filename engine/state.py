@@ -291,6 +291,49 @@ def counted_signal(sig):
     return sig.get("status") in TERMINAL and sig.get("r") is not None and bool(sig.get("filled"))
 
 
+def recent_closes(history):
+    """Enstrüman başına son DOLMUŞ işlem kapanış zamanı (TP/SL/FULL).
+
+    Dolmamış sinyaller (MISSED/EXPIRED/INVALID) sayılmaz — işlem açılmadı.
+    Aynı enstrümanda art arda sinyal yağmasını önleyen bekleme süresi bunu kullanır."""
+    out = {}
+    for h in history or []:
+        if not isinstance(h, dict) or h.get("filled") is False:
+            continue
+        if str(h.get("status") or "") not in ("TP1", "TP2", "TP3", "FULL", "SL"):
+            continue
+        iid = h.get("instrument")
+        try:
+            t = int(h.get("closed_at") or 0)
+        except Exception:  # noqa: BLE001
+            continue
+        if iid and t > out.get(iid, 0):
+            out[iid] = t
+    return out
+
+
+def cooldown_left(last_close, iid, now, cfg):
+    """Aynı enstrümanda yeni sinyal için kalan bekleme (saniye); 0 = serbest.
+
+    config: cooldown_hours (varsayılan 3, 0 = kapalı). Bir işlem TP/stop ile kapandıktan
+    sonra aynı enstrümanda bu süre boyunca yeni sinyal açılmaz (ör. TP1'in hemen ardından
+    aynı seviyeden ikinci sinyal zinciri oluşuyordu)."""
+    try:
+        hours = float((cfg or {}).get("cooldown_hours", 3.0) or 0.0)
+    except Exception:  # noqa: BLE001
+        hours = 3.0
+    if hours <= 0:
+        return 0
+    try:
+        t = int((last_close or {}).get(iid) or 0)
+    except Exception:  # noqa: BLE001
+        t = 0
+    if not t:
+        return 0
+    left = hours * 3600.0 - (int(now) - t)
+    return left if left > 0 else 0
+
+
 def recompute_perf(perf, records, now):
     """Tarihçe kayıtlarından istatistikleri yeniden kurar (sonuç düzeltmelerinden sonra).
 

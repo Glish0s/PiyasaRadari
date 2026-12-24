@@ -12,7 +12,7 @@ from sources import load_market, load_context, fine_bars
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, exits_key
 from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
-                    default_perf, counted_signal)
+                    default_perf, counted_signal, recent_closes, cooldown_left)
 from notify import notify_new, notify_event, notify_failure
 import snapshot
 import selftest
@@ -463,6 +463,9 @@ def main():
     active_keys = {(s.get("instrument"), s.get("dir")) for s in active}
     active_insts = {s.get("instrument") for s in active if s.get("instrument")}
     active_groups = {(s.get("group"), s.get("dir")) for s in active if s.get("group")}
+    # aynı enstrümanda sinyal zinciri olmasın: dolmuş işlem kapandıktan sonra kısa bir
+    # bekleme (config.cooldown_hours, varsayılan 3 sa) boyunca yeni sinyal açılmaz
+    last_close = recent_closes(perf.get("history"))
     created = []
     max_active = int(cfg.get("max_active_signals", 6) or 6)
     max_pr = float(cfg.get("max_portfolio_risk", 3.0) or 3.0)
@@ -485,6 +488,11 @@ def main():
         if res["id"] in active_insts:
             diag.setdefault("skipped", []).append(
                 f"{res['id']}: açık işlem var (TP/SL bekleniyor) — aynı enstrümanda yeni sinyal açılmaz")
+            continue
+        left_cd = cooldown_left(last_close, res["id"], now, cfg)
+        if left_cd > 0:
+            diag.setdefault("skipped", []).append(
+                f"{res['id']}: son işlem yeni kapandı — {left_cd / 3600.0:.1f} saat bekleme")
             continue
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:

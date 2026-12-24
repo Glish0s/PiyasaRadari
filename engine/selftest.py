@@ -223,6 +223,22 @@ def run():
             chk("guncel stop takip", float(gsig.get("cur_sl") or 0) > 100.0
                 and gsig.get("be_moved") and gsig.get("status") == "FILLED",
                 f"cur_sl={gsig.get('cur_sl')} be={gsig.get('be_moved')} durum={gsig.get('status')} ev={evg}")
+            # aynı enstrümanda sinyal zinciri önleme: dolmuş işlem kapandıktan sonra
+            # cooldown_hours boyunca yeni sinyal açılmaz; dolmamış (MISSED) sayılmaz
+            from state import recent_closes, cooldown_left
+            lc_hist = [
+                {"instrument": "XAUUSD", "filled": True, "status": "SL", "closed_at": now - 1800},
+                {"instrument": "XAGUSD", "filled": False, "status": "MISSED", "closed_at": now - 600},
+                {"instrument": "US500", "status": "FULL", "closed_at": now - 5 * 3600},
+            ]
+            lc = recent_closes(lc_hist)
+            cc = {"cooldown_hours": 3}
+            chk("ayni enstruman bekleme",
+                cooldown_left(lc, "XAUUSD", now, cc) > 0
+                and cooldown_left(lc, "XAGUSD", now, cc) == 0
+                and cooldown_left(lc, "US500", now, cc) == 0
+                and cooldown_left(lc, "XAUUSD", now, {"cooldown_hours": 0}) == 0,
+                f"{lc}")
             # açık sinyal doğrulaması: panelde "Pozisyon açık / TP yok" kalmış açık sinyal,
             # karar anından itibaren 15 dk yoluyla baştan ölçülünce TP1 yakalanır, panel tazelenir
             import verify as verify_mod
