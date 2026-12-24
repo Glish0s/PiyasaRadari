@@ -1,43 +1,47 @@
 {
- "ok": true,
+ "ok": false,
  "version": "1.0.0",
- "started": 1798073999,
- "errors": [],
- "warnings": [],
+ "started": 1798074060,
+ "errors": [
+  "selftest: vwa"
+ ],
+ "warnings": [
+  "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (65 olay)"
+ ],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.2,
-   "grade": "B",
+   "score": 54.1,
+   "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.53 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +2.24 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.5,
+   "score": 60.2,
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 41.7735 → tv 41.8495",
-    "Spot baz düzeltmesi uygulandı: +0.03 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 41.752 → tv 41.6985",
+    "Spot baz düzeltmesi uygulandı: +0.08 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.3,
-   "grade": "B",
+   "score": 52.4,
+   "grade": "C",
    "dir": 1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.9,
+   "score": 64.7,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -53,23 +57,23 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.9,
-   "grade": "B",
+   "score": 45.0,
+   "grade": "C",
    "dir": -1,
    "warnings": []
   },
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.7,
-   "grade": "B",
+   "score": 50.8,
+   "grade": "C",
    "dir": -1,
    "warnings": []
   },
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.4,
+   "score": 53.4,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -77,15 +81,15 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.7,
-   "grade": "C",
+   "score": 55.9,
+   "grade": "B",
    "dir": 1,
    "warnings": []
   },
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 52.0,
+   "score": 50.1,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -93,15 +97,15 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 46.0,
+   "score": 46.1,
    "grade": "C",
-   "dir": 1,
+   "dir": -1,
    "warnings": []
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.4,
+   "score": 51.5,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -109,16 +113,23 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.4,
-   "grade": "B",
+   "score": 53.2,
+   "grade": "C",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 24.8,
+ "notifications": [
+  {
+   "kind": "failure",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 38.5,
  "selftest": {
-  "ok": true,
+  "ok": false,
   "checks": [
    {
     "name": "ema uzunluk",
@@ -183,7 +194,7 @@
    {
     "name": "analiz sonucu",
     "ok": true,
-    "extra": "41.1"
+    "extra": "44.2"
    },
    {
     "name": "SL dogru tarafta",
@@ -233,7 +244,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798073999), ('TP1', 1798073999), ('TP2', 1798077599), ('TP3', 1798081199)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798074060), ('TP1', 1798074060), ('TP2', 1798077660), ('TP3', 1798081260)]"
    },
    {
     "name": "ince yol TP once",
@@ -243,7 +254,7 @@
    {
     "name": "saat basi sinyal ince bar",
     "ok": true,
-    "extra": "[('TP1', 1798071300)] durum=FULL"
+    "extra": "[('TP1', 1798074900)] durum=FULL"
    },
    {
     "name": "dolmus sinyal sureyle kapanmaz",
@@ -253,7 +264,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798073999)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798074060)]"
    },
    {
     "name": "acik sinyal dogrulama",
@@ -272,7 +283,7 @@
    },
    {
     "name": "vwap aralik",
-    "ok": true,
+    "ok": false,
     "extra": ""
    },
    {
@@ -366,7 +377,9 @@
     "extra": "2026-12-23/2026-12-23/None"
    }
   ],
-  "errors": []
+  "errors": [
+   "vwap aralik "
+  ]
  },
  "sources": {
   "tv": 11,
@@ -376,10 +389,10 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 2,
+  "news": 10,
   "news_ok": true
  },
- "finished": 1798074024,
+ "finished": 1798074098,
  "signals": {
   "active": 3,
   "created": 0,
