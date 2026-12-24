@@ -142,15 +142,18 @@ def _fix_for(text):
     if "twelvedata" in t or "twelve data" in t or "twelve_data" in t:
         return ("Twelve Data'ya ulaşılamadı. config.json → twelvedata_key alanındaki anahtarı kontrol et; "
                 "anahtar boşsa sistem Yahoo + yedek kaynaklarla çalışmaya devam eder.")
-    if "404" in t or t.startswith("tv:") or "tradingview" in t:
-        return ("TradingView fiyat kaynağı yanıt vermedi; motor Yahoo fiyatını kullanıyor, sinyallere etkisi yok. "
-                "Bir şey yapmana gerek yok.")
+    # "haber" kontrolü TradingView kontrolünden ÖNCE: yedek takvim mesajı "TradingView takvimi
+    # kullanıldı" içeriyor; aksi hâlde yanlışlıkla "TradingView fiyat kaynağı yanıt vermedi"
+    # açıklaması yazılıyordu.
     if "haber" in t and ("kullanıldı" in t or "kullanildi" in t):
         return ("Haber takvimi kaynağı geçici olarak yanıt vermedi; motor yedek takvimi kullandı, "
                 "haber penceresi aynen çalışır. Bir şey yapmana gerek yok.")
     if "haber" in t:
         return ("Haber takvimi alınamadı; sonraki taramada yeniden denenir. Sürerse Actions → Piyasa Radari → "
                 "son koşunun loglarında 'haber' satırına bak.")
+    if "404" in t or t.startswith("tv:") or "tradingview" in t:
+        return ("TradingView fiyat kaynağı yanıt vermedi; motor Yahoo fiyatını kullanıyor, sinyallere etkisi yok. "
+                "Bir şey yapmana gerek yok.")
     if "telegram" in t:
         return ("Telegram mesajı gitmedi. config.json → telegram_bot_token ve telegram_chat_id doğru mu kontrol et; "
                 "botu sohbete eklediğinden emin ol, sonra Actions → Piyasa Radari Test Bildirimi → Run workflow.")
@@ -202,7 +205,11 @@ def collect(root, cfg, day, now):
     trades = pp.get("trades") if isinstance(pp.get("trades"), list) else []
     opens = pp.get("open") if isinstance(pp.get("open"), list) else []
 
-    today_raw = [t for t in trades if d_start <= int(t.get("closed_at") or 0) < d_end]
+    # "Kapanan işlemler": yalnızca girişi DOLMUŞ (gerçekten açılmış) işlemler — girişi
+    # dolmadan kaçan/iptal olan sinyaller (MISSED/INVALID) işlem sayılmaz, listeye girmez
+    # (eskiden "0,00 $ — başabaş" satırı olarak kapanan işlemler arasında görünüyordu).
+    today_raw = [t for t in trades
+                 if t.get("filled") is not False and d_start <= int(t.get("closed_at") or 0) < d_end]
     today_count = len(today_raw)
     wins = sum(1 for t in today_raw if _outcome(t) == "win")
     losses = sum(1 for t in today_raw if _outcome(t) == "loss")

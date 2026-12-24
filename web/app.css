@@ -100,15 +100,22 @@ section { margin-bottom: 20px; }
 .ring-txt span { font-size: 9px; color: var(--muted); margin-top: 2px; letter-spacing: .3px; }
 
 /* ladder */
-.ladder { position: relative; height: 58px; margin: 12px 2px 4px; }
+.ladder { position: relative; height: 58px; margin: 12px 4px 4px; }
+.ladder.two { height: 82px; }
+.ladder.three { height: 106px; }
 .ld-track { position: absolute; left: 0; right: 0; top: 21px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #7f1d1d 0%, #3f3f46 45%, #14532d 100%); }
 .ld-zone { position: absolute; top: 16px; height: 16px; border-radius: 6px; background: rgba(56,189,248,.14); border: 1px dashed rgba(56,189,248,.45); }
-.ld-tick { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; width: 64px; }
-.ld-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 19px; border: 2px solid var(--bg); }
-.ld-tick.sl .ld-dot { background: var(--red); }
-.ld-tick.entry .ld-dot { background: var(--text); }
-.ld-tick.tp .ld-dot { background: var(--green); }
-.ld-lab { font-size: 9.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+.ld-dot { position: absolute; top: 19px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--bg); }
+.ld-dot.sl { background: var(--red); }
+.ld-dot.entry { background: var(--text); }
+.ld-dot.tp { background: var(--green); }
+.ld-info { position: absolute; top: 32px; width: 68px; display: flex; flex-direction: column; gap: 0; }
+.ld-info.mid { transform: translateX(-50%); align-items: center; text-align: center; }
+.ld-info.start { transform: none; align-items: flex-start; text-align: left; }
+.ld-info.end { transform: translateX(-100%); align-items: flex-end; text-align: right; }
+.ld-info.lane1 { top: 56px; }
+.ld-info.lane2 { top: 80px; }
+.ld-lab { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 .ld-px { font-size: 9.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }

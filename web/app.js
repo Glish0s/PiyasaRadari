@@ -300,10 +300,30 @@
       var v = d > 0 ? (Number(pr) - sl) / span : (sl - Number(pr)) / span;
       return Math.max(0, Math.min(100, v * 100));
     }
-    var ticks = '<div class="ld-tick sl" style="left:' + prog(sl).toFixed(1) + '%"><span class="ld-dot"></span><span class="ld-lab">SL</span><span class="ld-px">' + fmt(sl, dec) + '</span></div>';
-    ticks += '<div class="ld-tick entry" style="left:' + prog(sig.entry).toFixed(1) + '%"><span class="ld-dot"></span><span class="ld-lab">' + (sig.entry_type === "limit" ? "Limit" : "Giriş") + '</span><span class="ld-px">' + fmt(sig.entry, dec) + '</span></div>';
+    var items = [
+      { cls: "sl", lab: "SL", price: sl, pos: prog(sl) },
+      { cls: "entry", lab: sig.entry_type === "limit" ? "Limit" : "Giriş", price: sig.entry, pos: prog(sig.entry) }
+    ];
     tps.forEach(function (t, i) {
-      ticks += '<div class="ld-tick tp" style="left:' + prog(t.price).toFixed(1) + '%"><span class="ld-dot"></span><span class="ld-lab">' + esc(t.label || ("TP" + (i + 1))) + '</span><span class="ld-px">' + fmt(t.price, dec) + '</span></div>';
+      items.push({ cls: "tp", lab: t.label || ("TP" + (i + 1)), price: t.price, pos: prog(t.price) });
+    });
+    items.sort(function (a, b) { return a.pos - b.pos; });
+    // Etiketler kırpılmasın / üst üste binmesin: kenardaki etiket içe hizalanır
+    // (SL %0'da sola taşıp "338,76" gibi kesiliyordu), çakışanlar alt satıra (lane) iner.
+    var W = 20;   // etiket genişliği (~64px, yüzde olarak)
+    var lanes = [null, null, null];
+    var dots = "";
+    var infos = "";
+    items.forEach(function (it) {
+      var al = it.pos < 10 ? "start" : (it.pos > 90 ? "end" : "mid");
+      var x0 = al === "start" ? it.pos : (al === "end" ? it.pos - W : it.pos - W / 2);
+      var x1 = x0 + W;
+      var lane = 0;
+      while (lane < lanes.length - 1 && lanes[lane] !== null && x0 < lanes[lane][1] - 1.5) lane++;
+      lanes[lane] = [x0, x1];
+      dots += '<span class="ld-dot ' + it.cls + '" style="left:' + it.pos.toFixed(1) + '%"></span>';
+      infos += '<div class="ld-info ' + al + ' lane' + lane + '" style="left:' + it.pos.toFixed(1) + '%">' +
+        '<span class="ld-lab">' + esc(it.lab) + '</span><span class="ld-px">' + fmt(it.price, dec) + '</span></div>';
     });
     var zone = "";
     if (sig.entry_type === "limit" && Array.isArray(sig.entry_zone) && sig.entry_zone.length === 2) {
@@ -311,7 +331,8 @@
       var b = prog(Math.max(Number(sig.entry_zone[0]), Number(sig.entry_zone[1])));
       if (b - a > 1) zone = '<div class="ld-zone" style="left:' + a.toFixed(1) + '%;width:' + (b - a).toFixed(1) + '%"></div>';
     }
-    return '<div class="ladder">' + zone + '<div class="ld-track"></div>' + ticks + '</div>';
+    var extra = lanes[2] !== null ? " three" : (lanes[1] !== null ? " two" : "");
+    return '<div class="ladder' + extra + '">' + zone + '<div class="ld-track"></div>' + dots + infos + '</div>';
   }
 
   function localSettings() {
@@ -355,13 +376,14 @@
       var lab = stTxt[sig.status] || sig.status;
       statusChip = '<span class="chip ' + (sig.status === "SL" ? "bad" : "good") + '">' + esc(lab) + '</span>';
     }
-    var zoneTxt = "";
+    var zoneRow = "";
     if (sig.entry_type === "limit" && Array.isArray(sig.entry_zone) && sig.entry_zone.length === 2) {
-      zoneTxt = ' · bölge ' + fmt(sig.entry_zone[0], dec) + '–' + fmt(sig.entry_zone[1], dec);
+      zoneRow = '<div class="muted small" style="margin-top:3px">Bölge ' + fmt(sig.entry_zone[0], dec) +
+        '–' + fmt(sig.entry_zone[1], dec) + '</div>';
     }
     var grid = [];
     grid.push('<div class="pg"><div class="k">Giriş</div><div class="v">' + fmt(sig.entry, dec) +
-      '<span class="muted small"> ' + esc(sig.entry_type || "") + zoneTxt + '</span></div></div>');
+      '<span class="muted small"> ' + esc(sig.entry_type || "") + '</span></div>' + zoneRow + '</div>');
     grid.push('<div class="pg sl"><div class="k">SL</div><div class="v">' + fmt(sig.sl, dec) + '</div></div>');
     grid.push('<div class="pg"><div class="k">Risk</div><div class="v">' + fmt(sig.risk, dec) +
       ' <span class="muted small">(' + (Number(sig.entry) ? fmtPct(Number(sig.risk) / Number(sig.entry) * 100, 2) : "—") + ')</span></div></div>');
@@ -1150,11 +1172,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "21") {
-      fl.setAttribute("data-ver", "21");
+    if (fl && fl.getAttribute("data-ver") !== "22") {
+      fl.setAttribute("data-ver", "22");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 21';
+        'sürüm 22';
     }
   }
 

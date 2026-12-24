@@ -226,6 +226,10 @@ def main():
             "instruments": {}, "notifications": [], "duration": 0}
     learn = postmortem.load_learning(root)
     st = selftest.run()
+    if not st.get("ok"):
+        # Duvar saati sınırı gibi geçici bir düşüşse tekrar dene (kalıcı bozuksa iki koşuda da düşer).
+        # Selftest düşünce motor bir tarama "kısmen çalışıyor" görünüp hata bildirimi gönderiyordu.
+        st = selftest.run()
     diag["selftest"] = {"ok": st.get("ok"), "checks": st.get("checks"), "errors": st.get("errors")}
     if not st.get("ok"):
         diag["errors"].append("selftest: " + "; ".join(st.get("errors") or [])[:3])

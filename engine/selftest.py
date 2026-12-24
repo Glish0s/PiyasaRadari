@@ -444,6 +444,11 @@ def run():
                     f"{d23}/{d24}/{d12}")
             finally:
                 watch_mod.ROOT = old_root
+            # rapor "Hatalar ve çözümü": haber uyarısı doğru açıklamayı almalı (TradingView
+            # fiyat kaynağı açıklaması değil — metin "TradingView takvimi" içeriyor)
+            import daily_report as dr_mod
+            fx = dr_mod._fix_for("haber: FF yanıt vermedi — TradingView takvimi kullanıldı (62 olay)")
+            chk("rapor haber cozumu", "Haber takvimi" in fx and "TradingView fiyat" not in fx, fx[:70])
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])
