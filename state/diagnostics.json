@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798122808,
+ "started": 1798122868,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (66 olay)"
@@ -14,7 +14,7 @@
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +2.39 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.53 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,9 +22,9 @@
    "source": "tradingview",
    "score": 48.7,
    "grade": "C",
-   "dir": 1,
+   "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.00 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -38,7 +38,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 70.2,
+   "score": 69.6,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -86,7 +86,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 71.3,
+   "score": 68.2,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -97,12 +97,14 @@
    "score": 56.2,
    "grade": "B",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 1561.55 → tv 1559.93"
+   ]
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.7,
+   "score": 55.5,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -116,8 +118,16 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 38.7,
+ "notifications": [
+  {
+   "kind": "FILLED",
+   "id": "BTCUSD-L-1798118128",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 46.0,
  "selftest": {
   "ok": true,
   "checks": [
@@ -234,7 +244,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798122808), ('TP1', 1798122808), ('TP2', 1798126408), ('TP3', 1798130008)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798122868), ('TP1', 1798122868), ('TP2', 1798126468), ('TP3', 1798130068)]"
    },
    {
     "name": "ince yol TP once",
@@ -254,7 +264,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798122808)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798122868)]"
    },
    {
     "name": "guncel stop takip",
@@ -400,13 +410,16 @@
   "news": 8,
   "news_ok": true
  },
+ "fixes": [
+  "BTCUSD-L-1798118128 açık sinyal grafikle tazelendi: FILLED"
+ ],
  "skipped": [
   "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798122847,
+ "finished": 1798122914,
  "signals": {
   "active": 3,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
