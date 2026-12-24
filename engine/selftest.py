@@ -320,6 +320,24 @@ def run():
                 and abs(float(pp3["account"]["balance"]) - 5005.0) < 0.05
                 and "işlem kapandı" in ttxt and "SL başabaşa" not in ttxt,
                 f"n {pp3['stats'].get('n')} bakiye {pp3['account']['balance']} metin {ttxt}")
+            # girişi dolmayan sinyal (MISSED) kapanan işlem istatistiğine girmez
+            pcfg4 = {"paper": {"enabled": True, "account_size": 5000, "lots": 0.01,
+                               "symbols": ["XAUUSD"]}}
+            pp4 = paper_mod.default(pcfg4)
+            msig = {"id": "PT3", "instrument": "XAUUSD", "name": "Altin", "dir": 1,
+                    "entry": 2000.0, "sl": 1990.0, "invalid": 1985.0, "point_value": 100,
+                    "decimals": 2, "grade": "A", "status": "MISSED", "stage": 0,
+                    "filled": False, "filled_at": None, "created_at": now - 3600,
+                    "closed_at": now, "expires_at": now + 3600, "entry_type": "limit",
+                    "tps": [{"label": "TP1", "price": 2005.0, "r": 0.5, "portion": 1.0},
+                            {"label": "TP2", "price": 2020.0, "r": 2.0, "portion": 0.0},
+                            {"label": "TP3", "price": 2032.0, "r": 3.2, "portion": 0.0}]}
+            paper_mod.sync(pp4, pcfg4, {"PT3": dict(msig)}, {"XAUUSD": {"price": 2001.0}},
+                           now, None, send=False)
+            chk("kagit miss sayilmaz",
+                int((pp4.get("stats") or {}).get("n") or 0) == 0
+                and len(pp4.get("trades") or []) == 1,
+                f"n={(pp4.get('stats') or {}).get('n')} trades={len(pp4.get('trades') or [])}")
             # --- kayıp otopsisi: RSS okuma, stop avı ölçümü, geniş SL, kural ---
             import postmortem as pm_mod
             rss = ('<rss><channel>'

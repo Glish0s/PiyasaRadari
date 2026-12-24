@@ -199,6 +199,11 @@ def _sync_trade(t, sig, now, out):
 
 
 def _bump(stats, t):
+    """İstatistiğe ekler — yalnızca girişi dolmuş (gerçekten açılmış) işlemler sayılır;
+    girişi dolmadan kaçan/iptal olan sinyaller (MISSED/INVALID) kapanan işlem değildir
+    (eskiden "başabaş" olarak sayılıp kapanan işlem sayısını şişiriyordu)."""
+    if t.get("filled") is False:
+        return
     stats["n"] = int(stats.get("n", 0)) + 1
     pnl = float(t.get("pnl") or 0.0)
     stats["pnl"] = round(float(stats.get("pnl", 0.0)) + pnl, 2)
@@ -354,6 +359,16 @@ def sync(pp, cfg, live, markets, now, diag=None, send=True):
     pp.setdefault("open", [])
     pp.setdefault("trades", [])
     _fix_legacy_div(pp)
+    if not pp.get("stats_filled_only"):
+        # eski istatistik girişi dolmamış sinyalleri de (başabaş) sayıyordu → bir kez
+        # yalnızca dolmuş işlemlerden yeniden kur
+        st0 = {"n": 0, "wins": 0, "losses": 0, "be": 0, "pnl": 0.0, "gross_win": 0.0,
+               "gross_loss": 0.0, "best": 0.0, "worst": 0.0, "risk_sum": 0.0,
+               "win_rate": 0, "profit_factor": None}
+        for t_ in pp["trades"]:
+            _bump(st0, t_)
+        pp["stats"] = st0
+        pp["stats_filled_only"] = True
     if not pp.get("started"):
         pp["started"] = now
         start_ev = {"t": now, "kind": "START", "instrument": ",".join(a["symbols"]),
