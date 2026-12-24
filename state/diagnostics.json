@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798112968,
+ "started": 1798113028,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,7 +12,7 @@
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.27 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,13 +22,13 @@
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.02 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.00 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.2,
+   "score": 54.0,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 66.4,
+   "score": 65.3,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -84,7 +84,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 63.5,
+   "score": 65.2,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -100,7 +100,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.7,
+   "score": 52.2,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -114,8 +114,38 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 21.4,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "GBPUSD-S-1798047027",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "BTCUSD-L-1798113028",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "GBPUSD-S-1798047027",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-GBPUSD-S-1798047027",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 25.3,
  "selftest": {
   "ok": true,
   "checks": [
@@ -232,7 +262,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798112968), ('TP1', 1798112968), ('TP2', 1798116568), ('TP3', 1798120168)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798113028), ('TP1', 1798113028), ('TP2', 1798116628), ('TP3', 1798120228)]"
    },
    {
     "name": "ince yol TP once",
@@ -252,7 +282,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798112968)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798113028)]"
    },
    {
     "name": "guncel stop takip",
@@ -398,14 +428,16 @@
   "news": 1,
   "news_ok": true
  },
+ "fixes": [
+  "GBPUSD-S-1798047027 açık sinyal grafikle tazelendi: SL"
+ ],
  "skipped": [
-  "BTCUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme",
   "USDJPY: portföy risk limiti dolu (%3.0/%3.0) — izleme"
  ],
- "finished": 1798112990,
+ "finished": 1798113054,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
