@@ -1,5 +1,5 @@
 {
- "updated": 1798134521,
+ "updated": 1798134641,
  "reports": [
   {
    "id": "BTCUSD-L-1798125328",
@@ -325,9 +325,9 @@
    "created": 1798130441,
    "causes": [
     {
-     "code": "stop_hunt",
-     "label": "Stop avı (likidite süpürmesi)",
-     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.08R daha aleyhte gitti",
+     "code": "momentum_burst",
+     "label": "Ani momentum patlaması",
+     "detail": "3 saatte 0.61R aleyhte · stop barı 1.81 ATR",
      "weight": 4
     },
     {
@@ -337,8 +337,9 @@
      "weight": 2
     }
    ],
-   "primary": "stop_hunt",
+   "primary": "momentum_burst",
    "lessons": [
+    "Ters yöne ani momentum vardı (3 saatte 0.61R, stop barı 1.81 ATR): sinyal momentum barının karşısında açılmış.",
     "ADX(H1) 16.3 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
    "metrics": {
@@ -353,22 +354,22 @@
     "mfe_r": 0.37,
     "mae_r": -0.46,
     "bars_n": 523,
-    "after_n": 0,
-    "dxy_chg_pct": -0.17,
+    "after_n": 1,
+    "dxy_chg_pct": -0.2,
     "atr_fill": 0.089679,
     "risk_atr": 2.45,
-    "adv3_r": -0.02,
-    "stopbar_atr": 0.3,
-    "day_chg_pct": 0.09,
+    "adv3_r": 0.61,
+    "stopbar_atr": 1.81,
+    "day_chg_pct": 0.0,
     "rsi_fill": 63.4,
     "adx_fill": 16.3,
     "ema20_dist_atr": 1.0,
     "d1_dir": 1,
     "h4_dir": 1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": 0.08,
-    "reverted_bars": 1,
-    "favorable_after_r": 0.08,
+    "continued_r": 0.0,
+    "reverted_bars": null,
+    "favorable_after_r": 0.0,
     "counterfactual": [
      {
       "sl_r": 1.25,
@@ -538,9 +539,22 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
-   "guards": [],
-   "phase": "new",
+   "enrich_tries": 1,
+   "guards": [
+    {
+     "kind": "score_bump",
+     "instrument": "USDJPY",
+     "dir": 1,
+     "bump": 4,
+     "hours": 12,
+     "until": 1798177841,
+     "why": "ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa)",
+     "id": "USDJPY-L-1798114408:score_bump:USDJPY:1::4",
+     "created": 1798134641,
+     "source": "USDJPY-L-1798114408"
+    }
+   ],
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "USDJPY-L-1798114408",
