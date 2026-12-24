@@ -157,6 +157,19 @@ def run():
             ks = [k for k, _ in ev2]
             chk("ince yol TP once", "TP1" in ks and sig2.get("r") is not None and sig2["r"] > 0.0,
                 f"{ks} r={sig2.get('r')} durum={sig2.get('status')}")
+            # saat başına denk gelen yeni sinyalde ilk saatlik ince barlar atlanmaz
+            # (last_bar_t == created_at == HH:00 → eski-H1 atlama kuralı uygulanmamalı)
+            hb = int(now // 3600) * 3600
+            zsig = {"id": "S6", "dir": 1, "entry": 100.0, "sl": 98.0, "invalid": 97.5,
+                    "risk": 2.0, "tps": [{"label": "TP1", "price": 102.0, "r": 1.0, "portion": 1.0},
+                                         {"label": "TP2", "price": 104.0, "r": 2.0, "portion": 0.0},
+                                         {"label": "TP3", "price": 106.4, "r": 3.2, "portion": 0.0}],
+                    "portions": [1.0, 0.0, 0.0], "status": "FILLED", "stage": 0, "filled": True,
+                    "filled_at": hb, "last_bar_t": hb, "created_at": hb, "expires_at": hb + 3600}
+            zfine = [{"t": hb + 900, "o": 100.2, "h": 102.4, "l": 100.1, "c": 102.2, "v": 1.0}]
+            evz = simulate_signal(zsig, [], 102.2, hb + 1200, fine=zfine)
+            chk("saat basi sinyal ince bar", "TP1" in [k for k, _ in evz],
+                f"{evz} durum={zsig.get('status')}")
             # süre dolumu: girişi dolmuş pozisyon TP veya stop olmadan süreyle kapanmaz;
             # girişi dolmamış limit sinyal expires_at'ta EXPIRED olur (r yok, sayılmaz)
             xsig = {"id": "S4", "dir": 1, "entry": 100.0, "sl": 98.0, "invalid": 97.5,

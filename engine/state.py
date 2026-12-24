@@ -100,8 +100,12 @@ def simulate_signal(sig, bars, price, now, fine=None, live=None):
         if sig.get("fine_on"):
             lt = last_t
         else:
-            if last_t and last_t % 3600 == 0:
-                lt = last_t + 3600 - 1   # eski sinyal: son işlenen H1 saatini atla (tekrar yok)
+            # Eski (H1 ile izlenen) sinyal: last_bar_t son işlenen H1 barının başlangıcıdır
+            # (created_at'ından sonradır) → o saatin ince barları atlanır (tekrar yok).
+            # Saat başına denk gelen YENİ sinyalde last_bar_t == created_at'tir; o saat
+            # atlanmamalı (yoksa ilk saatin 15 dk barları kaçar — selftest saat başında düşerdi).
+            if last_t and last_t % 3600 == 0 and last_t > created:
+                lt = last_t + 3600 - 1
             else:
                 lt = last_t or created
             lt = max(lt, int(now) - 2 * 86400)
