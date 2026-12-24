@@ -1,8 +1,10 @@
 {
- "ok": true,
+ "ok": false,
  "version": "1.0.0",
- "started": 1798070339,
- "errors": [],
+ "started": 1798070400,
+ "errors": [
+  "selftest: inc"
+ ],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (65 olay)"
  ],
@@ -10,27 +12,27 @@
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.2,
-   "grade": "C",
+   "score": 58.8,
+   "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +2.35 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.06 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.2,
-   "grade": "C",
+   "score": 58.5,
+   "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.02 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.2,
+   "score": 57.9,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -38,7 +40,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.6,
+   "score": 63.0,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -54,52 +56,12 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.3,
-   "grade": "C",
+   "score": 58.7,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "GBPUSD": {
-   "ok": true,
-   "source": "tradingview",
-   "score": 54.8,
-   "grade": "C",
-   "dir": -1,
-   "warnings": []
-  },
-  "USDJPY": {
-   "ok": true,
-   "source": "tradingview",
-   "score": 56.6,
-   "grade": "B",
-   "dir": 1,
-   "warnings": []
-  },
-  "AUDUSD": {
-   "ok": true,
-   "source": "tradingview",
-   "score": 48.1,
-   "grade": "C",
-   "dir": 1,
-   "warnings": []
-  },
-  "BTCUSD": {
-   "ok": true,
-   "source": "binance",
-   "score": 49.1,
-   "grade": "C",
-   "dir": 1,
-   "warnings": []
-  },
-  "ETHUSD": {
-   "ok": true,
-   "source": "binance",
-   "score": 47.5,
-   "grade": "C",
-   "dir": -1,
-   "warnings": []
-  },
-  "USOIL": {
    "ok": true,
    "source": "tradingview",
    "score": 59.5,
@@ -107,19 +69,66 @@
    "dir": -1,
    "warnings": []
   },
+  "USDJPY": {
+   "ok": true,
+   "source": "tradingview",
+   "score": 57.7,
+   "grade": "B",
+   "dir": 1,
+   "warnings": []
+  },
+  "AUDUSD": {
+   "ok": true,
+   "source": "tradingview",
+   "score": 51.3,
+   "grade": "C",
+   "dir": -1,
+   "warnings": []
+  },
+  "BTCUSD": {
+   "ok": true,
+   "source": "binance",
+   "score": 52.7,
+   "grade": "C",
+   "dir": 1,
+   "warnings": []
+  },
+  "ETHUSD": {
+   "ok": true,
+   "source": "binance",
+   "score": 47.4,
+   "grade": "C",
+   "dir": 1,
+   "warnings": []
+  },
+  "USOIL": {
+   "ok": true,
+   "source": "tradingview",
+   "score": 53.1,
+   "grade": "C",
+   "dir": -1,
+   "warnings": []
+  },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.2,
-   "grade": "A",
+   "score": 55.5,
+   "grade": "B",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 28.8,
+ "notifications": [
+  {
+   "kind": "failure",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 26.6,
  "selftest": {
-  "ok": true,
+  "ok": false,
   "checks": [
    {
     "name": "ema uzunluk",
@@ -234,12 +243,12 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798070339), ('TP1', 1798070339), ('TP2', 1798073939), ('TP3', 1798077539)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798070400), ('TP1', 1798070400), ('TP2', 1798074000), ('TP3', 1798077600)]"
    },
    {
     "name": "ince yol TP once",
-    "ok": true,
-    "extra": "['TP1', 'SL'] r=0.3 durum=SL"
+    "ok": false,
+    "extra": "[] r=None durum=FILLED"
    },
    {
     "name": "dolmus sinyal sureyle kapanmaz",
@@ -249,7 +258,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798070339)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798070400)]"
    },
    {
     "name": "acik sinyal dogrulama",
@@ -362,7 +371,9 @@
     "extra": "2026-12-23/2026-12-23/None"
    }
   ],
-  "errors": []
+  "errors": [
+   "ince yol TP once [] r=None durum=FILLED"
+  ]
  },
  "sources": {
   "tv": 11,
@@ -375,7 +386,7 @@
   "news": 13,
   "news_ok": true
  },
- "finished": 1798070368,
+ "finished": 1798070426,
  "signals": {
   "active": 3,
   "created": 0,
