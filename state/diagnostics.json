@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798130682,
+ "started": 1798130742,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (69 olay)"
@@ -10,35 +10,35 @@
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.3,
+   "score": 52.1,
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.76 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +1.95 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.1,
+   "score": 51.3,
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.02 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.06 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.7,
-   "grade": "B",
+   "score": 61.9,
+   "grade": "A",
    "dir": 1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 74.2,
+   "score": 68.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -46,7 +46,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 48.4,
+   "score": 48.7,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -54,7 +54,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 44.2,
+   "score": 43.0,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -62,7 +62,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.5,
+   "score": 48.1,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -70,7 +70,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 70.3,
+   "score": 68.8,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -78,7 +78,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.8,
+   "score": 50.1,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -86,7 +86,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 60.8,
+   "score": 60.9,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -94,15 +94,17 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 60.4,
+   "score": 59.4,
    "grade": "B",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 1583.57 → tv 1581.6"
+   ]
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.5,
+   "score": 56.0,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -110,14 +112,36 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 45.4,
+   "score": 45.1,
    "grade": "C",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 44.9,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "BTCUSD-L-1798125328",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "BTCUSD-L-1798125328",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-BTCUSD-L-1798125328",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 33.3,
  "selftest": {
   "ok": true,
   "checks": [
@@ -234,7 +258,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798130682), ('TP1', 1798130682), ('TP2', 1798134282), ('TP3', 1798137882)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798130742), ('TP1', 1798130742), ('TP2', 1798134342), ('TP3', 1798137942)]"
    },
    {
     "name": "ince yol TP once",
@@ -254,7 +278,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798130682)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798130742)]"
    },
    {
     "name": "guncel stop takip",
@@ -400,13 +424,17 @@
   "news": 8,
   "news_ok": true
  },
- "skipped": [
-  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ "fixes": [
+  "BTCUSD-L-1798125328 açık sinyal grafikle tazelendi: SL"
  ],
- "finished": 1798130726,
+ "skipped": [
+  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "US100: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1798130775,
  "signals": {
-  "active": 3,
+  "active": 2,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
