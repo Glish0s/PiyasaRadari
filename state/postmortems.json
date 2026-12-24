@@ -1,5 +1,5 @@
 {
- "updated": 1798130921,
+ "updated": 1798134042,
  "reports": [
   {
    "id": "BTCUSD-L-1798125328",
@@ -23,6 +23,12 @@
    "created": 1798130742,
    "causes": [
     {
+     "code": "stop_hunt",
+     "label": "Stop avı (likidite süpürmesi)",
+     "detail": "Stop sonrası fiyat 1 barda girişin kâr tarafına döndü; en fazla 0.00R daha aleyhte gitti",
+     "weight": 4
+    },
+    {
      "code": "dir_against_d1",
      "label": "D1 trendine karşı işlem",
      "detail": "D1 trendi aşağı (EMA50/EMA200 (D1)); sinyal LONG idi",
@@ -35,7 +41,7 @@
      "weight": 2
     }
    ],
-   "primary": "dir_against_d1",
+   "primary": "stop_hunt",
    "lessons": [
     "Kurulum D1 trendine karşıydı; trende karşı kurgularda skor eşiği yükseltilmeli."
    ],
@@ -51,23 +57,42 @@
     "mfe_r": 0.35,
     "mae_r": -0.48,
     "bars_n": 720,
-    "after_n": 0,
-    "dxy_chg_pct": -0.01,
+    "after_n": 1,
+    "dxy_chg_pct": -0.04,
     "atr_fill": 450.49194,
     "risk_atr": 2.4,
-    "adv3_r": -1.25,
+    "adv3_r": -1.19,
     "stopbar_atr": 0.05,
-    "day_chg_pct": 5.93,
+    "day_chg_pct": 5.79,
     "rsi_fill": 82.4,
     "adx_fill": 34.0,
     "ema20_dist_atr": 3.52,
     "d1_dir": -1,
     "h4_dir": 1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": null,
-    "reverted_bars": null,
-    "favorable_after_r": null,
-    "counterfactual": [],
+    "continued_r": 0.0,
+    "reverted_bars": 1,
+    "favorable_after_r": 0.29,
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 48234.65571,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 47963.986852,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 47422.649136,
+      "survives": true,
+      "tp1_bar": null
+     }
+    ],
     "news_cal": [
      {
       "t": 1798128000,
@@ -217,7 +242,7 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
+   "enrich_tries": 1,
    "guards": [
     {
      "kind": "block_setup",
@@ -232,7 +257,7 @@
      "source": "BTCUSD-L-1798125328"
     }
    ],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "BTCUSD-L-1798125328",
