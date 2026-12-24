@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798124848,
+ "started": 1798124909,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (65 olay)"
@@ -14,24 +14,23 @@
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.38 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.13 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 45.4,
+   "score": 46.5,
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 42.851 → tv 42.779",
-    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.14 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.3,
+   "score": 61.9,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -55,7 +54,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 48.2,
+   "score": 48.8,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -71,7 +70,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.9,
+   "score": 58.8,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -95,7 +94,7 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 63.4,
+   "score": 65.1,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -117,8 +116,23 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 38.0,
+ "notifications": [
+  {
+   "kind": "TP1",
+   "id": "ETHUSD-L-1798120228",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP1",
+   "id": "P-ETHUSD-L-1798120228",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 27.3,
  "selftest": {
   "ok": true,
   "checks": [
@@ -235,7 +249,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798124848), ('TP1', 1798124848), ('TP2', 1798128448), ('TP3', 1798132048)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798124909), ('TP1', 1798124909), ('TP2', 1798128509), ('TP3', 1798132109)]"
    },
    {
     "name": "ince yol TP once",
@@ -255,7 +269,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798124848)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798124909)]"
    },
    {
     "name": "guncel stop takip",
@@ -401,14 +415,18 @@
   "news": 8,
   "news_ok": true
  },
+ "fixes": [
+  "ETHUSD-L-1798120228 açık sinyal grafikle tazelendi: TP1"
+ ],
  "skipped": [
-  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "ETHUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1.586,21 · TP1 1.585,77)",
   "US100: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798124886,
+ "finished": 1798124936,
  "signals": {
-  "active": 3,
+  "active": 2,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
