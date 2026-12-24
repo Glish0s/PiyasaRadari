@@ -47,10 +47,10 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 | Kaynak | Ne sağlar | Rol |
 |---|---|---|
 | **TradingView** (`engine/tvws.py` WebSocket + `tv_quote` anlık fiyat) | OANDA/BINANCE/TVC sembollerinin H1 + D1 mumları ve 15 dk barları (M15 → M30), anlık fiyat (scanner) | **Önce TradingView denenir**; WebSocket `resolve_symbol` ile sembolü çözer, `create_series` reddedilirse ("unknown symbol id") **Yahoo'ya düşülür**; anlık fiyat her taramada kullanılır (aşağıya bak) |
-| **Binance** (kline API) | BTC/ETH saatlik + günlük + 15 dk | **Kripto ana veri** (TradingView'daki BINANCE grafiğiyle aynı borsa) |
+| **Binance** (kline API) | BTC/ETH saatlik + günlük + 15 dk | Kripto veri kaynağı (BTCUSD/ETHUSD sistemden kaldırıldı; kaynak kodda destek olarak durur) |
 | **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) + 15 dk OHLCV, anlık fiyat | **Yedek** (gecikmeli ~10-15 dk; çerezli oturum, query1 + query2, tempolu + 429 yeniden deneme) |
 | **Twelve Data** (isteğe bağlı ücretsiz anahtar) | XAU/USD, XAG/USD, NDX, SPX, DJI, FX, BTC/USD, ETH/USD, WTI, DXY için H1 + D1 + 15 dk | TradingView + Yahoo da olmazsa yedek (`config.json → twelvedata_key`) |
-| **Coinbase Exchange API** | BTC/ETH saatlik + günlük; **PAXG-USD = altın tokeni** (24/7, H1 + günlük) | Kripto yedeği + **altın yedeği** |
+| **Coinbase Exchange API** | BTC/ETH saatlik + günlük; **PAXG-USD = altın tokeni** (24/7, H1 + günlük) | **Altın yedeği** (+ kripto desteği) |
 | **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** (tüm altın/gümüş seviyeleri spot referansına hizalanır) |
 | **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği (düşük çözünürlük modu) |
 | **Stooq** | Günlük OHLC CSV | Son çare yedek (düşük çözünürlük modu) |
@@ -657,7 +657,7 @@ Sinyal, karar verildiği anda hâlâ geçerli mi diye bakılır (`engine/main.py
   yazar.
 - **Limit giriş fiyattan çok uzaksa** (`config.quality.max_entry_atr`, varsayılan 1.0 ATR) sinyal
   açılmaz: giriş için 1 ATR'den büyük geri çekilme beklemek "geç sinyal" olur.
-- **Veri bayatsa** (24 saat açık kriptoda son kapanmış H1 mum `quality.max_data_age_min`,
+- **Veri bayatsa** (24 saat açık piyasada son kapanmış H1 mum `quality.max_data_age_min`,
   varsayılan 135 dk'dan eskiyse) sinyal açılmaz.
 - **Geçmiş test de aynı kapıyı uygular**: `engine/backtest.py` `fresh_filter`'ı karar anındaki
   fiyatla çağırır; elenen sinyaller `fresh_skips` (tp1 / atr / stale) sayaçlarında toplanır —

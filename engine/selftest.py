@@ -257,6 +257,19 @@ def run():
                 and abs(float(vsig.get("r") or 0) - 0.5) < 0.01
                 and abs(float(vsig.get("exit") or 0) - 101.0) < 1e-6,
                 f"{vks} durum={vsig.get('status')} r={vsig.get('r')} exit={vsig.get('exit')}")
+            # TP1 tuttu → TP2 → TP3: kısmi paylar (%30/%40/%30) sırayla kapanır, R toplamı
+            wsig = tp1_sig("S-TP1C", now - 9000)
+            wfine = [
+                {"t": now - 8100, "o": 100.0, "h": 101.4, "l": 99.8, "c": 101.2, "v": 1.0},
+                {"t": now - 7200, "o": 101.2, "h": 104.4, "l": 101.5, "c": 104.2, "v": 1.0},
+                {"t": now - 6300, "o": 104.2, "h": 106.8, "l": 105.0, "c": 106.6, "v": 1.0},
+            ]
+            wev = simulate_signal(wsig, [], 106.6, now - 5400, fine=wfine)
+            wks = [k for k, _ in wev]
+            chk("tp1 tp2 tp3 kismi",
+                wks == ["TP1", "TP2", "TP3"] and wsig.get("status") == "TP3"
+                and abs(float(wsig.get("r") or 0) - 1.91) < 0.02,
+                f"{wks} durum={wsig.get('status')} r={wsig.get('r')}")
             # açık sinyal doğrulaması: panelde "Pozisyon açık / TP yok" kalmış açık sinyal,
             # karar anından itibaren 15 dk yoluyla baştan ölçülünce TP1 yakalanır, panel tazelenir
             import verify as verify_mod
