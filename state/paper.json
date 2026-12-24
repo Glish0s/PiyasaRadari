@@ -1,11 +1,11 @@
 {
- "updated": 1798136981,
+ "updated": 1798137041,
  "started": 1797686621,
  "account": {
   "start": 5000.0,
-  "balance": 5143.07,
-  "equity": 5142.14,
-  "float": -0.93,
+  "balance": 5142.71,
+  "equity": 5142.12,
+  "float": -0.59,
   "lots": 0.01,
   "leverage": 100,
   "symbols": [
@@ -24,74 +24,10 @@
    "DXY"
   ],
   "currency": "USD",
-  "open_count": 2,
-  "note": "Tek hedef: tüm pozisyon TP1'de kapanır (0.01 lot sabit; kısmi pay yok). 1 lot = 1 birim · kaldıraç 1:100 · P&L spread/komisyon hariçtir."
+  "open_count": 1,
+  "note": "Tek hedef: tüm pozisyon TP1'de kapanır (0.01 lot sabit; kısmi pay yok). 1 lot = 100000 birim · kaldıraç 1:100 · P&L spread/komisyon hariçtir."
  },
  "open": [
-  {
-   "id": "P-ETHUSD-L-1798126301",
-   "signal_id": "ETHUSD-L-1798126301",
-   "instrument": "ETHUSD",
-   "name": "Ethereum / Dolar",
-   "tv": "BINANCE:ETHUSDT",
-   "dir": 1,
-   "dir_label": "LONG",
-   "grade": "A",
-   "score": 63.6,
-   "setup": "REVERSAL",
-   "lots": 0.01,
-   "point_value": 1.0,
-   "pnl_div": null,
-   "decimals": 2,
-   "entry": 1587.72,
-   "sl": 1551.68,
-   "invalid": 1560.69,
-   "tps": [
-    {
-     "label": "TP1",
-     "price": 1606.05,
-     "r": 0.51,
-     "portion": 1.0
-    },
-    {
-     "label": "TP2",
-     "price": 1659.8,
-     "r": 2.0,
-     "portion": 0.0
-    },
-    {
-     "label": "TP3",
-     "price": 1711.08,
-     "r": 3.42,
-     "portion": 0.0
-    }
-   ],
-   "risk_px": 36.039999999999964,
-   "risk_usd": 0.36,
-   "created_at": 1798126301,
-   "expires_at": 1798169501,
-   "status": "FILLED",
-   "stage": 0,
-   "filled": true,
-   "filled_at": 1798126301,
-   "pnl": 0.0,
-   "closed": false,
-   "closed_at": null,
-   "exit": null,
-   "cur_price": 1557.11,
-   "float_usd": -0.31,
-   "r": null,
-   "mf_r": 0.061,
-   "ma_r": -0.849,
-   "mf_usd": 0.0,
-   "ma_usd": 0.0,
-   "events": [],
-   "portions": [
-    1.0,
-    0.0,
-    0.0
-   ]
-  },
   {
    "id": "P-USDJPY-L-1798130441",
    "signal_id": "USDJPY-L-1798130441",
@@ -142,8 +78,8 @@
    "closed": false,
    "closed_at": null,
    "exit": null,
-   "cur_price": 161.869,
-   "float_usd": -0.62,
+   "cur_price": 161.873,
+   "float_usd": -0.59,
    "r": null,
    "mf_r": 0.0,
    "ma_r": -0.738,
@@ -6466,6 +6402,70 @@
     0.0
    ],
    "duration_h": 1.2
+  },
+  {
+   "id": "P-ETHUSD-L-1798126301",
+   "signal_id": "ETHUSD-L-1798126301",
+   "instrument": "ETHUSD",
+   "name": "Ethereum / Dolar",
+   "tv": "BINANCE:ETHUSDT",
+   "dir": 1,
+   "dir_label": "LONG",
+   "grade": "A",
+   "score": 63.6,
+   "setup": "REVERSAL",
+   "lots": 0.01,
+   "point_value": 1.0,
+   "pnl_div": null,
+   "decimals": 2,
+   "entry": 1587.72,
+   "sl": 1551.68,
+   "invalid": 1560.69,
+   "tps": [
+    {
+     "label": "TP1",
+     "price": 1606.05,
+     "r": 0.51,
+     "portion": 1.0
+    },
+    {
+     "label": "TP2",
+     "price": 1659.8,
+     "r": 2.0,
+     "portion": 0.0
+    },
+    {
+     "label": "TP3",
+     "price": 1711.08,
+     "r": 3.42,
+     "portion": 0.0
+    }
+   ],
+   "risk_px": 36.039999999999964,
+   "risk_usd": 0.36,
+   "created_at": 1798126301,
+   "expires_at": 1798169501,
+   "status": "SL",
+   "stage": 0,
+   "filled": true,
+   "filled_at": 1798126301,
+   "pnl": -0.36,
+   "closed": true,
+   "closed_at": 1798136100,
+   "exit": 1551.68,
+   "cur_price": 1557.11,
+   "float_usd": -0.31,
+   "r": -1.0,
+   "mf_r": 0.061,
+   "ma_r": -1.008,
+   "mf_usd": 0.02,
+   "ma_usd": -0.36,
+   "portions": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "duration_h": 2.7
   }
  ],
  "events": [
@@ -9262,21 +9262,31 @@
    "trade_id": "P-BTCUSD-L-1798125328",
    "instrument": "BTCUSD",
    "trade_line": "BTCUSD LONG 0.01 lot · giriş 49.588,0 · SL 48.505,3\nTP1 50.129,3 · TP2 51.753,4 · TP3 53.052,6"
+  },
+  {
+   "kind": "SL",
+   "t": 1798136100,
+   "price": 1551.68,
+   "pnl": -0.36,
+   "text": "STOP · Kalan %100 kapatıldı @ 1.551,68",
+   "trade_id": "P-ETHUSD-L-1798126301",
+   "instrument": "ETHUSD",
+   "trade_line": "ETHUSD LONG 0.01 lot · giriş 1.587,72 · SL 1.551,68\nTP1 1.606,05 · TP2 1.659,80 · TP3 1.711,08"
   }
  ],
  "stats": {
-  "n": 73,
+  "n": 74,
   "wins": 57,
-  "losses": 16,
+  "losses": 17,
   "be": 0,
-  "pnl": 143.07,
+  "pnl": 142.71,
   "gross_win": 216.99,
-  "gross_loss": 73.92,
+  "gross_loss": 74.28,
   "best": 22.31,
   "worst": -36.28,
-  "risk_sum": 752.87,
-  "win_rate": 0.781,
-  "profit_factor": 2.94
+  "risk_sum": 753.23,
+  "win_rate": 0.77,
+  "profit_factor": 2.92
  },
  "usd_div_fixed": true,
  "stats_filled_only": true
