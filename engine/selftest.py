@@ -18,13 +18,20 @@ def synth(n=700, start=100.0, seed=7, trend=0.002):
     random.seed(seed)
     bars = []
     px = start
+    # Son bar her zaman (geçmişteki en yakın) 12:00 UTC'ye sabitlenir: testlerin duvar
+    # saatine (saat başı / gece yarısı sınırlarına) bağlı kalmaması için. Örneğin günlük
+    # VWAP son UTC gününün barlarından hesaplanır; eskiden 01:00–02:00 UTC arasında son
+    # güne tek bar düşüyor, session_vwap None dönüyor ve "vwap aralik" kontrolü düşüyordu.
     now = int(time.time())
+    end = (now // 86400) * 86400 + 12 * 3600
+    if end > now:
+        end -= 86400
     for i in range(n):
         drift = trend * math.sin(i / 40.0)
         px = max(1e-6, px * (1 + drift + random.uniform(-0.004, 0.004)))
         hi = px * (1 + random.uniform(0.0005, 0.003))
         lo = px * (1 - random.uniform(0.0005, 0.003))
-        bars.append({"t": now - (n - i) * 3600, "o": px * (1 + random.uniform(-0.001, 0.001)),
+        bars.append({"t": end - (n - 1 - i) * 3600, "o": px * (1 + random.uniform(-0.001, 0.001)),
                      "h": hi, "l": lo, "c": px, "v": random.uniform(100, 1000)})
     return bars
 
@@ -227,7 +234,14 @@ def run():
                     f"{vp['val']:.2f}/{vp['poc']:.2f}/{vp['vah']:.2f}" if vp else None)
                 lo_all = min(b["l"] for b in bars)
                 hi_all = max(b["h"] for b in bars)
-                chk("vwap aralik", of.get("vwap") is not None and lo_all <= of["vwap"] <= hi_all)
+                # son UTC gününde tek bar varsa (gece yarısı sınırı) oturum VWAP'ı None olabilir
+                last_day = time.strftime("%Y-%m-%d", time.gmtime(bars[-1]["t"]))
+                n_last = sum(1 for b in bars
+                             if time.strftime("%Y-%m-%d", time.gmtime(b["t"])) == last_day)
+                vw = of.get("vwap")
+                chk("vwap aralik",
+                    (vw is None and n_last < 2) or (vw is not None and lo_all <= vw <= hi_all),
+                    f"vwap={vw} n_last={n_last}")
                 chk("fvg/ob calisti", isinstance(of.get("fvg"), list) and isinstance(of.get("ob"), list))
                 chk("sweep calisti", isinstance(of.get("sweep"), dict) and "bull" in of["sweep"])
             # --- haber sonrası teyit ---
