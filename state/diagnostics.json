@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798122569,
+ "started": 1798122628,
  "errors": [],
  "warnings": [
   "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (66 olay)"
@@ -10,35 +10,36 @@
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.9,
+   "score": 45.0,
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -1.44 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -1.82 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.2,
+   "score": 48.4,
    "grade": "C",
    "dir": 1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.05 (kaynak → canlı spot)"
+    "tv fiyat farkı: yahoo 42.397 → tv 42.443",
+    "Spot baz düzeltmesi uygulandı: +0.00 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.4,
-   "grade": "A",
+   "score": 56.9,
+   "grade": "B",
    "dir": 1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 67.6,
+   "score": 68.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -54,7 +55,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 45.7,
+   "score": 46.3,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -62,7 +63,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.0,
+   "score": 49.9,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -70,7 +71,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.7,
+   "score": 57.9,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -86,7 +87,7 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 67.3,
+   "score": 69.9,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -94,15 +95,17 @@
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 55.8,
+   "score": 56.2,
    "grade": "B",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 1560.9 → tv 1558.68"
+   ]
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.1,
+   "score": 58.0,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -116,8 +119,16 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 36.4,
+ "notifications": [
+  {
+   "kind": "FILLED",
+   "id": "ETHUSD-L-1798120228",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 35.9,
  "selftest": {
   "ok": true,
   "checks": [
@@ -234,7 +245,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798122569), ('TP1', 1798122569), ('TP2', 1798126169), ('TP3', 1798129769)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798122628), ('TP1', 1798122628), ('TP2', 1798126228), ('TP3', 1798129828)]"
    },
    {
     "name": "ince yol TP once",
@@ -254,7 +265,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798122569)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798122628)]"
    },
    {
     "name": "guncel stop takip",
@@ -400,14 +411,16 @@
   "news": 8,
   "news_ok": true
  },
- "skipped": [
-  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "US100: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ "fixes": [
+  "ETHUSD-L-1798120228 açık sinyal grafikle tazelendi: FILLED"
  ],
- "finished": 1798122605,
+ "skipped": [
+  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1798122664,
  "signals": {
   "active": 3,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
