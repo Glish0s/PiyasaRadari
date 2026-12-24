@@ -1,5 +1,5 @@
 {
- "updated": 1798142501,
+ "updated": 1798142562,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -282,7 +282,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.931,
+   "price": 161.93,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -341,7 +341,7 @@
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 48273.3,
+   "price": 48286.0,
    "decimals": 1,
    "dir": 1,
    "bias": "AL",
@@ -389,11 +389,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 48273.3,
+    "entry": 48286.0,
     "entry_type": "market",
     "sl": 47625.6,
     "tp2": 49695.7,
-    "rr2": 2.2
+    "rr2": 2.13
    }
   },
   {
@@ -422,7 +422,7 @@
     27832.75
    ],
    "resistance": [
-    28018.2,
+    28018.21,
     28049.3
    ],
    "needs": [
@@ -439,7 +439,7 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 28018.2,
+    "vwap": 28018.21,
     "poc": 26048.3,
     "vah": 26535.91,
     "val": 25723.23,
@@ -518,13 +518,13 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.65169,
+   "price": 0.65168,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
    "score": 52.9,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -566,11 +566,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.65206,
-    "entry_type": "limit",
-    "sl": 0.65388,
+    "entry": 0.65168,
+    "entry_type": "market",
+    "sl": 0.65354,
     "tp2": 0.64793,
-    "rr2": 2.27
+    "rr2": 2.02
    }
   },
   {
@@ -633,6 +633,65 @@
    }
   },
   {
+   "id": "ETHUSD",
+   "name": "Ethereum / Dolar",
+   "tv": "BINANCE:ETHUSDT",
+   "price": 1531.63,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 49.4,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 0,
+    "M15": -1
+   },
+   "rsi": 52.8,
+   "adx": 22.3,
+   "atr_pct": 75.0,
+   "supports": [
+    1524.13,
+    1523.21
+   ],
+   "resistance": [
+    1540.17,
+    1545.48
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (0/17)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "binance",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1561.3,
+    "poc": 1563.14,
+    "vah": 1575.6,
+    "val": 1426.06,
+    "rvol": 0.77,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 1540.17,
+    "entry_type": "limit",
+    "sl": 1584.54,
+    "tp2": 1453.03,
+    "rr2": 1.96
+   }
+  },
+  {
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
@@ -692,69 +751,10 @@
    }
   },
   {
-   "id": "EURUSD",
-   "name": "Euro / Dolar",
-   "tv": "OANDA:EURUSD",
-   "price": 1.07065,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 47.4,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 55.3,
-   "adx": 12.3,
-   "atr_pct": 9.0,
-   "supports": [
-    1.07038,
-    1.0697
-   ],
-   "resistance": [
-    1.07122,
-    1.07167
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (3/17)",
-    "Order flow (hacim/CVD/VWAP) (1/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1.06948,
-    "poc": 1.07037,
-    "vah": 1.07466,
-    "val": 1.06686,
-    "rvol": 1.61,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 1.07122,
-    "entry_type": "limit",
-    "sl": 1.07206,
-    "tp2": 1.06948,
-    "rr2": 2.04
-   }
-  },
-  {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27954,
+   "price": 1.27942,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -810,69 +810,69 @@
    }
   },
   {
-   "id": "ETHUSD",
-   "name": "Ethereum / Dolar",
-   "tv": "BINANCE:ETHUSDT",
-   "price": 1528.35,
-   "decimals": 2,
+   "id": "EURUSD",
+   "name": "Euro / Dolar",
+   "tv": "OANDA:EURUSD",
+   "price": 1.0706,
+   "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 47.1,
+   "score": 45.2,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": -1,
-    "H4": 1,
+    "H4": -1,
     "H1": 1,
-    "M30": 0,
-    "M15": -1
+    "M30": 1,
+    "M15": 1
    },
-   "rsi": 52.8,
-   "adx": 22.3,
-   "atr_pct": 75.0,
+   "rsi": 55.3,
+   "adx": 12.3,
+   "atr_pct": 9.0,
    "supports": [
-    1524.13,
-    1523.21
+    1.07038,
+    1.0697
    ],
    "resistance": [
-    1540.17,
-    1545.48
+    1.07122,
+    1.07167
    ],
    "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (0/17)"
+    "Piyasa yapısı (3/17)",
+    "Order flow (hacim/CVD/VWAP) (1/12)"
    ],
    "stale": false,
    "blackout": false,
-   "source": "binance",
+   "source": "tradingview",
    "news_soon": [],
    "warnings": [],
    "threshold": 71,
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 1561.3,
-    "poc": 1563.14,
-    "vah": 1575.6,
-    "val": 1426.06,
-    "rvol": 0.77,
+    "vwap": 1.06948,
+    "poc": 1.07037,
+    "vah": 1.07466,
+    "val": 1.06686,
+    "rvol": 1.61,
     "sweep_bull": false,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1540.17,
-    "entry_type": "limit",
-    "sl": 1584.54,
-    "tp2": 1453.03,
-    "rr2": 1.96
+    "entry": 1.0706,
+    "entry_type": "market",
+    "sl": 1.07206,
+    "tp2": 1.06779,
+    "rr2": 1.92
    }
   },
   {
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.092,
+   "price": 106.093,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
