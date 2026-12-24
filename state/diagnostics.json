@@ -1,18 +1,18 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798125269,
+ "started": 1798125328,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.1,
+   "score": 47.4,
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.97 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -1.47 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -28,8 +28,8 @@
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.6,
-   "grade": "B",
+   "score": 61.3,
+   "grade": "A",
    "dir": 1,
    "warnings": []
   },
@@ -44,7 +44,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 46.3,
+   "score": 46.5,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -52,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 48.4,
+   "score": 48.7,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -60,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.3,
+   "score": 49.5,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -68,15 +68,15 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.2,
-   "grade": "B",
+   "score": 61.6,
+   "grade": "A",
    "dir": 1,
    "warnings": []
   },
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.9,
+   "score": 49.6,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -84,23 +84,27 @@
   "BTCUSD": {
    "ok": true,
    "source": "binance",
-   "score": 63.1,
+   "score": 64.2,
    "grade": "A",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 49667.37 → tv 49782.24"
+   ]
   },
   "ETHUSD": {
    "ok": true,
    "source": "binance",
-   "score": 62.3,
+   "score": 62.1,
    "grade": "A",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tv fiyat farkı: yahoo 1592.78 → tv 1595.04"
+   ]
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.5,
+   "score": 53.3,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -108,14 +112,37 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 48.5,
+   "score": 49.6,
    "grade": "C",
    "dir": -1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 25.6,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "BTCUSD-L-1798125328",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "MISSED",
+   "id": "BTCUSD-L-1798123829",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_MISSED",
+   "id": "P-BTCUSD-L-1798123829",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 24.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -232,7 +259,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798125269), ('TP1', 1798125269), ('TP2', 1798128869), ('TP3', 1798132469)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798125328), ('TP1', 1798125328), ('TP2', 1798128928), ('TP3', 1798132528)]"
    },
    {
     "name": "ince yol TP once",
@@ -252,7 +279,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798125269)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798125328)]"
    },
    {
     "name": "guncel stop takip",
@@ -398,13 +425,17 @@
   "news": 1,
   "news_ok": true
  },
- "skipped": [
-  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ "fixes": [
+  "BTCUSD-L-1798123829 açık sinyal grafikle tazelendi: MISSED"
  ],
- "finished": 1798125294,
+ "skipped": [
+  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "US100: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1798125353,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
