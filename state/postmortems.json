@@ -1,5 +1,5 @@
 {
- "updated": 1798137041,
+ "updated": 1798140341,
  "reports": [
   {
    "id": "ETHUSD-L-1798126301",
@@ -23,6 +23,12 @@
    "created": 1798137041,
    "causes": [
     {
+     "code": "momentum_burst",
+     "label": "Ani momentum patlaması",
+     "detail": "3 saatte 0.80R aleyhte · stop barı 2.25 ATR",
+     "weight": 4
+    },
+    {
      "code": "dir_against_d1",
      "label": "D1 trendine karşı işlem",
      "detail": "D1 trendi aşağı (EMA50/EMA200 (D1)); sinyal LONG idi",
@@ -35,8 +41,9 @@
      "weight": 2
     }
    ],
-   "primary": "dir_against_d1",
+   "primary": "momentum_burst",
    "lessons": [
+    "Ters yöne ani momentum vardı (3 saatte 0.80R, stop barı 2.25 ATR): sinyal momentum barının karşısında açılmış.",
     "Kurulum D1 trendine karşıydı; trende karşı kurgularda skor eşiği yükseltilmeli."
    ],
    "metrics": {
@@ -51,23 +58,42 @@
     "mfe_r": 0.06,
     "mae_r": -1.01,
     "bars_n": 720,
-    "after_n": 0,
-    "dxy_chg_pct": -0.05,
+    "after_n": 1,
+    "dxy_chg_pct": -0.03,
     "atr_fill": 15.446784,
     "risk_atr": 2.33,
-    "adv3_r": 0.58,
-    "stopbar_atr": 1.4,
-    "day_chg_pct": 1.83,
+    "adv3_r": 0.8,
+    "stopbar_atr": 2.25,
+    "day_chg_pct": 1.31,
     "rsi_fill": 71.2,
     "adx_fill": 31.2,
     "ema20_dist_atr": 2.33,
     "d1_dir": -1,
     "h4_dir": 1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": null,
+    "continued_r": 0.0,
     "reverted_bars": null,
-    "favorable_after_r": null,
-    "counterfactual": [],
+    "favorable_after_r": 0.0,
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 1542.671258,
+      "survives": false,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 1533.661509,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 1515.642012,
+      "survives": true,
+      "tp1_bar": null
+     }
+    ],
     "news_cal": [
      {
       "t": 1798128000,
@@ -217,8 +243,20 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
+   "enrich_tries": 1,
    "guards": [
+    {
+     "kind": "score_bump",
+     "instrument": "ETHUSD",
+     "dir": 1,
+     "bump": 8,
+     "hours": 24,
+     "until": 1798226741,
+     "why": "trende karşı ani momentum kaybı: skor eşiği +8 (24 sa)",
+     "id": "ETHUSD-L-1798126301:score_bump:ETHUSD:1::8",
+     "created": 1798140341,
+     "source": "ETHUSD-L-1798126301"
+    },
     {
      "kind": "block_setup",
      "instrument": "ETHUSD",
@@ -232,7 +270,7 @@
      "source": "ETHUSD-L-1798126301"
     }
    ],
-   "phase": "new",
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "ETHUSD-L-1798126301",

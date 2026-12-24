@@ -1,5 +1,5 @@
 {
- "updated": 1798140282,
+ "updated": 1798140341,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -282,13 +282,13 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 161.912,
+   "price": 161.904,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 58.2,
+   "score": 57.0,
    "grade": "B",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Order block geri testi",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -300,12 +300,12 @@
    "adx": 22.1,
    "atr_pct": 5.0,
    "supports": [
-    161.905,
-    161.875
+    161.875,
+    161.807
    ],
    "resistance": [
-    161.929,
-    161.947
+    161.905,
+    161.929
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -330,18 +330,18 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 161.912,
-    "entry_type": "market",
+    "entry": 161.875,
+    "entry_type": "limit",
     "sl": 161.778,
-    "tp2": 162.228,
-    "rr2": 2.36
+    "tp2": 162.069,
+    "rr2": 2.0
    }
   },
   {
    "id": "BTCUSD",
    "name": "Bitcoin / Dolar",
    "tv": "BINANCE:BTCUSDT",
-   "price": 48478.2,
+   "price": 48502.8,
    "decimals": 1,
    "dir": 1,
    "bias": "AL",
@@ -422,7 +422,7 @@
     27832.75
    ],
    "resistance": [
-    28018.21,
+    28018.2,
     28049.3
    ],
    "needs": [
@@ -439,7 +439,7 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 28018.21,
+    "vwap": 28018.2,
     "poc": 26048.3,
     "vah": 26535.91,
     "val": 25723.23,
@@ -512,65 +512,6 @@
     "sl": 81.47,
     "tp2": 79.0,
     "rr2": 2.85
-   }
-  },
-  {
-   "id": "ETHUSD",
-   "name": "Ethereum / Dolar",
-   "tv": "BINANCE:ETHUSDT",
-   "price": 1538.11,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 52.7,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 0,
-    "M15": 1
-   },
-   "rsi": 55.3,
-   "adx": 22.5,
-   "atr_pct": 77.0,
-   "supports": [
-    1524.13,
-    1523.21
-   ],
-   "resistance": [
-    1538.44,
-    1540.17
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (0/17)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "binance",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1562.21,
-    "poc": 1563.14,
-    "vah": 1575.6,
-    "val": 1426.06,
-    "rvol": 2.27,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 1562.21,
-    "entry_type": "limit",
-    "sl": 1606.87,
-    "tp2": 1470.85,
-    "rr2": 2.05
    }
   },
   {
@@ -692,10 +633,69 @@
    }
   },
   {
+   "id": "ETHUSD",
+   "name": "Ethereum / Dolar",
+   "tv": "BINANCE:ETHUSDT",
+   "price": 1538.65,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 50.5,
+   "grade": "C",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 0,
+    "M15": 1
+   },
+   "rsi": 55.3,
+   "adx": 22.5,
+   "atr_pct": 77.0,
+   "supports": [
+    1538.44,
+    1524.13
+   ],
+   "resistance": [
+    1540.17,
+    1545.48
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Piyasa yapısı (0/17)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "binance",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1562.21,
+    "poc": 1563.14,
+    "vah": 1575.6,
+    "val": 1426.06,
+    "rvol": 2.27,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 1538.65,
+    "entry_type": "market",
+    "sl": 1583.31,
+    "tp2": 1453.03,
+    "rr2": 1.92
+   }
+  },
+  {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27968,
+   "price": 1.27973,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -813,11 +813,11 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.099,
+   "price": 106.086,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 48.2,
+   "score": 48.7,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -872,11 +872,11 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.07052,
+   "price": 1.07071,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 45.1,
+   "score": 46.2,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1048,6 +1048,11 @@
    "t_out": 1798136100,
    "causes": [
     {
+     "code": "momentum_burst",
+     "label": "Ani momentum patlaması",
+     "detail": "3 saatte 0.80R aleyhte · stop barı 2.25 ATR"
+    },
+    {
      "code": "dir_against_d1",
      "label": "D1 trendine karşı işlem",
      "detail": "D1 trendi aşağı (EMA50/EMA200 (D1)); sinyal LONG idi"
@@ -1059,6 +1064,7 @@
     }
    ],
    "lessons": [
+    "Ters yöne ani momentum vardı (3 saatte 0.80R, stop barı 2.25 ATR): sinyal momentum barının karşısında açılmış.",
     "Kurulum D1 trendine karşıydı; trende karşı kurgularda skor eşiği yükseltilmeli."
    ],
    "news": [
@@ -1092,6 +1098,18 @@
    ],
    "guards": [
     {
+     "kind": "score_bump",
+     "instrument": "ETHUSD",
+     "dir": 1,
+     "bump": 8,
+     "hours": 24,
+     "until": 1798226741,
+     "why": "trende karşı ani momentum kaybı: skor eşiği +8 (24 sa)",
+     "id": "ETHUSD-L-1798126301:score_bump:ETHUSD:1::8",
+     "created": 1798140341,
+     "source": "ETHUSD-L-1798126301"
+    },
+    {
      "kind": "block_setup",
      "instrument": "ETHUSD",
      "dir": 1,
@@ -1106,21 +1124,40 @@
    ],
    "metrics": {
     "risk_atr": 2.33,
-    "adv3_r": 0.58,
-    "stopbar_atr": 1.4,
-    "day_chg_pct": 1.83,
-    "after_n": 0,
+    "adv3_r": 0.8,
+    "stopbar_atr": 2.25,
+    "day_chg_pct": 1.31,
+    "after_n": 1,
     "reverted_bars": null,
-    "counterfactual": [],
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 1542.671258,
+      "survives": false,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 1533.661509,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 1515.642012,
+      "survives": true,
+      "tp1_bar": null
+     }
+    ],
     "adx_fill": 31.2,
     "atr_fill": 15.446784,
-    "continued_r": null,
+    "continued_r": 0.0,
     "d1_dir": -1,
     "h4_dir": 1,
-    "dxy_chg_pct": -0.05
+    "dxy_chg_pct": -0.03
    },
    "complete": false,
-   "phase": "new"
+   "phase": "update"
   },
   {
    "id": "BTCUSD-L-1798125328",
@@ -1588,6 +1625,18 @@
     "why": "D1 trendine karşı REVERSAL stop oldu: 12 sa aynı kurgu kapatıldı",
     "id": "ETHUSD-L-1798126301:block_setup:ETHUSD:1:REVERSAL:",
     "created": 1798137041,
+    "source": "ETHUSD-L-1798126301"
+   },
+   {
+    "kind": "score_bump",
+    "instrument": "ETHUSD",
+    "dir": 1,
+    "bump": 8,
+    "hours": 24,
+    "until": 1798226741,
+    "why": "trende karşı ani momentum kaybı: skor eşiği +8 (24 sa)",
+    "id": "ETHUSD-L-1798126301:score_bump:ETHUSD:1::8",
+    "created": 1798140341,
     "source": "ETHUSD-L-1798126301"
    }
   ],
