@@ -17,7 +17,7 @@
 - Hesap 5.142,71 $ oldu (başlangıçtan +142,71 $).
 
 ## Hatalar ve çözümü
-- **Uyarı:** haber: FF yanıt vermedi — TradingView takvimi kullanıldı (69 olay)
+- **Uyarı:** haber: FF yanıt vermedi — TradingView takvimi kullanıldı (68 olay)
   - Çözüm: Haber takvimi kaynağı geçici olarak yanıt vermedi; motor yedek takvimi kullandı, haber penceresi aynen çalışır. Bir şey yapmana gerek yok.
 
 ## Bugün kapanan işlemler
@@ -35,10 +35,10 @@
 | Ethereum | AL | 18:16 | 18:30 | başabaş stopu — kârla kapandı | +0,04 $ (+0,11R) |
 
 ## Yarın için
-- Ethereum için SWEEP kurgusu kısa süre devre dışı (geçici koruma).
-- Bitcoin için SWEEP kurgusu kısa süre devre dışı (geçici koruma).
+- ETHUSD için SWEEP kurgusu kısa süre devre dışı (geçici koruma).
+- BTCUSD için SWEEP kurgusu kısa süre devre dışı (geçici koruma).
 - Dolar için yeni AL sinyalde gereken skor 4 puan daha yüksek (geçici koruma).
-- Ethereum için REVERSAL kurgusu kısa süre devre dışı (geçici koruma).
+- ETHUSD için REVERSAL kurgusu kısa süre devre dışı (geçici koruma).
 
 Rapor (grafiklerle): https://raw.githack.com/Glish0s/PiyasaRadari/main/reports/2026-12-24/rapor.html
 
