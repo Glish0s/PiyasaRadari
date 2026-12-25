@@ -233,6 +233,7 @@ def run(cfg, watchlist, root, verbose=True):
             "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
             "Geç kalmış kapısı (`fresh_filter`) canlıdaki gibi uygulanır: fiyat TP1'i geçmişse, limit giriş 1 ATR'dan uzaksa ya da kripto verisi bayatsa sinyal açılmaz (`fresh_skips`).",
             "Girişi dolmuş sinyal süre dolunca kapanmaz: TP veya stop olana kadar sonraki barlarla (veri sonuna kadar) izlenir — canlıdaki gibi (`sim_full`); yalnızca dolmamış limit sinyal `expires_at`ta EXPIRED olur (istatistiğe girmez).",
+            "TP1 kuralı canlıdaki gibidir: fitil TP1'e değip mum TP1'in gerisinde kapandıysa tüm pozisyon TP1'den kapanır (FULL); aksi halde TP1'de kısmi kâr alınır, SL girişe çekilir ve kalan TP2/TP3'e bekler (paylar %30/%40/%30).",
         ],
         "errors": [],
     }
