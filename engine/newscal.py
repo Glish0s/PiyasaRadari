@@ -2,9 +2,9 @@
 """Geçmiş ekonomik takvim — geçmiş test (backtest) için haber penceresi verisi.
 
 Kaynak: TradingView ekonomik takvimi (economic-calendar.tradingview.com/events).
-Canlı motor haberleri Forex Factory'nin haftalık JSON'undan alır; Forex Factory
-sayfaları GitHub sunucularına 403 verdiği için geçmiş test TradingView takvimini
-kullanır (aynı olaylar: NFP, CPI, FOMC/ECB/BOE/BOJ kararları, PMI'lar...).
+Canlı motor da artık bu takvimi birincil kullanır (Forex Factory haftalık JSON'u yedek:
+GitHub sunucularına 403/429 verebiliyor); canlı ve geçmiş test aynı olayları görür
+(NFP, CPI, FOMC/ECB/BOE/BOJ kararları, PMI'lar...).
 
 Önem ölçeği: 1 = yüksek (high), 0 = orta (medium), -1 = düşük.
 Sonuç `state/news_calendar.json` içine 14 günlük parçalar hâlinde önbelleklenir

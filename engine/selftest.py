@@ -594,6 +594,22 @@ def run():
             import daily_report as dr_mod
             fx = dr_mod._fix_for("haber: FF yanıt vermedi — TradingView takvimi kullanıldı (62 olay)")
             chk("rapor haber cozumu", "Haber takvimi" in fx and "TradingView fiyat" not in fx, fx[:70])
+            # haber takvimi: önbellek uyarısı da doğru açıklanır; FF yedek JSON ayrıştırması
+            fx2 = dr_mod._fix_for("haber: canlı takvim kaynakları yanıt vermedi — son önbellek kullanıldı (3 sa önce)")
+            chk("rapor haber onbellek", "Haber takvimi" in fx2 and "TradingView fiyat" not in fx2, fx2[:70])
+            from sources import _ff_events as ff_parse
+            ffe = ff_parse([
+                {"title": "Core PCE Price Index m/m", "country": "USD",
+                 "date": "2026-12-23T08:30:00-05:00", "impact": "High",
+                 "forecast": "0.2%", "previous": "0.3%"},
+                {"title": "Low impact event", "country": "USD",
+                 "date": "2026-12-23T09:00:00-05:00", "impact": "Low",
+                 "forecast": "", "previous": ""},
+            ])
+            chk("haber ff ayristirma",
+                len(ffe) == 1 and ffe[0]["impact"] == "high" and ffe[0]["country"] == "USD"
+                and int(ffe[0]["t"]) == 1798032600,
+                ffe)
     except Exception as ex:  # noqa: BLE001
         import traceback
         errors.append(repr(ex)[:200])

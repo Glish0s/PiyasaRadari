@@ -9,9 +9,10 @@ Twelve Data (isteğe bağlı ücretsiz anahtar), Coinbase (PAXG altın token, BT
 Frankfurter (günlük FX), Stooq (günlük), gold-api (altın/gümüş canlı spot → baz düzeltmesi).
 `fine_bars`: sinyali ilerletmek için 15 dakikalık barlar (aynı kaynağın ince verisi).
 H1 verisi hiçbir kaynaktan gelmezse "düşük çözünürlük" moduna düşer (günlük barlar; A+ verilmez).
-Haber takvimi: Forex Factory haftalık JSON → TradingView ekonomik takvimi (`newscal`) →
-son başarılı Forex Factory yanıtı (`state/ff_calendar_cache.json`); kaynak hatası taramayı
-hata saymaz, `diag["warnings"]`e not düşer."""
+Haber takvimi: TradingView ekonomik takvimi (`newscal`, canlı + geçmiş test ortak, birincil) →
+Forex Factory haftalık JSON (haftada bir erişilebilir; yedek) → son başarılı Forex Factory
+yanıtı (`state/ff_calendar_cache.json`); kaynak hatası taramayı hata saymaz, yalnız hepsi
+başarısız olursa `diag["warnings"]`e not düşülür."""
 import os
 import time
 import urllib.error
@@ -553,11 +554,19 @@ def _tv_news(now):
 def news_calendar(now, diag):
     """Bu haftanın yüksek/orta etkili haber takvimi.
 
-    Sıra: Forex Factory haftalık JSON → TradingView ekonomik takvimi (`newscal`) →
-    son başarılı Forex Factory yanıtının önbelleği (`state/ff_calendar_cache.json`,
-    en fazla 2 günlük). Kaynak geçici olarak hata verirse (429/403) tarama "hata"
-    saymaz: `diag["warnings"]`e not düşülür; Forex Factory 10 dk yeniden denenmez.
-    Hiçbiri çalışmazsa `news_ok=False` döner (panelde "haber —"). Döner: (olaylar, ok)."""
+    Sıra: **TradingView ekonomik takvimi** (`newscal`, canlı ve geçmiş testte ortak; parça
+    parça önbelleklenir `state/news_calendar.json`) → Forex Factory haftalık JSON (tv
+    alınamazsa; 10 dk'da bir denenir) → son başarılı Forex Factory yanıtının önbelleği
+    (`state/ff_calendar_cache.json`, en fazla 2 günlük). Kaynak geçici olarak hata verirse
+    tarama "hata" saymaz: hiçbiri çalışmazsa `diag["warnings"]`e not düşülür; yedek takvim
+    çalıştığında uyarı yazılmaz (rapor "Hatalar ve çözümü" bölümünde her gün aynı uyarı
+    çıkmasın diye). Forex Factory GitHub sunucularına 403/429 verebildiği için artık
+    birincil kaynak değil. Döner: (olaylar, ok)."""
+    # 1) TradingView takvimi (birincil) — canlı taramada da geçmiş testle aynı kaynak
+    tv = _tv_news(now)
+    if tv is not None:
+        return _news_window(tv, now), True
+    # 2) TV alınamadı: Forex Factory haftalık JSON (10 dk'da bir denenir)
     path = os.path.join(ROOT, "state", NEWS_CACHE)
     cached = read_json(path, None) or {}
     if not isinstance(cached, dict):
@@ -567,7 +576,7 @@ def news_calendar(now, diag):
     except Exception:  # noqa: BLE001
         fail_age = 10 ** 9
     err = None
-    if not (0 <= fail_age < 600):  # FF yakın zamanda hata verdiyse 10 dk aranmaz
+    if not (0 <= fail_age < 600):
         try:
             raw = get_json(NEWS_FF_URL, timeout=15, retries=1)
             events = _ff_events(raw)
@@ -580,18 +589,14 @@ def news_calendar(now, diag):
             cached = dict(cached)
             cached["fail_at"] = int(now)
             write_json(path, cached)
-    tv = _tv_news(now)
-    if tv is not None:
-        diag.setdefault("warnings", []).append(
-            "haber: FF yanıt vermedi — TradingView takvimi kullanıldı (%d olay)" % len(tv))
-        return _news_window(tv, now), True
+    # 3) İki canlı kaynak da olmadı: son FF önbelleği (2 güne kadar)
     try:
         age = int(now) - int(cached.get("updated") or 0)
     except Exception:  # noqa: BLE001
         age = 10 ** 9
     if cached.get("events") and 0 <= age <= 2 * 86400:
         diag.setdefault("warnings", []).append(
-            "haber: FF yanıt vermedi — önbellek kullanıldı (%d sa önce)" % (age // 3600))
+            "haber: canlı takvim kaynakları yanıt vermedi — son önbellek kullanıldı (%d sa önce)" % (age // 3600))
         return _news_window(cached["events"], now), True
     diag.setdefault("warnings", []).append("haber: takvim alınamadı — " + repr(err)[:110])
     return [], False

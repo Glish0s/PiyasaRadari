@@ -54,7 +54,7 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 | **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** (tüm altın/gümüş seviyeleri spot referansına hizalanır) |
 | **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği (düşük çözünürlük modu) |
 | **Stooq** | Günlük OHLC CSV | Son çare yedek (düşük çözünürlük modu) |
-| **FairEconomy / Forex Factory takvimi** → **TradingView ekonomik takvimi** → son yanıt önbelleği | Bu haftanın yüksek/orta etkili haberleri | Haber penceresi (kaynak 429/403 verirse otomatik yedek; tarama hata sayılmaz) |
+| **TradingView ekonomik takvimi** → **Forex Factory haftalık JSON** (yedek) → son yanıt önbelleği | Bu haftanın yüksek/orta etkili haberleri | Haber penceresi (TradingView birincil; yedekler devreye girerse tarama hata sayılmaz) |
 | **TradingView** (dashboard) | Grafikler | Görsel grafik |
 
 **Yedek zinciri:** Kripto → Binance (TradingView BINANCE ile aynı) → Coinbase. Kripto dışı →
@@ -102,16 +102,17 @@ veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
 - Her taramada TradingView'ın anlık fiyatı (`tv_quote`) son kapanmış barın ardından düz bir kontrol
   olarak da işlenir: limit dolumu / TP / SL aynı taramada yakalanır (bar kapanışı beklenmez).
 - Hafta sonu piyasa kapalıyken (kripto hariç) yeni sinyal üretilmez; "piyasa kapalı" uyarısı düşülür.
-- Haber takvimi FairEconomy'den (Forex Factory verisi, bu hafta) gelir; ±15 dk yüksek etkili haber
+- Haber takvimi **TradingView ekonomik takviminden** gelir (canlı ve geçmiş test aynı kaynak; `newscal`,
+  14 günlük parçalar `state/news_calendar.json`); ±15 dk yüksek etkili haber
   penceresinde yeni sinyal açılmaz ve A+ kapısı kapanır. Ayrıca **yüksek etkili haberden önceki
   `news_pre_minutes` (varsayılan 60) dakika içinde yeni sinyal açılmaz** (haber öncesi giriş yok) ve
   haberden sonra ilk H1 mumu yönü teyit edene kadar sinyal "haber sonrası teyit bekliyor" olur.
-  Takvim sırası: Forex Factory haftalık JSON → TradingView ekonomik takvimi (`newscal`, geçmiş
-  testle aynı kaynak) → son başarılı Forex Factory yanıtının önbelleği
-  (`state/ff_calendar_cache.json`, en fazla 2 gün). Kaynak 429/403 verirse tarama hata sayılmaz
-  (motor "çalışıyor" kalır), `state/diagnostics.json → warnings` içine not düşülür; hiçbiri
-  alınamazsa panel üst satırında "haber —" yazar. Forex Factory hata verdiğinde 10 dakika
-  yeniden denenmez (aynı 429 için her dakika tekrar istek atılmaz).
+  Takvim sırası: TradingView (`newscal`) → Forex Factory haftalık JSON (yalnız TradingView
+  alınamazsa, 10 dakikada bir denenir — GitHub sunucularına 403/429 verebiliyor) → son başarılı
+  Forex Factory yanıtının önbelleği (`state/ff_calendar_cache.json`, en fazla 2 gün). Yedek takvim
+  çalıştığında **uyarı yazılmaz** (raporun "Hatalar ve çözümü" bölümünde her gün aynı uyarı
+  çıkmaz); `state/diagnostics.json → warnings` yalnız iki canlı kaynak da olmayıp son önbellek
+  kullanıldığında ya da hiçbiri alınamadığında dolar (panelde "haber —").
 - **Yahoo'nun bot koruması, GitHub sunucusu (Azure) IP'lerinden `urllib` isteklerine 429
   "Too Many Requests" döndürebilir.** İş akışı bu yüzden taramadan önce `curl_cffi` adlı küçük
   yardımcı paketi kurmayı dener (`pip install curl_cffi`; kurulamazsa motor yine `urllib` ile
@@ -560,7 +561,7 @@ engine/
   snapshot.py                sinyal anı grafiği (PNG, sıfır bağımlılık)
   tvws.py                    TradingView grafik WebSocket: canlıya yakın H1/D1/15m mumları
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi + 15 dk ince barlar
-  newscal.py                 geçmiş haber takvimi (TradingView, 14 günlük parçalar, state/news_calendar.json)
+  newscal.py                 haber takvimi (TradingView, canlı + geçmiş test ortak, 14 günlük parçalar, state/news_calendar.json)
   paper.py                   kâğıt hesap (5000$ · 0.01 lot): sinyal olaylarını birebir işler, $ P&L, bildirim
   postmortem.py              kayıp otopsisi: o anın barları + haber takvimi + Google News +
                              TradingView Fikirleri (topluluk akışı), geniş SL ölçümü, kural
@@ -736,8 +737,8 @@ Yaklaşıklıklar (sonuç dosyasındaki `notes` içinde de yazar): spread/komisy
 `tp1_sweep` içindeki `win_rate_net`/`avg_r_net` sütunları `cost_r` = 0,03R maliyet düşer); **haber
 takvimi vardır** — TradingView ekonomik takvimi (`engine/newscal.py`, 14 günlük parçalar hâlinde
 `state/news_calendar.json` önbelleği; yüksek/orta etkili olaylar, yüksek = importance 1, orta = 0).
-Forex Factory'nin geçmiş sayfaları GitHub (Azure) IP'lerine 403 verdiği için geçmiş test bu kaynağı
-kullanır; canlı motor ise FairEconomy haftalık JSON'unu kullanmaya devam eder. VIX ve ABD 10Y geçmişi
+Forex Factory'nin geçmiş sayfaları GitHub (Azure) IP'lerine 403/429 verdiği için hem geçmiş test hem
+canlı motor bu takvimi birincil kullanır (Forex Factory haftalık JSON'u yedek). VIX ve ABD 10Y geçmişi
 yok (DXY geçmişi dahil); sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 10 dakikada bir).
 
 ### Hata düzeltme döngüsü — geçmiş testte ne bulundu, ne düzeltildi
