@@ -15,7 +15,7 @@ Yeni sinyal yok
 - Hesap 5.142,71 $ oldu (başlangıçtan +142,71 $).
 
 ## Hatalar ve çözümü
-- **Uyarı:** haber: FF yanıt vermedi — TradingView takvimi kullanıldı (39 olay)
+- **Uyarı:** haber: FF yanıt vermedi — TradingView takvimi kullanıldı (37 olay)
   - Çözüm: Haber takvimi kaynağı geçici olarak yanıt vermedi; motor yedek takvimi kullandı, haber penceresi aynen çalışır. Bir şey yapmana gerek yok.
 
 ## Bugün kapanan işlemler
