@@ -1,5 +1,5 @@
 {
- "updated": 1798396256,
+ "updated": 1798396316,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -12,214 +12,7 @@
   "tnx": 5.03,
   "risk": "risk-on (iştah açık)"
  },
- "active_signals": [
-  {
-   "id": "USDJPY-L-1798130441",
-   "instrument": "USDJPY",
-   "name": "Dolar / Yen",
-   "tv": "OANDA:USDJPY",
-   "dir": 1,
-   "dir_label": "LONG",
-   "grade": "A",
-   "score": 70.2,
-   "setup": "MOMENTUM",
-   "setup_label": "Trend devamı (momentum)",
-   "group": "fx",
-   "created_at": 1798130441,
-   "expires_at": 1798173641,
-   "entry": 161.969,
-   "entry_type": "market",
-   "entry_zone": [
-    161.931,
-    161.96
-   ],
-   "market_entry": 161.969,
-   "sl": 161.754,
-   "invalid": 161.75,
-   "risk": 0.215375,
-   "tps": [
-    {
-     "label": "TP1",
-     "price": 162.077,
-     "r": 0.5,
-     "portion": 0.3
-    },
-    {
-     "label": "TP2",
-     "price": 162.4,
-     "r": 2.0,
-     "portion": 0.4
-    },
-    {
-     "label": "TP3",
-     "price": 162.658,
-     "r": 3.2,
-     "portion": 0.3
-    }
-   ],
-   "portions": [
-    0.3,
-    0.4,
-    0.3
-   ],
-   "rr2": 2.0,
-   "rr3": 3.2,
-   "exits_key": "0.500/2.000/3.200/0.300/0.400/0.300",
-   "trail_r": 0.0,
-   "trail_from": 99,
-   "be_at_r": 0.0,
-   "be_lock_r": 0.0,
-   "lots": 0.75,
-   "risk_usd": 100.0,
-   "point_value": 100000.0,
-   "pnl_div": "price",
-   "decimals": 3,
-   "invalidate_text": "H1 kapanış 161,750 altında olursa kurgu iptal",
-   "scenarios": [
-    "Yapı bozulması: H1 kapanış 161,750 altında → kurgu iptal, işlem açmayın (SL 161,754).",
-    "Trend zayıflaması: H4 kapanış 161,664 altında (EMA50) → TP1'de kısmi kâr alın, kalanı başabaşa çekin.",
-    "Hacim/CVD tersine dönerse (fiyat yükselirken CVD düşerse = dağıtım) → TP1'de kısmi kâr alın, kalanı başabaşa çekin."
-   ],
-   "advice": [
-    "Piyasa girişi: Dolar / Yen 161,969 seviyesinden 0.75 lot girilebilir; 161,750 altında H1 kapanışta çıkın.",
-    "Yaklaşan haber: 4-Week Bill Auction Allotted at High (USD, medium) 0 dk sonra — haber öncesi pozisyonu yarıya indirin veya girişi haber sonrasına bırakın.",
-    "Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin."
-   ],
-   "reasons": [
-    "D1 EMA50/EMA200 işlem yönüyle uyumlu",
-    "D1 fiyat EMA200'ün doğru tarafında",
-    "D1 yapısı: HH/HL (yükseliş yapısı)",
-    "H4 EMA20/EMA50 uyumlu",
-    "H4 yapısı: HH/HL (yükseliş yapısı)",
-    "M30 EMA20/EMA50 uyumlu",
-    "M15 EMA20/EMA50 uyumlu",
-    "RSI(H4) 61: sağlıklı yükseliş bandında",
-    "MACD(H4) histogramı işlem yönüne dönüyor"
-   ],
-   "factors": [
-    {
-     "key": "trend",
-     "label": "Trend uyumu (D1/H4/H1/M30/M15)",
-     "points": 27,
-     "max": 27
-    },
-    {
-     "key": "structure",
-     "label": "Piyasa yapısı",
-     "points": 8,
-     "max": 17
-    },
-    {
-     "key": "momentum",
-     "label": "Momentum",
-     "points": 12,
-     "max": 15
-    },
-    {
-     "key": "volatility",
-     "label": "Oynaklık / ADX",
-     "points": 4,
-     "max": 10
-    },
-    {
-     "key": "level",
-     "label": "Seviye konfluensi",
-     "points": 7,
-     "max": 12
-    },
-    {
-     "key": "candle",
-     "label": "Mum onayı",
-     "points": 14,
-     "max": 15
-    },
-    {
-     "key": "session",
-     "label": "Seans zamanlaması",
-     "points": 3,
-     "max": 4
-    },
-    {
-     "key": "rr",
-     "label": "Risk / ödül",
-     "points": 8,
-     "max": 10
-    },
-    {
-     "key": "regime",
-     "label": "Kross-piyasa rejimi",
-     "points": 0,
-     "max": 4
-    },
-    {
-     "key": "div",
-     "label": "RSI ayrışması",
-     "points": 4,
-     "max": 5
-    },
-    {
-     "key": "flow",
-     "label": "Order flow (hacim/CVD/VWAP)",
-     "points": 7,
-     "max": 12
-    },
-    {
-     "key": "liquidity",
-     "label": "Likidite & dengesizlik",
-     "points": 3,
-     "max": 10
-    }
-   ],
-   "factor_shares": {
-    "trend": 0.3047,
-    "structure": 0.091,
-    "momentum": 0.1294,
-    "volatility": 0.0446,
-    "level": 0.0561,
-    "candle": 0.1443,
-    "session": 0.0302,
-    "rr": 0.0817,
-    "regime": 0.0,
-    "div": 0.0404,
-    "flow": 0.0533,
-    "liquidity": 0.0243
-   },
-   "status": "FILLED",
-   "stage": 0,
-   "filled": true,
-   "filled_at": 1798130441,
-   "seq": "FILLED",
-   "last_bar_t": 1798148700,
-   "source": "tradingview",
-   "ma_r": -0.738,
-   "mf_r": 0.385,
-   "risk_pct": 1.0,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 161.874,
-    "poc": 161.631,
-    "vah": 161.971,
-    "val": 161.384,
-    "rvol": 1.41,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "news_wait": null,
-   "snap": "state/snaps/USDJPY-L-1798130441.png",
-   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/USDJPY-L-1798130441.png",
-   "control_snap": "state/snaps/USDJPY-L-1798130441-kontrol.png",
-   "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/USDJPY-L-1798130441-kontrol.png",
-   "closed_at": null,
-   "exit": null,
-   "r": null,
-   "best_px": 162.052,
-   "be_moved": false,
-   "cur_sl": 161.754,
-   "fine_on": true,
-   "tp1_r": 0.5,
-   "tp1_exit": null
-  }
- ],
+ "active_signals": [],
  "watch": [
   {
    "id": "US500",
@@ -351,56 +144,56 @@
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 56.3,
+   "score": 55.0,
    "grade": "B",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Order block geri testi",
    "tf": {
     "D1": 1,
     "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
+    "H1": 0,
+    "M30": 0,
+    "M15": -1
    },
-   "rsi": 59.4,
-   "adx": 21.0,
-   "atr_pct": 2.0,
+   "rsi": 51.0,
+   "adx": 24.3,
+   "atr_pct": 14.0,
    "supports": [
-    161.949,
-    161.929
+    161.923,
+    161.923
    ],
    "resistance": [
-    161.971,
-    162.228
+    161.978,
+    162.0
    ],
    "needs": [
     "Piyasa açık / veri taze",
     "Skor eşiği (71) aşıldı",
-    "Mum onayı (2/15)"
+    "Momentum (5/15)"
    ],
    "stale": true,
    "blackout": false,
-   "source": "tradingview",
+   "source": "yahoo",
    "news_soon": [],
    "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Thu 21:00 UTC)"
+    "Piyasa kapalı görünüyor (son H1 mum: Fri 08:00 UTC)"
    ],
    "threshold": 71,
    "news_wait": null,
    "flow": {
-    "vol_ok": true,
-    "vwap": 161.882,
-    "poc": 161.631,
-    "vah": 161.971,
-    "val": 161.384,
-    "rvol": 0.51,
+    "vol_ok": false,
+    "vwap": 161.862,
+    "poc": 161.783,
+    "vah": 162.0,
+    "val": 161.41,
+    "rvol": null,
     "sweep_bull": false,
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 161.966,
-    "entry_type": "market",
-    "sl": 161.916,
-    "tp2": 162.066,
+    "entry": 161.923,
+    "entry_type": "limit",
+    "sl": 161.847,
+    "tp2": 162.077,
     "rr2": 2.0
    }
   },
@@ -895,9 +688,9 @@
  ],
  "news": [],
  "sources": {
-  "tv": 11,
+  "tv": 10,
   "binance": 0,
-  "market_yahoo": 0,
+  "market_yahoo": 1,
   "yahoo": true,
   "dxy": true,
   "vix": true,
@@ -908,7 +701,7 @@
  "account": 10000,
  "risk_percent": 1.0,
  "portfolio": {
-  "open_risk": 1.0,
+  "open_risk": 0,
   "limit": 3.0,
   "risk_percent": 1.0
  },
@@ -949,6 +742,100 @@
   "INVALID": "Geçersiz oldu (kurgu bozuldu)"
  },
  "postmortems": [
+  {
+   "id": "USDJPY-L-1798130441",
+   "instrument": "USDJPY",
+   "name": "Dolar / Yen",
+   "dir": 1,
+   "dir_label": "LONG",
+   "grade": "A",
+   "score": 70.2,
+   "setup": "MOMENTUM",
+   "setup_label": "Trend devamı (momentum)",
+   "entry": 161.969,
+   "sl": 161.754,
+   "exit": 161.754,
+   "r": -0.998,
+   "decimals": 3,
+   "t_in": 1798130441,
+   "t_out": 1798182000,
+   "causes": [
+    {
+     "code": "weak_trend",
+     "label": "Zayıf trend (ADX < 20)",
+     "detail": "ADX(H1) giriş anında 14.4"
+    }
+   ],
+   "lessons": [
+    "ADX(H1) 14.4 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
+   ],
+   "news": [
+    {
+     "t": 1798394003,
+     "title": "Japonya’dan 2027 için rekor 937 milyar dolarlık bütçe",
+     "source": "Orta Doğu Haber"
+    },
+    {
+     "t": 1798389900,
+     "title": "USD/JPY Forecast 2027: Four Banks See Yen Gains As GBP/JPY Holds Up",
+     "source": "Exchange Rates UK"
+    },
+    {
+     "t": 1798387896,
+     "title": "Öğrencinin elektrikli motosikleti ayaklarıyla sürdüğü görüntülerinin yer aldığı videoda, araçlara el konuldu.",
+     "source": "Vietnam.vn"
+    }
+   ],
+   "forums": [
+    {
+     "t": 1798395302,
+     "title": "USDJPY | Monday Outlook – Is Major Bearish Reversal Approaching?",
+     "sub": "TradingView Fikirleri"
+    },
+    {
+     "t": 1798392340,
+     "title": "USD JPY",
+     "sub": "TradingView Fikirleri"
+    }
+   ],
+   "guards": [],
+   "metrics": {
+    "risk_atr": 2.15,
+    "adv3_r": 0.57,
+    "stopbar_atr": 0.92,
+    "day_chg_pct": -0.11,
+    "after_n": 1,
+    "reverted_bars": null,
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 161.699781,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 161.645938,
+      "survives": true,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 161.53825,
+      "survives": true,
+      "tp1_bar": null
+     }
+    ],
+    "adx_fill": 14.4,
+    "atr_fill": 0.099948,
+    "continued_r": 0.0,
+    "d1_dir": 1,
+    "h4_dir": 1,
+    "dxy_chg_pct": 0.01
+   },
+   "complete": true,
+   "phase": "update"
+  },
   {
    "id": "ETHUSD-L-1798126301",
    "instrument": "ETHUSD",
@@ -1420,81 +1307,6 @@
    },
    "complete": true,
    "phase": "update"
-  },
-  {
-   "id": "DXY-L-1798036228",
-   "instrument": "DXY",
-   "name": "Dolar Endeksi",
-   "dir": 1,
-   "dir_label": "LONG",
-   "grade": "A",
-   "score": 64.4,
-   "setup": "MOMENTUM",
-   "setup_label": "Trend devamı (momentum)",
-   "entry": 106.427,
-   "sl": 106.158,
-   "exit": 106.158,
-   "r": -0.999,
-   "decimals": 3,
-   "t_in": 1798036228,
-   "t_out": 1798120228,
-   "causes": [
-    {
-     "code": "weak_trend",
-     "label": "Zayıf trend (ADX < 20)",
-     "detail": "ADX(H1) giriş anında 17.1"
-    }
-   ],
-   "lessons": [
-    "ADX(H1) 17.1 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
-   ],
-   "news": [
-    {
-     "t": 1798118347,
-     "title": "Stocks get Christmas lift from US-China trade truce, dollar firm",
-     "source": "AOL.com"
-    },
-    {
-     "t": 1798117505,
-     "title": "ABD Dolar Endeksi, 21 aylık zirveleri civarında yatay seyrediyor",
-     "source": "FXStreet"
-    },
-    {
-     "t": 1798117488,
-     "title": "United States Dollar Index remains range-bound near 21-month highs",
-     "source": "FXStreet"
-    }
-   ],
-   "forums": [
-    {
-     "t": 1798096549,
-     "title": "A Streak Is Not a Regime: What Would Confirm a Dollar Turn",
-     "sub": "TradingView Fikirleri"
-    },
-    {
-     "t": 1798086091,
-     "title": "Another move to the upside?",
-     "sub": "TradingView Fikirleri"
-    }
-   ],
-   "guards": [],
-   "metrics": {
-    "risk_atr": 2.65,
-    "adv3_r": 0.26,
-    "stopbar_atr": 0.33,
-    "day_chg_pct": -0.06,
-    "after_n": 0,
-    "reverted_bars": null,
-    "counterfactual": [],
-    "adx_fill": 17.1,
-    "atr_fill": 0.101423,
-    "continued_r": null,
-    "d1_dir": 1,
-    "h4_dir": 1,
-    "dxy_chg_pct": -0.2
-   },
-   "complete": true,
-   "phase": "new"
   }
  ],
  "learning": {
@@ -1521,8 +1333,8 @@
     "label": "H4 trendine karşı işlem"
    },
    "weak_trend": {
-    "n": 22,
-    "last": 1798130441,
+    "n": 23,
+    "last": 1798396316,
     "label": "Zayıf trend (ADX < 20)"
    },
    "unexplained": {
@@ -1541,6 +1353,6 @@
     "label": "Uzamış hareketin ucuna giriş"
    }
   },
-  "losses": 37
+  "losses": 38
  }
 }
