@@ -1,5 +1,5 @@
 {
- "updated": 1798412036,
+ "updated": 1798412096,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -142,13 +142,13 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.65122,
+   "price": 0.65114,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
    "score": 51.7,
    "grade": "C",
-   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "setup": "Order block geri testi",
    "tf": {
     "D1": -1,
     "H4": 1,
@@ -263,6 +263,87 @@
    }
   },
   {
+   "id": "USDJPY",
+   "name": "Dolar / Yen",
+   "tv": "OANDA:USDJPY",
+   "price": 161.888,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 50.5,
+   "grade": "C",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 0,
+    "M15": 1
+   },
+   "rsi": 59.4,
+   "adx": 21.0,
+   "atr_pct": 2.0,
+   "supports": [
+    161.882,
+    161.807
+   ],
+   "resistance": [
+    161.905,
+    161.929
+   ],
+   "needs": [
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze",
+    "Skor eşiği (72) aşıldı"
+   ],
+   "stale": true,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798415400,
+     "title": "Industrial Production MoM Prel",
+     "country": "JPY",
+     "impact": "medium"
+    },
+    {
+     "t": 1798415400,
+     "title": "Large Retailers Sales YoY",
+     "country": "JPY",
+     "impact": "medium"
+    },
+    {
+     "t": 1798415400,
+     "title": "Retail Sales YoY",
+     "country": "JPY",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Piyasa kapalı görünüyor (son H1 mum: Thu 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
+   ],
+   "threshold": 72,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 161.882,
+    "poc": 161.631,
+    "vah": 161.971,
+    "val": 161.384,
+    "rvol": 0.51,
+    "sweep_bull": false,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 161.888,
+    "entry_type": "market",
+    "sl": 161.797,
+    "tp2": 162.07,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
@@ -322,87 +403,6 @@
     "sl": 50246.3,
     "tp2": 51013.1,
     "rr2": 2.41
-   }
-  },
-  {
-   "id": "USDJPY",
-   "name": "Dolar / Yen",
-   "tv": "OANDA:USDJPY",
-   "price": 161.878,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 48.8,
-   "grade": "C",
-   "setup": "Order block geri testi",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 0,
-    "M15": 1
-   },
-   "rsi": 59.4,
-   "adx": 21.0,
-   "atr_pct": 2.0,
-   "supports": [
-    161.807,
-    161.727
-   ],
-   "resistance": [
-    161.882,
-    161.905
-   ],
-   "needs": [
-    "Rollover penceresinde değil",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (72) aşıldı"
-   ],
-   "stale": true,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798415400,
-     "title": "Industrial Production MoM Prel",
-     "country": "JPY",
-     "impact": "medium"
-    },
-    {
-     "t": 1798415400,
-     "title": "Large Retailers Sales YoY",
-     "country": "JPY",
-     "impact": "medium"
-    },
-    {
-     "t": 1798415400,
-     "title": "Retail Sales YoY",
-     "country": "JPY",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Thu 21:00 UTC)",
-    "Rollover penceresi (spread genişlemesi)"
-   ],
-   "threshold": 72,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 161.882,
-    "poc": 161.631,
-    "vah": 161.971,
-    "val": 161.384,
-    "rvol": 0.51,
-    "sweep_bull": false,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 161.815,
-    "entry_type": "limit",
-    "sl": 161.714,
-    "tp2": 162.017,
-    "rr2": 2.0
    }
   },
   {
@@ -530,68 +530,6 @@
    }
   },
   {
-   "id": "GBPUSD",
-   "name": "Sterlin / Dolar",
-   "tv": "OANDA:GBPUSD",
-   "price": 1.27974,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 43.0,
-   "grade": "C",
-   "setup": "Order block geri testi",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 53.7,
-   "adx": 17.9,
-   "atr_pct": 18.0,
-   "supports": [
-    1.27936,
-    1.27818
-   ],
-   "resistance": [
-    1.2801,
-    1.2816
-   ],
-   "needs": [
-    "Rollover penceresinde değil",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (71) aşıldı"
-   ],
-   "stale": true,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Thu 21:00 UTC)",
-    "Rollover penceresi (spread genişlemesi)"
-   ],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1.27818,
-    "poc": 1.27762,
-    "vah": 1.28409,
-    "val": 1.27385,
-    "rvol": 1.05,
-    "sweep_bull": false,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 1.2801,
-    "entry_type": "limit",
-    "sl": 1.28152,
-    "tp2": 1.27717,
-    "rr2": 2.05
-   }
-  },
-  {
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
@@ -651,6 +589,68 @@
     "sl": 106.191,
     "tp2": 105.987,
     "rr2": 2.0
+   }
+  },
+  {
+   "id": "GBPUSD",
+   "name": "Sterlin / Dolar",
+   "tv": "OANDA:GBPUSD",
+   "price": 1.28002,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 40.9,
+   "grade": "C",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 53.7,
+   "adx": 17.9,
+   "atr_pct": 18.0,
+   "supports": [
+    1.27936,
+    1.27818
+   ],
+   "resistance": [
+    1.2801,
+    1.2816
+   ],
+   "needs": [
+    "Rollover penceresinde değil",
+    "Piyasa açık / veri taze",
+    "Skor eşiği (71) aşıldı"
+   ],
+   "stale": true,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [],
+   "warnings": [
+    "Piyasa kapalı görünüyor (son H1 mum: Thu 21:00 UTC)",
+    "Rollover penceresi (spread genişlemesi)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1.27818,
+    "poc": 1.27762,
+    "vah": 1.28409,
+    "val": 1.27385,
+    "rvol": 1.05,
+    "sweep_bull": false,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 1.28002,
+    "entry_type": "market",
+    "sl": 1.28152,
+    "tp2": 1.27706,
+    "rr2": 1.97
    }
   },
   {
