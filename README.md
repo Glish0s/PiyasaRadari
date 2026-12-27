@@ -318,9 +318,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=25` ile aç ya da sayfayı yenile. Altbilgide "sürüm 25" yazmalı.
+  adresi `…/web/index.html?v=26` ile aç ya da sayfayı yenile. Altbilgide "sürüm 26" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=25` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=26` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -751,12 +751,18 @@ altta hacim çubukları. Görsel `state/snaps/<id>.png` olarak repoya eklenir; b
 ### Geçmiş test (walk-forward backtest)
 
 `engine/backtest.py` + `.github/workflows/backtest.yml`: son ~2 yılın 1h + 1d gerçek verisiyle motor
-günlük adımlarla baştan sona tekrar oynatılır. Sinyaller canlıdaki gibi (giriş/SL/TP1-3/iptal, kısmi
+**2 saatlik adımlarla** baştan sona tekrar oynatılır (eskiden günlük adımdı = günde 1 karar; canlı her
+dakika taradığı için 2 yılda yalnız ~46 sinyal kalıyor, eğitim/doğrulama kartları 2-3 işleme düşüp
+gürültü oluyordu; 2 saatlik adım + aynı enstrümanda açık sinyal varken analiz atlama örneklemi
+büyütür ve canlıya yaklaştırır). Sinyaller canlıdaki gibi (giriş/SL/TP1-3/iptal, kısmi
 çıkışlar) simüle edilir; **girişi dolmuş sinyal süre dolunca kapanmaz** — TP veya stop olana kadar
 sonraki barlarla (veri sonuna kadar) izlenir (`sim_full`); yalnızca dolmamış limit sinyal `expires_at`ta
 EXPIRED olur ve istatistiğe girmez. İlk **%70 eğitim** (ağırlık/eşik öğrenir), son **%30 test**
 (kurallar dondurulmuş). Sonuç `state/backtest.json` içine yazılır ve dashboard'daki **Geçmiş Test**
-bölümünde eğitim/test kartları, enstrümana göre R tablosu ve notlar olarak görünür. Elle başlatma:
+bölümünde eğitim/test kartları, enstrümana göre R tablosu ve notlar olarak görünür. Kartlarda ana
+sayı **toplam R**'dir (sistem kalitesi); 0,01 lot sabit $ sonucu yanında yazar — $ altın/gümüş gibi
+puan değeri büyük enstrümanlardan güçlü etkilenir. 20 işlemden az kartlarda "az örnek" ibaresi görünür.
+Elle başlatma:
 Actions → **Piyasa Radari Backtest** → Run workflow (haftada bir Pazar 05:20 UTC de çalışır).
 
 **Canlı dönem karşılaştırması (`live_compare`)**: geçmiş test her koşuda ayrıca canlı botun ilk
@@ -774,7 +780,7 @@ takvimi vardır** — TradingView ekonomik takvimi (`engine/newscal.py`, 14 gün
 `state/news_calendar.json` önbelleği; yüksek/orta etkili olaylar, yüksek = importance 1, orta = 0).
 Forex Factory'nin geçmiş sayfaları GitHub (Azure) IP'lerine 403/429 verdiği için hem geçmiş test hem
 canlı motor bu takvimi birincil kullanır (Forex Factory haftalık JSON'u yedek). VIX ve ABD 10Y geçmişi
-yok (DXY geçmişi dahil); sinyal başına risk %1 sabit; adımlar 1 gün (canlıda 10 dakikada bir).
+yok (DXY geçmişi dahil); sinyal başına risk %1 sabit; adımlar 2 saat (canlıda 10 dakikada bir).
 
 ### Hata düzeltme döngüsü — geçmiş testte ne bulundu, ne düzeltildi
 
@@ -1014,7 +1020,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 25).
+  Günlük Raporlar (sürüm 26).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

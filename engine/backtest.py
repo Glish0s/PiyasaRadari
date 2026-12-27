@@ -3,9 +3,12 @@
 
 Yöntem
 - Her enstrüman için Yahoo'dan 1h (~2 yıl) + 1d (2 yıl) çekilir.
-- Günlük adımlarla (24 H1 bar) o ana kadarki KAPANMIŞ mumlarla motor çalıştırılır;
+- 2 saatlik adımlarla (2 H1 bar) o ana kadarki KAPANMIŞ mumlarla motor çalıştırılır;
   eşiği geçen (A / A+) sinyal açılır ve SONRAKİ barlarla (giriş, SL, TP1-3, iptal)
-  birebir canlı döngüdeki gibi simüle edilir.
+  birebir canlı döngüdeki gibi simüle edilir. (Eskiden adım 24 bardı = günde 1 karar;
+  canlı ise her dakika tarıyor — günlük adım 2 yılda yalnız ~46 sinyal bırakıyordu,
+  eğitim/doğrulama kartları 2-3 işleme düşüp gürültü oluyordu. 2 saatlik adım örneklemi
+  büyütür ve canlıya yaklaştırır.)
 - Zaman çizelgesinin ilk %70'i "eğitim" (ağırlık/eşik güncellenir), son %30'u "test"
   (kurallar dondurulmuş) olarak ayrılır (walk-forward).
 - Yaklaşıklıklar (çıktıya "notes" olarak yazılır):
@@ -59,7 +62,7 @@ POLICIES = {
 H1_WIN = 900
 H4_H1 = 1400
 D1_WIN = 300
-STEP = 24
+STEP = 2  # 2 saatlik adım (eskiden 24 = günlük; 2 yılda çok az sinyal kalıyordu)
 MIN_H1 = 220
 MIN_D1 = 210
 
@@ -228,7 +231,7 @@ def run(cfg, watchlist, root, verbose=True):
             "Haber takvimi: TradingView ekonomik takvimi (newscal.py) — son 2 yılın yüksek/orta etkili olayları; haber öncesi blok ve haber sonrası teyit canlıdaki gibi uygulanır.",
             "VIX ve ABD 10Y geçmişi yok → rejim faktörünün bir kısmı hesaplanmaz; DXY geçmişi dahil.",
             "Bölme: ilk %50 eğitim (ağırlık/eşik güncellenir), %50–70 doğrulama (politika seçimi), son %30 test (hiç dokunulmaz — dürüst sonuç).",
-            "Sinyaller 1 günlük adımlarla değerlendirilir (canlıda 10 dakikada bir taranır).",
+            "Sinyaller 2 saatlik adımlarla değerlendirilir (canlıda 10 dakikada bir taranır; günlük adım 2 yılda çok az sinyal bıraktığı için sıklaştırıldı).",
             "Politika taraması (`policies`): aynı sinyaller farklı çıkış yönetimiyle simüle edilir; seçim YALNIZ doğrulama kümesinde yapılır (`policy_best_val`), test sonucu olduğu gibi raporlanır.",
             "Haber kapıları yüzünden kaçan sinyaller `news_skips` içinde (blackout = haber öncesi/sırası, confirm_wait = haber sonrası teyit).",
             "Geç kalmış kapısı (`fresh_filter`) canlıdaki gibi uygulanır: fiyat TP1'i geçmişse, limit giriş 1 ATR'dan uzaksa ya da kripto verisi bayatsa sinyal açılmaz (`fresh_skips`).",
@@ -342,6 +345,10 @@ def run(cfg, watchlist, root, verbose=True):
             continue
         # açık sinyalleri buda
         d["open"] = [s for s in d["open"] if (s.get("closed_at") or 0) > t_now]
+        # canlıdaki gibi: aynı enstrümanda açık sinyal varken yenisi açılmaz (yön fark etmez).
+        # Analizden önce çık — sık adımda açık pozisyon süresince boşa hesap yapılmasın.
+        if d["open"]:
+            continue
         dd, e20, e50 = _dxy_bias(dxy_d1, t_now)
         nlo, nhi = t_now - 2 * 3600, t_now + 5 * 3600
         news_win = news_ev[bisect.bisect_left(news_t, nlo):bisect.bisect_right(news_t, nhi)]
@@ -401,8 +408,6 @@ def run(cfg, watchlist, root, verbose=True):
         if iid in analysis_only:
             continue
         opens = all_open(t_now)
-        if any(s.get("instrument") == iid and int(s.get("dir") or 0) == int(res["dir"]) for s in opens):
-            continue
         if res.get("group") in ("metal", "index", "fx"):
             if any(s.get("group") == res.get("group") and int(s.get("dir") or 0) == int(res["dir"])
                    for s in opens):

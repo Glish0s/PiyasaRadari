@@ -1025,14 +1025,15 @@
       if (!s || !s.n) {
         return '<div class="bt-card"><div class="k">' + esc(title) + '</div><div class="v muted">sinyal yok</div></div>';
       }
-      return '<div class="bt-card"><div class="k">' + esc(title) + ' · ' + s.n + ' sinyal</div>' +
-        '<div class="v ' + (Number(s.usd_sum) >= 0 ? "pos" : "neg") + '">' + fmtMoney(s.usd_sum) +
-        ' <small>ort ' + fmtMoney(s.avg_usd) + ' · 0.01 lot</small></div>' +
+      var few = s.n < 20 ? ' · <span class="muted">az örnek</span>' : '';
+      return '<div class="bt-card"><div class="k">' + esc(title) + ' · ' + s.n + ' sinyal' + few + '</div>' +
+        '<div class="v ' + (Number(s.r_sum) >= 0 ? "pos" : "neg") + '">' + fmtR(s.r_sum) +
+        ' <small>ort ' + fmtR(s.avg_r) + ' · ' + fmtMoney(s.usd_sum) + ' (0.01 lot)</small></div>' +
         '<div class="bt-sub">Kazanma %' + Math.round((Number(s.win_rate) || 0) * 100) + ' · ' + s.wins + 'K/' + s.losses + 'L' +
         ' · K/Z ' + (s.wl_ratio != null ? Number(s.wl_ratio).toFixed(2) : "—") +
         ' · PF ' + (s.profit_factor != null ? Number(s.profit_factor).toFixed(2) : "—") +
-        ' · R ' + fmtR(s.r_sum) + ' · maxDD ' + fmtR(s.max_dd_r) + '</div>' +
-        '<div class="bt-sub muted">K ort ' + fmtMoney(s.avg_win_usd) + ' · Z ort ' + fmtMoney(-Math.abs(Number(s.avg_loss_usd) || 0)) +
+        ' · maxDD ' + fmtR(s.max_dd_r) + '</div>' +
+        '<div class="bt-sub muted">$ ort ' + fmtMoney(s.avg_usd) + ' · K ort ' + fmtMoney(s.avg_win_usd) + ' · Z ort ' + fmtMoney(-Math.abs(Number(s.avg_loss_usd) || 0)) +
         (s.after_loss ? ' · kayıp sonrası: n ' + s.after_loss.n + ' · %' + Math.round((Number(s.after_loss.win_rate) || 0) * 100) +
           ' · ort ' + fmtMoney(s.after_loss.avg_usd) : "") + '</div></div>';
     }
@@ -1197,11 +1198,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "25") {
-      fl.setAttribute("data-ver", "25");
+    if (fl && fl.getAttribute("data-ver") !== "26") {
+      fl.setAttribute("data-ver", "26");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 25';
+        'sürüm 26';
     }
   }
 
