@@ -673,6 +673,23 @@
       qs("#equity-hint").textContent = "";
     }
     qs("#perf-tables").innerHTML = miniTable("Enstrümana göre", perf.by_instrument || {}) + miniTable("Kurguya göre", perf.by_setup || {});
+    var shd = (state.signals || {}).shadow || {};
+    var shN = Number(shd.n) || 0;
+    var shEl = qs("#shadow-stats");
+    if (shEl) {
+      shEl.innerHTML = [
+        statCard("Gölge kapanış", shN, "aday", ""),
+        statCard("Kazanma", shN ? fmtPct(Number(shd.win_rate) * 100, 0) : "—", (Number(shd.wins) || 0) + "K / " + (Number(shd.losses) || 0) + "L", shN ? (Number(shd.win_rate) >= 0.5 ? "pos" : "neg") : ""),
+        statCard("Ort. R", shN ? fmtR(shd.avg_r) : "—", "toplam " + (shN ? fmtR(shd.r_sum) : "—"), shN ? (Number(shd.avg_r) >= 0 ? "pos" : "neg") : ""),
+        statCard("Açık gölge", Number(shd.open) || 0, "izleniyor", ""),
+      ].join("");
+    }
+    var shNote = qs("#shadow-note");
+    if (shNote) {
+      shNote.textContent = shN
+        ? "Sinyale dönüşmeyen adaylar canlı işlem gibi sanal izlenir; kapananlar enstrüman eşik öğrenmesine katılır (n≥5). Bildirim gitmez."
+        : "Henüz kapanmış gölge yok. Sinyale dönüşmeyen A/A+ adaylar burada sanal izlenir; kapanınca enstrüman eşik öğrenmesine katılır.";
+    }
     var w = perf.weights || {};
     var wkeys = Object.keys(w);
     var wchips = wkeys.map(function (k) {
@@ -1180,11 +1197,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "24") {
-      fl.setAttribute("data-ver", "24");
+    if (fl && fl.getAttribute("data-ver") !== "25") {
+      fl.setAttribute("data-ver", "25");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 24';
+        'sürüm 25';
     }
   }
 

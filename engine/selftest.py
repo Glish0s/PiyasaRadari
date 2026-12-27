@@ -1,5 +1,6 @@
 """Motor kendi kendini test eder (ağ olmadan, sentetik veriyle)."""
 import calendar
+import json
 import math
 import os
 import random
@@ -573,6 +574,86 @@ def run():
             chk("enstruman esigi ogrenir",
                 int((lperf["thresholds"].get("per_instrument") or {}).get("DXY") or 0) == 72,
                 lperf["thresholds"])
+            # --- gölge takip: sinyale dönüşmeyen aday sanal izlenir, kırılım kapanışı sayılır,
+            # gerçek sinyal açılan enstrümandaki gölge düşer, 12 saat içinde aynısı açılmaz ---
+            import shadow as shadow_mod
+            shd = shadow_mod.default()
+            gres = {"id": "XAUUSD", "dir": 1, "grade": "A+", "score": 82.0, "decimals": 2,
+                    "group": "metal",
+                    "plan": {"setup": "SWEEP", "entry": 100.0, "entry_type": "market",
+                             "sl": 98.0, "invalid": 97.5, "risk": 2.0,
+                             "portions": [0.3, 0.4, 0.3],
+                             "tps": [{"label": "TP1", "price": 101.0, "r": 0.5, "portion": 0.3},
+                                     {"label": "TP2", "price": 104.0, "r": 2.0, "portion": 0.4},
+                                     {"label": "TP3", "price": 106.4, "r": 3.2, "portion": 0.3}]}}
+            gs = shadow_mod.add(shd, gres, {"signal_valid_hours": 12}, now - 3600)
+            gs["last_bar_t"] = now - 3600
+            gmk = {"XAUUSD": {"h1": [], "price": 100.4, "tv_price": None}}
+            gfine = [{"t": now - 2700, "o": 100.0, "h": 101.4, "l": 99.8, "c": 100.4, "v": 1.0}]
+            shadow_mod.advance(shd, gmk, lambda _iid: gfine, now - 1800)
+            gsum = shadow_mod.summarize(shd)
+            chk("golge kirilim kapat sayilir",
+                gsum.get("n") == 1 and abs(float(gsum.get("avg_r") or 0) - 0.5) < 0.01
+                and not shadow_mod.can_add(shd, "XAUUSD", 1, "SWEEP", now - 600),
+                f"n={gsum.get('n')} avg={gsum.get('avg_r')} open={gsum.get('open')}")
+            g2 = shadow_mod.add(shd, dict(gres, id="XAGUSD"), {"signal_valid_hours": 12}, now)
+            ndrop = shadow_mod.drop(shd, ["XAGUSD"])
+            chk("golge gercek sinyalde duser",
+                g2 is not None and ndrop == 1 and not shd.get("open"),
+                f"drop={ndrop} open={len(shd.get('open') or [])}")
+            # --- geçmiş test tohumu: ilk açılışta bir kez, sınırlar içinde, 30 kapanışta durur ---
+            troot = tempfile.mkdtemp(prefix="radar_seed_")
+            os.makedirs(os.path.join(troot, "state"), exist_ok=True)
+            with open(os.path.join(troot, "state", "backtest.json"), "w", encoding="utf-8") as f_:
+                json.dump({"weights_train_end": {"trend": 1.42, "flow": 0.61, "structure": 0.1},
+                           "thresholds_train_end": {"global": 68,
+                                                    "per_instrument": {"XAUUSD": 66}}}, f_)
+            sperf = {"weights": dict(DEFAULT_WEIGHTS),
+                     "thresholds": {"global": 70, "per_instrument": {}},
+                     "counts": {"closed": 0}, "log": []}
+            s1 = state_mod.seed_from_backtest(sperf, troot, {"min_score_a_plus": 70})
+            s2 = state_mod.seed_from_backtest(sperf, troot, {"min_score_a_plus": 70})
+            sperf2 = {"weights": dict(DEFAULT_WEIGHTS),
+                      "thresholds": {"global": 70, "per_instrument": {}},
+                      "counts": {"closed": 30}, "log": []}
+            s3 = state_mod.seed_from_backtest(sperf2, troot, {"min_score_a_plus": 70})
+            chk("backtest tohumlama",
+                s1 and (not s2) and (not s3)
+                and abs(float(sperf["weights"]["trend"]) - 1.42) < 1e-6
+                and abs(float(sperf["weights"]["flow"]) - 0.61) < 1e-6
+                and abs(float(sperf["weights"]["structure"]) - 0.55) < 1e-6
+                and int(sperf["thresholds"]["global"]) == 68
+                and int(sperf["thresholds"]["per_instrument"]["XAUUSD"]) == 66
+                and bool(sperf.get("seeded_from_backtest"))
+                and not sperf2.get("seeded_from_backtest")
+                and any("tohumu" in str(l.get("text")) for l in sperf.get("log") or []),
+                f"trend={sperf['weights'].get('trend')} th={sperf['thresholds']}")
+            # --- gölge katkılı eşik öğrenmesi: 10 canlı kapanışta bir, gölge n≥5 ise katılır;
+            # sayaç toplam n%10 değil, son kontrolden beri canlı kapanış sayısı ---
+            lperf2 = {"stats": {},
+                      "by_instrument": {"XAUUSD": {"n": 9, "r_sum": 0.0, "wins": 0, "losses": 0,
+                                                   "gross_win": 0.0, "gross_loss": 0.0}},
+                      "by_setup": {}, "by_grade": {}, "equity": [], "weights": {},
+                      "thresholds": {"global": 71, "per_instrument": {}},
+                      "history": [], "log": [], "counts": {}}
+            lsig2 = dict(lsig, id="L2", instrument="XAUUSD", r=-1.0)
+            shdst = {"by_instrument": {"XAUUSD": {"n": 10, "r_sum": -4.0}}}
+            state_mod.update_performance(lperf2, lsig2,
+                                         {"learning_rate": 0.06, "min_score_a_plus": 70},
+                                         shadow_stats=shdst)
+            th_ok = (int((lperf2["thresholds"].get("per_instrument") or {}).get("XAUUSD") or 0) == 72
+                     and int(((lperf2["thresholds"].get("meta") or {}).get("per_instrument") or {})
+                             .get("XAUUSD") or 0) == 10)
+            lsig3 = dict(lsig2, id="L3", r=-1.0, closed_at=now + 60)
+            state_mod.update_performance(lperf2, lsig3,
+                                         {"learning_rate": 0.06, "min_score_a_plus": 70},
+                                         shadow_stats=shdst)
+            chk("golge esik ogrenmesi",
+                th_ok
+                and int((lperf2["thresholds"].get("per_instrument") or {}).get("XAUUSD") or 0) == 72
+                and int(((lperf2["thresholds"].get("meta") or {}).get("per_instrument") or {})
+                        .get("XAUUSD") or 0) == 10,
+                f"th={lperf2['thresholds']}")
             # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
             import watch as watch_mod
             old_root = watch_mod.ROOT

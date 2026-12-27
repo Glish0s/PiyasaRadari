@@ -12,13 +12,14 @@ from sources import load_market, load_context, fine_bars
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, exits_key
 from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
-                    default_perf, counted_signal)
+                    default_perf, counted_signal, seed_from_backtest)
 from notify import notify_new, notify_event, notify_failure
 import snapshot
 import selftest
 import paper
 import postmortem
 import verify
+import shadow as shadow_mod
 
 VERSION = "1.0.0"
 
@@ -224,6 +225,22 @@ def main():
     prev_active = prev.get("active_signals") or []
     diag = {"ok": True, "version": VERSION, "started": now, "errors": [], "warnings": [],
             "instruments": {}, "notifications": [], "duration": 0}
+    # ilk açılış tohumu: az canlı kapanış varken geçmiş testin eğitim sonu ağırlık/eşikleri
+    # başlangıç noktası olur (bir kez; sonra canlı sonuçlarla öğrenme devam eder)
+    seeded_bt = False
+    try:
+        seeded_bt = seed_from_backtest(perf, root, cfg)
+        if seeded_bt:
+            diag["warnings"].append("geçmiş test tohumu: ağırlık ve eşikler geçmiş testten başlatıldı")
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("gecmis test tohumu: " + repr(e)[:140])
+    sh = None
+    shadow_summary = None
+    try:
+        sh = shadow_mod.load(root)
+        shadow_summary = shadow_mod.summarize(sh)
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("golge takip: " + repr(e)[:140])
     learn = postmortem.load_learning(root)
     st = selftest.run()
     if not st.get("ok"):
@@ -372,7 +389,7 @@ def main():
                 diag["errors"].append(f"{sig.get('id')} sonuc gorsel: {repr(e)[:140]}")
             if counted_signal(sig):
                 try:
-                    update_performance(perf, sig, cfg)
+                    update_performance(perf, sig, cfg, shadow_stats=shadow_summary)
                 except Exception as e:  # noqa: BLE001
                     diag["errors"].append(f"{sig.get('id')} perf: {repr(e)[:160]}")
                 append_jsonl(hist_path, sig)
@@ -567,6 +584,44 @@ def main():
         except Exception as e:  # noqa: BLE001
             diag["errors"].append(f"{sig['id']} bildirim: {repr(e)[:160]}")
 
+    # --- 2.5) gölge takip: sinyale dönüşmeyen adayları sanal izle (bildirim yok) ---
+    if sh is not None:
+        try:
+            # gerçek sinyal açılan enstrümandaki gölge sessizce düşer (çift sayım olmasın)
+            shadow_mod.drop(sh, active_insts)
+
+            def _shadow_fine(iid_):
+                mk_ = markets.get(iid_) or {}
+                if iid_ not in fine_cache:
+                    try:
+                        off_ = float((mk_.get("log") or {}).get("basis_offset") or 0.0)
+                        fine_cache[iid_] = fine_bars(insts.get(iid_) or {}, now,
+                                                     prefer=mk_.get("source"), offset=off_)
+                    except Exception as e:  # noqa: BLE001
+                        diag["errors"].append(f"{iid_} golge ince veri: {repr(e)[:120]}")
+                        fine_cache[iid_] = []
+                return fine_cache[iid_] or None
+
+            shadow_mod.advance(sh, markets, _shadow_fine, now)
+            for res in sorted(results, key=lambda x: -x["score"]):
+                if GRADE_ORDER.get(res["grade"], 0) < min_ord:
+                    continue
+                if res.get("stale") or res.get("blackout") or res.get("confirm") == "wait":
+                    continue
+                if res["id"] in analysis_only or res["id"] in active_insts:
+                    continue
+                ok_f, _ = fresh_filter(res, markets.get(res["id"]), cfg, now)
+                if not ok_f:
+                    continue
+                if not shadow_mod.can_add(sh, res["id"], int(res["dir"]),
+                                          (res.get("plan") or {}).get("setup"), now):
+                    continue
+                shadow_mod.add(sh, res, cfg, now)
+            shadow_mod.save(root, sh)
+            shadow_summary = shadow_mod.summarize(sh)
+        except Exception as e:  # noqa: BLE001
+            diag["errors"].append("golge takip: " + repr(e)[:140])
+
     # --- 3) kapanış bildirimleri ---
     for sig, kind, ts in events_all:
         if kind not in ("FILLED", "TP1", "TP2", "TP3", "FULL", "SL", "EXPIRED", "MISSED", "INVALID"):
@@ -612,6 +667,7 @@ def main():
         "sources": ctx.get("sources_out"),
         "account": cfg.get("account_size"), "risk_percent": cfg.get("risk_percent"),
         "portfolio": {"open_risk": open_risk, "limit": max_pr, "risk_percent": base_rp},
+        "shadow": shadow_summary,
         "ntfy": {"server": cfg.get("ntfy_server"), "topic": cfg.get("ntfy_topic")},
         "config": {"max_active_signals": max_active, "notify_min_grade": min_grade,
                    "signal_valid_hours": cfg.get("signal_valid_hours", 12)},

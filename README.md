@@ -318,9 +318,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=24` ile aç ya da sayfayı yenile. Altbilgide "sürüm 24" yazmalı.
+  adresi `…/web/index.html?v=25` ile aç ya da sayfayı yenile. Altbilgide "sürüm 25" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=24` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=25` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -447,8 +447,25 @@ Motor her kapanan sinyalde sonucu (R) `state/history.jsonl`'a ve `state/performa
 - **Ağırlık öğrenimi**: her faktörün katkı payı (`factor_shares`) ve sonuç R'ye göre
   `w ← w · exp(lr · R · (pay − ortalama pay))`, [0.55, 1.7] aralığında sınırlı.
   İyi sonuç veren faktörün ağırlığı artar, kötü sonuç verenin düşer.
-- **Eşik uyarlaması**: genel kazanma oranı %40 altına düşerse skor eşiği 1 artır (daha seçici),
-  %62 üzerine çıkarsa 1 azalt (80–92 arasında). Enstrüman başına da 8+ kapanıştan sonra aynı mantık.
+- **Eşik uyarlaması**: kazanma oranına göre değil **net beklentiye (avg R)** göre, kademe
+  sayacıyla (`thresholds.meta`): genel eşik her **25 yeni kapanışta** en fazla ±1 oynar
+  (beklenti < −0,02R ise artar, > +0,15R ise azalır; 62–85 arası). Enstrüman eşiği her
+  **10 yeni kapanışta** ±1 oynar (beklenti < −0,03R ise artar, > +0,15R ise azalır; 62–88
+  arası). Sayaç toplam `n % N`'e bağlı değildir: gölge katkısı veya atlanan kapanışlar
+  kademeyi kaydırmaz; eşik enstrümanın kendi beklentisine göre öğrenilir.
+- **Gölge takip** (`engine/shadow.py`, `state/shadow.json`): sinyale dönüşmeyen A/A+
+  adaylar (korelasyon, portföy riski, aynı enstrümanda açık işlem, kalite kapısı,
+  maksimum aktif sinyal vb.) kullanıcıya bildirim gitmeden **sanal işlem** gibi izlenir —
+  canlı sinyalle aynı simülasyon (15 dk ince yollar, TP1 kırılım kuralı, kısmi çıkışlar).
+  Aynı enstrüman+yönde bir açık gölge; aynı enstrüman+yön+kurgu 12 saat içinde tekrar
+  açılmaz; en fazla 12 açık, son 60 kapanış tutulur. Gerçek sinyal açılan enstrümandaki
+  gölge sessizce düşer. Kapanan gölgelerin enstrüman istatistiği (n ≥ 5 ise) enstrüman
+  eşik öğrenmesine katılır; panelde **Performans → Gölge takip** özeti görünür.
+- **Geçmiş test tohumu**: ilk açılışta (canlı kapanış < 30 ve henüz tohumlanmadıysa)
+  `state/backtest.json` içindeki `weights_train_end` / `thresholds_train_end` bir kez
+  uygulanır — ağırlıklar [0.55, 1.7], genel eşik [60, 85], enstrüman eşikleri [60, 90]
+  aralığına sıkıştırılır; öğrenme sıfırdan değil, geçmiş testin bitirdiği yerden başlar
+  (`performance.json → seeded_from_backtest` ve öğrenme günlüğüne "geçmiş test tohumu" notu).
 - **Günlük**: her güncelleme `performance.json → log` altına Türkçe özet düşer (dashboard'da
   "Öğrenme günlüğü").
 - **Kayıp otopsisi (her STOP'ta)**: stop olan her sinyal için motor o anın verisini ve interneti
@@ -569,6 +586,7 @@ engine/
   scoring.py                 faktörler (flow + liquidity dahil), A+/A kapıları, plan, iptal,
                              ters tepme, haber sonrası teyit, tavsiye
   state.py                   sinyal simülasyonu, performans, sonuç geçmişi, ağırlık/eşik öğrenimi
+  shadow.py                  gölge takip: sinyale dönüşmeyen adayları sanal izler (öğrenmeye katkı)
   notify.py                  ntfy (eylem düğmeleri) + Telegram, sinyal/olay/hata raporu (Türkçe)
   report_view.py             gün sonu raporu çizimi (HTML + satır içi SVG, Markdown, PNG)
   daily_report.py            gün sonu raporu: topla → reports/<gün>/ yaz → mesaj gönder (dashboard'sız)
@@ -586,6 +604,7 @@ web/
 state/
   signals.json               aktif sinyaller + tarayıcı + haber/rejim + portföy (dashboard kaynağı)
   performance.json           istatistik + R eğrisi + ağırlıklar + öğrenme günlüğü + sonuç geçmişi
+  shadow.json                gölge takip: açık/kapanmış sanal adaylar (bildirim yok)
   postmortems.json           her stop için kayıp otopsisi (kanıt, başlıklar, geniş SL ölçümü, kural)
   learning.json              kayıplardan çıkan korumalar (süreli) + sebep sayaçları
   history.jsonl              kapanmış sinyaller (kalıcı geçmiş)
@@ -979,7 +998,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 24).
+  Günlük Raporlar (sürüm 25).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

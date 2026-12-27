@@ -1,8 +1,10 @@
 """Sinyal durumu: simülasyon, performans istatistikleri, kendini geliştiren ağırlıklar."""
 import math
+import os
 import time
 
 from scoring import DEFAULT_WEIGHTS
+from util import read_json
 
 TERMINAL = {"TP3", "FULL", "SL", "EXPIRED", "MISSED", "INVALID"}
 STATUS_TEXT = {
@@ -30,6 +32,58 @@ def default_perf(cfg):
         "weights": dict(DEFAULT_WEIGHTS),
         "log": [], "history": [], "counts": {"signals_total": 0, "closed": 0},
     }
+
+
+def seed_from_backtest(perf, root, cfg):
+    """İlk açılışta (az kapanış varken) geçmiş testin eğitim sonu ağırlık/eşiklerini tohumlar.
+
+    Yalnızca kapanmış işlem sayısı < 30 ve daha önce tohumlanmadıysa BİR kez uygulanır;
+    ağırlıklar [0.55, 1.7], genel eşik [60, 85], enstrüman eşikleri [60, 90] aralığına
+    sıkıştırılır. `state/backtest.json` yoksa/boşsa dokunmaz (False döner; sonraki
+    geçmiş test koşusundan sonra tohumlanabilir). Uygulanırsa True döner."""
+    if perf.get("seeded_from_backtest"):
+        return False
+    if int((perf.get("counts") or {}).get("closed") or 0) >= 30:
+        return False
+    bt = read_json(os.path.join(root, "state", "backtest.json"), None) or {}
+    w_bt = bt.get("weights_train_end") or {}
+    th_bt = bt.get("thresholds_train_end") or {}
+    if not w_bt and not th_bt:
+        return False
+    weights = perf.setdefault("weights", {})
+    for k, v in DEFAULT_WEIGHTS.items():
+        weights.setdefault(k, v)
+    n_w = 0
+    for k, v in w_bt.items():
+        if k not in DEFAULT_WEIGHTS or not isinstance(v, (int, float)):
+            continue
+        weights[k] = round(max(0.55, min(1.7, float(v))), 4)
+        n_w += 1
+    thresholds = perf.setdefault(
+        "thresholds",
+        {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}})
+    applied_t = []
+    g = th_bt.get("global")
+    if isinstance(g, (int, float)):
+        thresholds["global"] = max(60, min(85, int(g)))
+        applied_t.append(f"genel {thresholds['global']}")
+    pt = thresholds.setdefault("per_instrument", {})
+    for k, v in (th_bt.get("per_instrument") or {}).items():
+        if isinstance(v, (int, float)):
+            pt[k] = max(60, min(90, int(v)))
+            applied_t.append(f"{k} {pt[k]}")
+    perf["seeded_from_backtest"] = {
+        "t": int(time.time()), "weights": n_w, "thresholds": applied_t,
+    }
+    log = perf.setdefault("log", [])
+    log.append({
+        "t": int(time.time()), "r": None, "id": None, "instrument": None,
+        "text": "geçmiş test tohumu: %d faktör ağırlığı, eşik %s (eğitim sonu)"
+                % (n_w, ", ".join(applied_t) or "değişmedi"),
+    })
+    if len(log) > 60:
+        del log[:-60]
+    return True
 
 
 def compute_r(sig, stage, close_price):
@@ -379,7 +433,7 @@ def recompute_perf(perf, records, now):
     perf["updated"] = int(now)
 
 
-def update_performance(perf, sig, cfg):
+def update_performance(perf, sig, cfg, shadow_stats=None):
     r = float(sig.get("r") or 0.0)
     lr = float(cfg.get("learning_rate", 0.06) or 0.06)
 
@@ -429,31 +483,49 @@ def update_performance(perf, sig, cfg):
             weights[k] = round(nw, 4)
     # --- eşik uyarlaması: KAZANMA ORANINA göre değil, NET BEKLENTİYE (avg_r) göre ---
     # (TP1 geometrisi kazanma oranını şişirdiği için oran eşiği düşürüp zayıf sinyal dolduruyordu)
-    thr = perf.setdefault("thresholds", {"global": int(cfg.get("min_score_a_plus", 70)), "per_instrument": {}})
+    # Kademe sayacı `meta` içinde tutulur (toplam n % N'e bağlı değil; gölge katkısı veya
+    # atlanan kapanışlar sayacı kaydırmaz): genel eşik her 25 yeni kapanışta, enstrüman
+    # eşiği her 10 yeni kapanışta en fazla ±1 oynar.
+    thr = perf.setdefault("thresholds", {"global": int(cfg.get("min_score_a_plus", 70)),
+                                         "per_instrument": {}})
+    meta = thr.setdefault("meta", {})
+    meta.setdefault("global_n", 0)
+    meta.setdefault("per_instrument", {})
     st = perf["stats"]
     n_all = int(st.get("n", 0))
-    if n_all >= 25 and n_all % 25 == 0:
+    if n_all - int(meta.get("global_n", 0)) >= 25:
+        meta["global_n"] = n_all
         g = int(thr.get("global", 70))
         ar = float(st.get("avg_r", 0.0))
-        if ar < 0.0 and g < 85:
+        if ar < -0.02 and g < 85:
             thr["global"] = g + 1
             changed.append(f"eşik {g}→{g + 1} (beklenti {ar:+.2f}R)")
-        elif ar > 0.20 and g > 62:
+        elif ar > 0.15 and g > 62:
             thr["global"] = g - 1
             changed.append(f"eşik {g}→{g - 1} (beklenti {ar:+.2f}R)")
-    bi = perf.get("by_instrument", {}).get(sig.get("instrument", "?"), {})
+    iid = sig.get("instrument", "?")
+    bi = perf.get("by_instrument", {}).get(iid, {})
+    n_live = int(bi.get("n", 0))
+    n_i = n_live
+    r_sum_i = float(bi.get("r_sum", 0.0))
+    # enstrümanın gölge takip kapanışı yeterliyse (n≥5) beklentisine katılır: az canlı
+    # işlem olan enstrümanda eşik daha erken ve daha sağlam öğrenilir
+    sh_i = ((shadow_stats or {}).get("by_instrument") or {}).get(iid) or {}
+    if int(sh_i.get("n", 0)) >= 5:
+        n_i += int(sh_i.get("n", 0))
+        r_sum_i += float(sh_i.get("r_sum", 0.0))
+    pm = meta["per_instrument"]
     per = thr.setdefault("per_instrument", {})
-    # enstrüman kendi beklentisi negatifse eşiği yükseltir, iyiyse düşürür (10 işlemde bir;
-    # eskiden 20'ydi → az işlem gören enstrümanlarda öğrenme hiç devreye girmiyordu)
-    if int(bi.get("n", 0)) >= 10 and int(bi.get("n", 0)) % 10 == 0:
-        cur = int(per.get(sig.get("instrument"), thr.get("global", 70)))
-        ar = float(bi.get("avg_r", 0.0))
-        if ar < 0.0 and cur < 90:
-            per[sig.get("instrument")] = cur + 1
-            changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur + 1} (beklenti {ar:+.2f}R)")
-        elif ar > 0.20 and cur > 62:
-            per[sig.get("instrument")] = cur - 1
-            changed.append(f"{sig.get('instrument')} eşiği {cur}→{cur - 1} (beklenti {ar:+.2f}R)")
+    if n_live - int(pm.get(iid, 0)) >= 10:
+        pm[iid] = n_live
+        cur = int(per.get(iid, thr.get("global", 70)))
+        ar_i = round(r_sum_i / max(1, n_i), 3)
+        if ar_i < -0.03 and cur < 88:
+            per[iid] = cur + 1
+            changed.append(f"{iid} eşiği {cur}→{cur + 1} (beklenti {ar_i:+.2f}R)")
+        elif ar_i > 0.15 and cur > 62:
+            per[iid] = cur - 1
+            changed.append(f"{iid} eşiği {cur}→{cur - 1} (beklenti {ar_i:+.2f}R)")
     # --- geçmiş kaydı (sonuç ekranı için) ---
     hist = perf.setdefault("history", [])
     hist.append({
