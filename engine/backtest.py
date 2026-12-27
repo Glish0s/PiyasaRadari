@@ -604,6 +604,20 @@ def run(cfg, watchlist, root, verbose=True):
             best_v = au
             best_p = pname
     out["policy_best_val"] = best_p
+    # --- canlı dönem karşılaştırması: eski sonuçlar yerine mevcut sistem olsaydı ne olurdu? ---
+    try:
+        from compare_live import run_window
+        lc = run_window(cfg, watchlist, root, verbose=verbose)
+        out["live_compare"] = lc
+        if lc.get("ok"):
+            out["notes"].append(
+                "Canlı dönem karşılaştırması (`live_compare`): canlı botun ilk sinyalinden "
+                "bugüne kadarki günler mevcut kurallarla (güncel config, saatlik adım, sabit "
+                "0.01 lot, maliyet düşülmüş net) yeniden oynatılır; eski gerçek sonuç "
+                "`state/performance.json` / `state/paper.json` ile karşılaştırılır.")
+    except Exception as e:  # noqa: BLE001
+        out["live_compare"] = {"ok": False, "error": repr(e)[:200]}
+        out["errors"].append("canli karsilastirma: " + repr(e)[:140])
     out["coverage"]["_sweep"] = {"steps": sum(d["j"] for d in datas.values())}
     out["duration"] = round(time.time() - t0, 1)
     out["ok"] = len(out["errors"]) <= 2

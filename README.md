@@ -530,6 +530,8 @@ Her satır bir enstrümandır:
 | `ntfy_topic` | `piyasa-radari-...` | Push konusu (ntfy uygulamasında buna abone ol) |
 | `twelvedata_key` | boş | Opsiyonel **ücretsiz** Twelve Data anahtarı (Yahoo 429 yediğinde gerçek H1 yedeği) |
 | `telegram_bot_token` / `telegram_chat_id` | boş | Opsiyonel Telegram |
+| `quality.skip_setups` | ["BREAKOUT","PULLBACK","REVERSAL","OB"] | Bu kurgular yalnızca `skip_setups_except_grade` (A+) notuyla açılır — geçmiş test ve canlıda negatif çıkan kurgular (watch'ta görünmeye devam eder) |
+| `quality.skip_setups_except_grade` | "A+" | Atlanan kurguların açılabileceği en düşük not |
 | `quality.max_entry_atr` | 1.0 | Limit giriş fiyattan bu kadar ATR'dan uzaksa sinyal açılmaz (geç sinyal) |
 | `quality.max_data_age_min` | 135 | 24 saat açık piyasada son kapanmış H1 mum bu kadar dakikadan eskiyse sinyal açılmaz |
 | `quality.a_bar_by_instrument` | {"XAUUSD": 58} | Enstrümana özel A notu puan çubuğu (XAUUSD daha sık sinyal versin diye hafif gevşek) |
@@ -594,6 +596,7 @@ engine/
   verify.py                  grafik doğrulama (5 dk): açık sinyalleri baştan ölç/tazele, kapananı düzelt
   watch.py                   nöbetçi: ~5,5 saat ayakta kalıp her dakika main.py koşar (cron az tetikliyor)
   backtest.py                walk-forward geçmiş test (son ~2 yıl)
+  compare_live.py            canlı dönem karşılaştırması: eski sonuçlar yerine mevcut sistem olsaydı
   selftest.py                ağsız kendi kendini test
   diagnose.py                tani raporu
 .github/workflows/radar.yml     cron + nöbetçi döngü + tarama + durum commit + tani
@@ -665,6 +668,10 @@ bantları: 50–59 negatif, 65+ pozitif → A çubuğu yükseltildi.) Enstrüman
 `quality.a_bar_by_instrument` ile ayarlanabilir (şu an XAUUSD 58: altın son günlerde 53–61
 bandında kalıp hiç sinyal üretmiyordu; diğer enstrümanlarda çubuk değişmedi). Öğrenme artık
 **her enstrümanın kendi beklentisine göre 10 işlemde bir** eşiğini uyarlar (eskiden 20 işlem).
+Canlı ve geçmiş testte negatif çıkan **REVERSAL ve OB** de `quality.skip_setups` listesine
+eklendi: bu kurgular artık yalnızca A+ ile açılır (BREAKOUT ve PULLBACK gibi; watch'ta
+görünmeye devam eder). Gerekçe: canlıda REVERSAL 5 işlem −0,59R, OB 4 işlem −0,18R; geçmiş
+testte de ikisi negatif, SWEEP ise tek tutarlı pozitif kurgu.
 
 ### Geç kalmış sinyal kapısı (tazelik) ve simülasyon başlangıcı
 
@@ -751,6 +758,15 @@ EXPIRED olur ve istatistiğe girmez. İlk **%70 eğitim** (ağırlık/eşik öğ
 (kurallar dondurulmuş). Sonuç `state/backtest.json` içine yazılır ve dashboard'daki **Geçmiş Test**
 bölümünde eğitim/test kartları, enstrümana göre R tablosu ve notlar olarak görünür. Elle başlatma:
 Actions → **Piyasa Radari Backtest** → Run workflow (haftada bir Pazar 05:20 UTC de çalışır).
+
+**Canlı dönem karşılaştırması (`live_compare`)**: geçmiş test her koşuda ayrıca canlı botun ilk
+sinyalinden bugüne kadarki günleri **mevcut kurallarla** (güncel `config.json`: yapısal giriş/SL,
+TP1 kırılım kuralı, `skip_setups`, `analysis_only`, haber kapıları, portföy risk kalkanı) saatlik
+adımlarla yeniden oynatır (`engine/compare_live.py`) ve sonucu `state/backtest.json →
+live_compare` altına yazar: eski gerçek sonuç (`state/performance.json` eşit ağırlıklı R ve
+`state/paper.json` 0,01 lot kâğıt hesap) ile yeni replay'in karşılaştırması (n, kazanma, ort R,
+net/brüt $, enstrüman ve kurgu kırılımı, atlanan sinyaller). Amaç: "o günlerde eski sistem yerine
+şu anki kurallar olsaydı ne kazanırdık?" sorusunu gerçek fiyat geçmişiyle yanıtlamak.
 
 Yaklaşıklıklar (sonuç dosyasındaki `notes` içinde de yazar): spread/komisyon/kayma yok (yalnız
 `tp1_sweep` içindeki `win_rate_net`/`avg_r_net` sütunları `cost_r` = 0,03R maliyet düşer); **haber
