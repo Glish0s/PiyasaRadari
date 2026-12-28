@@ -1,28 +1,28 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798435003,
+ "started": 1798435063,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.4,
+   "score": 61.6,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.50 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +3.99 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.3,
+   "score": 63.9,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.07 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.00 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.3,
+   "score": 61.1,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -84,7 +84,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.4,
+   "score": 59.2,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -98,8 +98,24 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 28.2,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1798435063",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "TP1",
+   "id": "XAGUSD-S-1798433923",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 28.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +232,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798435003), ('TP1', 1798435003), ('TP2', 1798438603), ('TP3', 1798442203)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798435063), ('TP1', 1798435063), ('TP2', 1798438663), ('TP3', 1798442263)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +252,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798435003)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798435063)]"
    },
    {
     "name": "guncel stop takip",
@@ -447,16 +463,19 @@
   "news": 40,
   "news_ok": true
  },
+ "fixes": [
+  "XAGUSD-S-1798433923 açık sinyal grafikle tazelendi: TP1"
+ ],
  "skipped": [
   "DXY: sadece analiz — işlem açılmaz",
-  "EURUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,06856 · TP1 1,06880)",
-  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)"
+  "EURUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,06850 · TP1 1,06880)",
+  "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)",
+  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798435031,
+ "finished": 1798435091,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
