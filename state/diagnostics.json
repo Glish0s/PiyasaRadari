@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798424967,
+ "started": 1798425026,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,7 +12,7 @@
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -1.37 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.45 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,7 +22,7 @@
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.06 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -36,8 +36,8 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.5,
-   "grade": "B",
+   "score": 61.4,
+   "grade": "A",
    "dir": 1,
    "warnings": []
   },
@@ -52,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 70.4,
+   "score": 68.5,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -60,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.4,
+   "score": 62.2,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -68,7 +68,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 68.2,
+   "score": 66.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.3,
+   "score": 63.4,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -84,22 +84,73 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.5,
-   "grade": "C",
-   "dir": -1,
+   "score": 55.8,
+   "grade": "B",
+   "dir": 1,
    "warnings": []
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.5,
+   "score": 63.8,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 26.5,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "USDJPY-L-1798423227",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "AUDUSD-S-1798425026",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "FILLED",
+   "id": "EURUSD-S-1798423227",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "TP1",
+   "id": "EURUSD-S-1798423227",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "USDJPY-L-1798423227",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP1",
+   "id": "P-EURUSD-S-1798423227",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-USDJPY-L-1798423227",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 27.1,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +267,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798424967), ('TP1', 1798424967), ('TP2', 1798428567), ('TP3', 1798432167)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798425026), ('TP1', 1798425026), ('TP2', 1798428626), ('TP3', 1798432226)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +287,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798424967)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798425026)]"
    },
    {
     "name": "guncel stop takip",
@@ -447,15 +498,21 @@
   "news": 40,
   "news_ok": true
  },
+ "fixes": [
+  "EURUSD-S-1798423227 açık sinyal grafikle tazelendi: FILLED>TP1",
+  "USDJPY-L-1798423227 açık sinyal grafikle tazelendi: SL"
+ ],
  "skipped": [
+  "EURUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,06898 · TP1 1,06899)",
+  "USDJPY: zayıf kurgu (OB) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "DXY: sadece analiz — işlem açılmaz",
   "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "AUDUSD: aynı gruptan aktif sinyal var (korelasyon)"
+  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798424993,
+ "finished": 1798425053,
  "signals": {
-  "active": 2,
-  "created": 0,
-  "events": 0
+  "active": 1,
+  "created": 1,
+  "events": 3
  }
 }
