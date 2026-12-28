@@ -1,14 +1,14 @@
 {
- "updated": 1798470842,
+ "updated": 1798470903,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.393,
+  "dxy": 106.398,
   "dxy_dir": 1,
   "dxy_ema20": 105.413,
   "dxy_ema50": 104.065,
-  "vix": 16.61,
-  "vix_chg": 12.1,
+  "vix": 16.63,
+  "vix_chg": 12.2,
   "tnx": 5.03,
   "risk": "risk-on (iştah açık)"
  },
@@ -188,11 +188,11 @@
    "status": "FILLED",
    "stage": 0,
    "filled": true,
-   "filled_at": 1798470842,
+   "filled_at": 1798470903,
    "seq": "FILLED",
    "last_bar_t": 1798470003,
    "source": "tradingview",
-   "ma_r": -0.133,
+   "ma_r": -0.232,
    "mf_r": 0.0,
    "risk_pct": 1.0,
    "flow": {
@@ -395,10 +395,10 @@
    "filled": true,
    "filled_at": 1798442100,
    "seq": "FILLED",
-   "last_bar_t": 1798469100,
+   "last_bar_t": 1798470000,
    "source": "tradingview",
    "ma_r": -0.777,
-   "mf_r": 0.304,
+   "mf_r": 0.386,
    "risk_pct": 1.0,
    "flow": {
     "vol_ok": true,
@@ -418,7 +418,7 @@
    "closed_at": null,
    "exit": null,
    "r": null,
-   "best_px": 7412.9,
+   "best_px": 7414.9,
    "be_moved": false,
    "cur_sl": 7381.18,
    "tp1_exit": null,
@@ -430,12 +430,12 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.402,
+   "price": 106.394,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 72.0,
-   "grade": "A+",
+   "score": 69.9,
+   "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": 1,
@@ -456,9 +456,9 @@
     106.466
    ],
    "needs": [
+    "Skor eşiği (71) aşıldı",
     "Seviye konfluensi (2/12)",
-    "Order flow (hacim/CVD/VWAP) (6/12)",
-    "Oynaklık / ADX (5/10)"
+    "Order flow (hacim/CVD/VWAP) (6/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -508,11 +508,11 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06701,
+   "price": 1.06708,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 67.8,
+   "score": 65.6,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -536,7 +536,7 @@
    "needs": [
     "Skor eşiği (71) aşıldı",
     "Seviye konfluensi (2/12)",
-    "Oynaklık / ADX (3/10)"
+    "Mum onayı (6/15)"
    ],
    "stale": false,
    "blackout": false,
@@ -583,14 +583,92 @@
    }
   },
   {
+   "id": "US500",
+   "name": "S&P 500",
+   "tv": "OANDA:SPX500USD",
+   "price": 7414.1,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 63.9,
+   "grade": "A",
+   "setup": "Yapı kırılımı (BOS) devamı",
+   "tf": {
+    "D1": 0,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 0
+   },
+   "rsi": 61.7,
+   "adx": 33.1,
+   "atr_pct": 8.0,
+   "supports": [
+    7413.2,
+    7409.21
+   ],
+   "resistance": [
+    7424.2,
+    7429.2
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (3/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798471800,
+     "title": "Dallas Fed Manufacturing Index",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 7409.21,
+    "poc": 7022.43,
+    "vah": 7119.62,
+    "val": 6888.77,
+    "rvol": 3.08,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 7414.1,
+    "entry_type": "market",
+    "sl": 7406.85,
+    "tp2": 7429.2,
+    "rr2": 2.08
+   }
+  },
+  {
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3591.12,
+   "price": 3592.2,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 62.5,
+   "score": 62.7,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -604,17 +682,17 @@
    "adx": 23.6,
    "atr_pct": 34.0,
    "supports": [
-    3590.3,
-    3582.87
+    3589.82,
+    3582.4
    ],
    "resistance": [
-    3603.81,
-    3612.17
+    3603.34,
+    3611.7
    ],
    "needs": [
     "Skor eşiği (70) aşıldı",
-    "Piyasa yapısı (4/17)",
-    "Seviye konfluensi (2/12)"
+    "Piyasa yapısı (6/17)",
+    "Mum onayı (4/15)"
    ],
    "stale": false,
    "blackout": false,
@@ -644,19 +722,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3603.81,
-    "poc": 3673.52,
-    "vah": 3718.45,
-    "val": 3624.84,
+    "vwap": 3603.34,
+    "poc": 3673.05,
+    "vah": 3717.98,
+    "val": 3624.37,
     "rvol": 1.79,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 3603.81,
+    "entry": 3603.34,
     "entry_type": "limit",
-    "sl": 3613.25,
-    "tp2": 3582.87,
+    "sl": 3612.78,
+    "tp2": 3582.4,
     "rr2": 2.22
    }
   },
@@ -664,11 +742,11 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.552,
+   "price": 162.558,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 61.7,
+   "score": 60.9,
    "grade": "B",
    "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
@@ -690,7 +768,7 @@
    ],
    "needs": [
     "Skor eşiği (72) aşıldı",
-    "Mum onayı (1/15)",
+    "Mum onayı (0/15)",
     "Momentum (7/15)"
    ],
    "stale": false,
@@ -738,92 +816,14 @@
    }
   },
   {
-   "id": "US500",
-   "name": "S&P 500",
-   "tv": "OANDA:SPX500USD",
-   "price": 7412.4,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 60.2,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 0,
-    "H4": 1,
-    "H1": 1,
-    "M30": 0,
-    "M15": -1
-   },
-   "rsi": 61.7,
-   "adx": 33.1,
-   "atr_pct": 8.0,
-   "supports": [
-    7409.21,
-    7405.5
-   ],
-   "resistance": [
-    7413.2,
-    7424.2
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (1/15)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798471800,
-     "title": "Dallas Fed Manufacturing Index",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 7409.21,
-    "poc": 7022.43,
-    "vah": 7119.62,
-    "val": 6888.77,
-    "rvol": 3.08,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 7409.21,
-    "entry_type": "limit",
-    "sl": 7386.95,
-    "tp2": 7453.74,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 41.772,
+   "price": 41.756,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
-   "score": 59.7,
+   "score": 57.5,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -837,17 +837,17 @@
    "adx": 18.6,
    "atr_pct": 33.0,
    "supports": [
-    41.726,
-    41.725
+    41.725,
+    41.677
    ],
    "resistance": [
-    41.775,
-    41.916
+    41.867,
+    41.943
    ],
    "needs": [
     "Skor eşiği (72) aşıldı",
     "Piyasa yapısı (4/17)",
-    "Mum onayı (6/15)"
+    "Mum onayı (4/15)"
    ],
    "stale": false,
    "blackout": false,
@@ -877,19 +877,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 41.916,
-    "poc": 42.663,
-    "vah": 43.289,
-    "val": 41.725,
+    "vwap": 41.867,
+    "poc": 42.614,
+    "vah": 43.24,
+    "val": 41.675,
     "rvol": 1.56,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.916,
+    "entry": 41.867,
     "entry_type": "limit",
-    "sl": 42.238,
-    "tp2": 41.261,
+    "sl": 42.189,
+    "tp2": 41.212,
     "rr2": 2.03
    }
   },
@@ -897,19 +897,19 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.65074,
+   "price": 0.6508,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 56.7,
-   "grade": "B",
+   "score": 54.4,
+   "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 1,
     "H1": -1,
-    "M30": 0,
-    "M15": 0
+    "M30": 1,
+    "M15": 1
    },
    "rsi": 52.4,
    "adx": 22.0,
@@ -925,7 +925,7 @@
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (3/17)"
+    "Mum onayı (0/15)"
    ],
    "stale": false,
    "blackout": false,
@@ -975,19 +975,19 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27736,
+   "price": 1.2776,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 56.0,
-   "grade": "B",
+   "score": 52.7,
+   "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": -1,
     "H1": -1,
-    "M30": -1,
-    "M15": 0
+    "M30": 0,
+    "M15": 1
    },
    "rsi": 47.7,
    "adx": 14.5,
@@ -1002,8 +1002,8 @@
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (3/17)",
-    "Mum onayı (3/15)"
+    "Mum onayı (0/15)",
+    "Piyasa yapısı (3/17)"
    ],
    "stale": false,
    "blackout": false,
@@ -1053,11 +1053,11 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 79.69,
+   "price": 79.65,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 52.5,
+   "score": 50.3,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1131,11 +1131,11 @@
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
-   "price": 50441.0,
+   "price": 50452.1,
    "decimals": 1,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 49.4,
+   "dir": 1,
+   "bias": "AL",
+   "score": 48.0,
    "grade": "C",
    "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
@@ -1157,9 +1157,9 @@
     50460.0
    ],
    "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
     "H4 trendi işlem yönüyle uyumlu",
-    "Piyasa açık / veri taze",
-    "Skor eşiği (71) aşıldı"
+    "Piyasa açık / veri taze"
    ],
    "stale": true,
    "blackout": false,
@@ -1200,46 +1200,46 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 50441.0,
+    "entry": 50452.1,
     "entry_type": "market",
-    "sl": 50580.7,
-    "tp2": 50138.0,
-    "rr2": 2.17
+    "sl": 50246.3,
+    "tp2": 51013.1,
+    "rr2": 2.73
    }
   },
   {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27857.8,
+   "price": 27880.4,
    "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 46.1,
+   "dir": 1,
+   "bias": "AL",
+   "score": 44.4,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": 0,
     "H4": 1,
     "H1": 0,
-    "M30": -1,
-    "M15": -1
+    "M30": 0,
+    "M15": 0
    },
    "rsi": 53.4,
    "adx": 19.6,
    "atr_pct": 17.0,
    "supports": [
-    27822.2,
-    27790.2
+    27875.9,
+    27822.2
    ],
    "resistance": [
-    27875.9,
-    27976.3
+    27976.3,
+    28049.3
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı"
+    "Skor eşiği (71) aşıldı",
+    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
    ],
    "stale": false,
    "blackout": false,
@@ -1278,11 +1278,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 27875.9,
-    "entry_type": "limit",
-    "sl": 27960.69,
-    "tp2": 27676.75,
-    "rr2": 2.35
+    "entry": 27880.4,
+    "entry_type": "market",
+    "sl": 27807.51,
+    "tp2": 28049.3,
+    "rr2": 2.32
    }
   }
  ],
