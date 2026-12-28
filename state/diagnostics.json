@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798440402,
+ "started": 1798440463,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,23 +12,23 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +1.56 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.71 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.0,
-   "grade": "B",
+   "score": 62.5,
+   "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.00 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.5,
+   "score": 53.0,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -60,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.8,
+   "score": 57.3,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -84,7 +84,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.7,
+   "score": 58.1,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -98,8 +98,31 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 24.4,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1798440463",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "MISSED",
+   "id": "XAGUSD-S-1798438543",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_MISSED",
+   "id": "P-XAGUSD-S-1798438543",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 29.1,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +239,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798440402), ('TP1', 1798440402), ('TP2', 1798444002), ('TP3', 1798447602)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798440463), ('TP1', 1798440463), ('TP2', 1798444063), ('TP3', 1798447663)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +259,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798440402)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798440463)]"
    },
    {
     "name": "guncel stop takip",
@@ -416,7 +439,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798438602}"
+    "extra": "{('XAGUSD', -1): 1798438663}"
    },
    {
     "name": "gun sonu rapor zamani",
@@ -452,15 +475,18 @@
   "news": 40,
   "news_ok": true
  },
+ "fixes": [
+  "XAGUSD-S-1798438543 açık sinyal grafikle tazelendi: MISSED"
+ ],
  "skipped": [
   "DXY: sadece analiz — işlem açılmaz",
   "EURUSD: aynı yönde son işlem stopla kapandı — 1.9 saat bekleme",
   "XAUUSD: aynı gruptan aktif sinyal var (korelasyon)"
  ],
- "finished": 1798440427,
+ "finished": 1798440492,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
