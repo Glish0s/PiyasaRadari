@@ -410,6 +410,81 @@ def loss_cooldown_left(losses, iid, d, now, cfg):
     return left if left > 0 else 0
 
 
+def usd_at_001(sig):
+    """0,01 lot sabit kâğıt hesap karşılığı ($): r × fiyat riski × point_value × 0,01 / pnl_div.
+
+    Rapordaki/kâğıt hesaptaki dolar ölçeğiyle aynıdır (USDJPY gibi pnl_div=price olanda
+    fiyata bölünür). Hesaplanamazsa None."""
+    try:
+        r = float(sig.get("r"))
+        risk_px = sig.get("risk")
+        if risk_px is None:
+            risk_px = abs(float(sig.get("entry")) - float(sig.get("sl")))
+        pv = float(sig.get("point_value") or 1.0)
+        div = 1.0
+        if str(sig.get("pnl_div") or "") == "price":
+            div = float(sig.get("entry") or 0.0) or 1.0
+        return round(r * float(risk_px) * pv * 0.01 / div, 2)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def day_bounds_tr(now):
+    """TR günü (UTC+3) sınırları: (gün başı UTC, gün sonu UTC)."""
+    off = 3 * 3600
+    d0 = ((int(now) + off) // 86400) * 86400 - off
+    return d0, d0 + 86400
+
+
+def day_lock_reason(history, iid, now, cfg):
+    """Bugün (TR günü) bu enstrüman kilitli mi? Sebep metni ya da None döner.
+
+    İki kural (config, 0 = kapalı):
+    - day_max_stops (varsayılan 2): aynı gün bu enstrümanda bu kadar stopla −1R kayıp
+      (r ≤ −0,5) olduysa o gün kapanana kadar enstrüman kilitlenir (yön fark etmez).
+    - day_max_loss_usd (varsayılan 20): tek bir işlem bu kadar $ veya daha fazla kaybettirdiyse
+      (0,01 lot kâğıt karşılığı; rapordaki dolar) yine o gün kilitlenir.
+    Kilit TR gece yarısında (21:00 UTC) kendiliğinden kalkar."""
+    try:
+        max_stops = int((cfg or {}).get("day_max_stops", 2) or 0)
+    except Exception:  # noqa: BLE001
+        max_stops = 2
+    try:
+        max_usd = float((cfg or {}).get("day_max_loss_usd", 20.0) or 0.0)
+    except Exception:  # noqa: BLE001
+        max_usd = 20.0
+    if max_stops <= 0 and max_usd <= 0:
+        return None
+    d0, d1 = day_bounds_tr(now)
+    stops = 0
+    worst = 0.0
+    for h in history or []:
+        if not isinstance(h, dict) or h.get("instrument") != iid:
+            continue
+        try:
+            t = int(h.get("closed_at") or 0)
+        except Exception:  # noqa: BLE001
+            continue
+        if t < d0 or t > int(now):
+            continue
+        try:
+            r = float(h.get("r"))
+        except Exception:  # noqa: BLE001
+            continue
+        if r <= -0.5:
+            stops += 1
+            u = h.get("usd001")
+            if u is None:
+                u = usd_at_001(h)
+            if u is not None:
+                worst = min(worst, float(u))
+    if max_stops > 0 and stops >= max_stops:
+        return f"bugün {stops} kez stop oldu — gün sonuna kadar kilitli"
+    if max_usd > 0 and worst <= -abs(max_usd):
+        return f"bugün tek işlemde {abs(worst):.2f}$ kayıp — gün sonuna kadar kilitli"
+    return None
+
+
 def recompute_perf(perf, records, now):
     """Tarihçe kayıtlarından istatistikleri yeniden kurar (sonuç düzeltmelerinden sonra).
 
@@ -465,6 +540,7 @@ def recompute_perf(perf, records, now):
             "dir": int(rec.get("dir") or 1), "grade": rec.get("grade"), "setup": rec.get("setup"),
             "entry": rec.get("entry"), "sl": rec.get("sl"), "exit": rec.get("exit"),
             "status": rec.get("status"), "r": round(float(rec.get("r") or 0.0), 3),
+            "usd001": usd_at_001(rec),
             "mf_r": rec.get("mf_r"), "ma_r": rec.get("ma_r"),
             "created_at": rec.get("created_at"), "closed_at": rec.get("closed_at") or now,
             "decimals": rec.get("decimals", 2), "risk_pct": rec.get("risk_pct"),
@@ -579,6 +655,7 @@ def update_performance(perf, sig, cfg, shadow_stats=None):
         "dir": int(sig.get("dir") or 1), "grade": sig.get("grade"), "setup": sig.get("setup"),
         "entry": sig.get("entry"), "sl": sig.get("sl"), "exit": sig.get("exit"),
         "status": sig.get("status"), "r": round(r, 3),
+        "usd001": usd_at_001(sig),
         "mf_r": sig.get("mf_r"), "ma_r": sig.get("ma_r"),
         "created_at": sig.get("created_at"), "closed_at": sig.get("closed_at") or int(time.time()),
         "decimals": sig.get("decimals", 2), "risk_pct": sig.get("risk_pct"),

@@ -512,6 +512,8 @@ Her satır bir enstrümandır:
 | `analysis_only` | ["DXY"] | Yalnız analiz edilir (tarayıcı/bağlam), işlem sinyali açılmaz |
 | `signal_valid_hours` | 12 | Bekleyen (girişi dolmamış) sinyalin geçerlilik süresi (saat); dolmuş pozisyon TP/SL'ye kadar açık |
 | `loss_cooldown_hours` | 2 | Stopla −1R kaybedilen enstrüman + aynı yönde yeni sinyal bekleme süresi (saat; 0 = kapalı). Kazanan yön ve ters yön etkilenmez |
+| `day_max_stops` | 2 | Aynı gün (TR) bir enstrüman bu kadar stopla −1R kaybederse o gün kapanana kadar o enstrümana yeni sinyal açılmaz (0 = kapalı) |
+| `day_max_loss_usd` | 20 | Tek işlemde 0,01 lot kâğıt karşılığı bu kadar $ veya fazla kayıp olursa enstrüman o gün kilitlenir (0 = kapalı) |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
 | `news_pre_minutes` | 60 | Yüksek etkili haberden **önce** yeni sinyal açılmayan süre (dk) |
@@ -723,9 +725,13 @@ TP1'de pozisyon kısmen açık kaldığı için aynı enstrümanda hemen yeni si
 kuralı); kırılım kapanışından sonra ise yeni sinyal ancak kurulum yeniden kalite kapılarını
 geçerse gelir. **Stopla −1R kaybedilen enstrüman + yönde** ise `loss_cooldown_hours` (varsayılan
 2 saat) boyunca yeni sinyal açılmaz: aynı yöne hemen "intikam girişi" olmasın diye; kazanan yön,
-ters yön ve diğer enstrümanlar serbesttir (genel bir cooldown değildir). Kâğıt hesapta da TP1
-%30 kâr yazar, SL girişe çekilir; kırılım kapanışında %100 TP1'den kapanır; canlıdaki bu kural
-geçmiş testte ve `live_compare` replay'inde de aynen uygulanır.
+ters yön ve diğer enstrümanlar serbesttir (genel bir cooldown değildir). Ayrıca **günlük
+enstrüman kilidi** vardır: aynı gün (TR) bir enstrüman `day_max_stops` (varsayılan 2) kez stop
+olursa ya da tek işlemde `day_max_loss_usd` (varsayılan 20$, 0,01 lot kâğıt karşılığı — rapordaki
+dolar) veya fazla kaybettirirse o gün kapanana kadar (TR 00:00 / 21:00 UTC) o enstrümana yeni
+sinyal açılmaz; kilit gün sonunda kendiliğinden kalkar. Kâğıt hesapta da TP1 %30 kâr yazar, SL
+girişe çekilir; kırılım kapanışında %100 TP1'den kapanır; canlıdaki bu kurallar geçmiş testte
+ve `live_compare` replay'inde de aynen uygulanır.
 
 ### Haber penceresi ve haber sonrası teyit
 

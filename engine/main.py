@@ -13,7 +13,7 @@ from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, exits_key
 from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
                     default_perf, counted_signal, seed_from_backtest,
-                    recent_losses, loss_cooldown_left)
+                    recent_losses, loss_cooldown_left, day_lock_reason)
 from notify import notify_new, notify_event, notify_failure
 import snapshot
 import selftest
@@ -494,6 +494,12 @@ def main():
     active_groups = {(s.get("group"), s.get("dir")) for s in active if s.get("group")}
     # stopla −1R kaybedilen enstrüman + yöne hemen tekrar girmeyi önleyen kısa bekleme
     losses = recent_losses(perf.get("history"))
+    # günlük enstrüman kilidi: 2 stop ya da tek işlemde yüksek $ kayıp → o gün (TR) kilitli
+    day_locks = {}
+    for _r in results:
+        _lw = day_lock_reason(perf.get("history"), _r["id"], now, cfg)
+        if _lw:
+            day_locks[_r["id"]] = _lw
     created = []
     max_active = int(cfg.get("max_active_signals", 6) or 6)
     max_pr = float(cfg.get("max_portfolio_risk", 3.0) or 3.0)
@@ -522,6 +528,9 @@ def main():
         if res["id"] in active_insts:
             diag.setdefault("skipped", []).append(
                 f"{res['id']}: açık işlem var (TP/SL bekleniyor) — aynı enstrümanda yeni sinyal açılmaz")
+            continue
+        if res["id"] in day_locks:
+            diag.setdefault("skipped", []).append(f"{res['id']}: {day_locks[res['id']]}")
             continue
         left_loss = loss_cooldown_left(losses, res["id"], int(res["dir"]), now, cfg)
         if left_loss > 0:

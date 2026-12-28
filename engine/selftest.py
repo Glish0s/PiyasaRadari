@@ -669,6 +669,33 @@ def run():
                 and loss_cooldown_left(ll, "XAGUSD", -1, now + 3 * 3600, lcfg) == 0
                 and loss_cooldown_left(ll, "XAGUSD", -1, now, {"loss_cooldown_hours": 0}) == 0,
                 f"{ll}")
+            # --- günlük enstrüman kilidi: 2 stop ya da tek işlemde ≥20$ kayıp → o gün kilit ---
+            from state import day_lock_reason, usd_at_001
+            tlock = calendar.timegm((2026, 12, 28, 10, 0, 0, 0, 0, 0))
+            dh = [
+                {"instrument": "XAGUSD", "dir": -1, "r": -1.0, "closed_at": tlock - 7200,
+                 "usd001": -12.0},
+                {"instrument": "XAGUSD", "dir": -1, "r": -1.0, "closed_at": tlock - 3600,
+                 "usd001": -11.0},
+                {"instrument": "XAUUSD", "dir": -1, "r": -1.0, "closed_at": tlock - 3600,
+                 "usd001": -25.5},
+                {"instrument": "EURUSD", "dir": -1, "r": -1.0, "closed_at": tlock - 3600,
+                 "usd001": -0.7},
+                {"instrument": "GBPUSD", "dir": -1, "r": 0.5, "closed_at": tlock - 1800,
+                 "usd001": 2.0},
+            ]
+            dcfg = {"day_max_stops": 2, "day_max_loss_usd": 20}
+            chk("gunluk enstruman kilidi",
+                day_lock_reason(dh, "XAGUSD", tlock, dcfg) is not None
+                and day_lock_reason(dh, "XAUUSD", tlock, dcfg) is not None
+                and day_lock_reason(dh, "EURUSD", tlock, dcfg) is None
+                and day_lock_reason(dh, "GBPUSD", tlock, dcfg) is None
+                and day_lock_reason(dh, "XAGUSD", tlock + 12 * 3600, dcfg) is None
+                and day_lock_reason(dh, "XAGUSD", tlock,
+                                    {"day_max_stops": 0, "day_max_loss_usd": 0}) is None
+                and usd_at_001({"r": -1.0, "risk": 0.2, "point_value": 5000}) == -10.0,
+                f"XAG={day_lock_reason(dh, 'XAGUSD', tlock, dcfg)} "
+                f"XAU={day_lock_reason(dh, 'XAUUSD', tlock, dcfg)}")
             # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
             import watch as watch_mod
             old_root = watch_mod.ROOT

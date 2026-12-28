@@ -34,7 +34,7 @@ from sources import yahoo_bars, resample
 from indicators import ema
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
 from state import (simulate_signal, counted_signal, update_performance, TERMINAL,
-                   loss_cooldown_left)
+                   loss_cooldown_left, day_lock_reason)
 from main import build_signal, creation_filter, fresh_filter
 import newscal
 
@@ -239,6 +239,7 @@ def run(cfg, watchlist, root, verbose=True):
             "Girişi dolmuş sinyal süre dolunca kapanmaz: TP veya stop olana kadar sonraki barlarla (veri sonuna kadar) izlenir — canlıdaki gibi (`sim_full`); yalnızca dolmamış limit sinyal `expires_at`ta EXPIRED olur (istatistiğe girmez).",
             "TP1 kuralı canlıdaki gibidir: fitil TP1'e değip mum TP1'in gerisinde kapandıysa tüm pozisyon TP1'den kapanır (FULL); aksi halde TP1'de kısmi kâr alınır, SL girişe çekilir ve kalan TP2/TP3'e bekler (paylar %30/%40/%30).",
             "Stop sonrası aynı yöne bekleme: stopla −1R kaybedilen enstrüman+yönde `loss_cooldown_hours` (varsayılan 2 saat) yeni sinyal açılmaz; kazanan yön ve ters yön serbesttir (canlıdaki gibi).",
+            "Günlük enstrüman kilidi: aynı gün (TR) bir enstrüman `day_max_stops` (2) kez stop olursa ya da tek işlemde `day_max_loss_usd` (20$, 0.01 lot) veya fazla kaybettirirse o gün kapanana kadar o enstrümana yeni sinyal açılmaz (canlıdaki gibi).",
         ],
         "errors": [],
     }
@@ -313,6 +314,8 @@ def run(cfg, watchlist, root, verbose=True):
     news_skips = {}
     last_loss = {}
     lc_skips = 0
+    closed_log = []
+    dl_skips = 0
     pol_sigs = {}
     pol_paper = {}
     paper_syms = set((cfg.get("paper") or {}).get("symbols") or [])
@@ -391,6 +394,9 @@ def run(cfg, watchlist, root, verbose=True):
             continue
         if GRADE_ORDER.get(res["grade"], 0) < min_ord:
             continue
+        if day_lock_reason(closed_log, iid, t_now, cfg):
+            dl_skips += 1
+            continue
         if loss_cooldown_left(last_loss, iid, int(res["dir"]), t_now, cfg) > 0:
             lc_skips += 1
             continue
@@ -467,6 +473,11 @@ def run(cfg, watchlist, root, verbose=True):
                 and float(sig.get("r")) <= -0.5 and sig.get("closed_at")):
             key_l = (iid, int(sig.get("dir") or 0))
             last_loss[key_l] = max(int(last_loss.get(key_l) or 0), int(sig["closed_at"]))
+            closed_log.append({
+                "instrument": iid, "closed_at": int(sig["closed_at"]),
+                "r": float(sig["r"]),
+                "usd001": round(float(sig["r"]) * float(sig.get("risk_usd_fixed") or 0.0), 2),
+            })
         out["coverage"][iid]["signals"] = int(out["coverage"][iid]["signals"]) + 1
         if counted_signal(sig):
             # --- politika taraması: AYNI sinyal (giriş/SL), farklı çıkış yönetimi ---
@@ -589,6 +600,7 @@ def run(cfg, watchlist, root, verbose=True):
     }
     out["news_skips"] = news_skips
     out["loss_cooldown_skips"] = lc_skips
+    out["day_lock_skips"] = dl_skips
     out["cost_r"] = cost_r
     out["lots_fixed"] = lots_fixed
     out["policies"] = {}
