@@ -33,7 +33,8 @@ from util import read_json, write_json
 from sources import yahoo_bars, resample
 from indicators import ema
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, FACTOR_META
-from state import simulate_signal, counted_signal, update_performance, TERMINAL
+from state import (simulate_signal, counted_signal, update_performance, TERMINAL,
+                   loss_cooldown_left)
 from main import build_signal, creation_filter, fresh_filter
 import newscal
 
@@ -237,6 +238,7 @@ def run(cfg, watchlist, root, verbose=True):
             "Geç kalmış kapısı (`fresh_filter`) canlıdaki gibi uygulanır: fiyat TP1'i geçmişse, limit giriş 1 ATR'dan uzaksa ya da kripto verisi bayatsa sinyal açılmaz (`fresh_skips`).",
             "Girişi dolmuş sinyal süre dolunca kapanmaz: TP veya stop olana kadar sonraki barlarla (veri sonuna kadar) izlenir — canlıdaki gibi (`sim_full`); yalnızca dolmamış limit sinyal `expires_at`ta EXPIRED olur (istatistiğe girmez).",
             "TP1 kuralı canlıdaki gibidir: fitil TP1'e değip mum TP1'in gerisinde kapandıysa tüm pozisyon TP1'den kapanır (FULL); aksi halde TP1'de kısmi kâr alınır, SL girişe çekilir ve kalan TP2/TP3'e bekler (paylar %30/%40/%30).",
+            "Stop sonrası aynı yöne bekleme: stopla −1R kaybedilen enstrüman+yönde `loss_cooldown_hours` (varsayılan 2 saat) yeni sinyal açılmaz; kazanan yön ve ters yön serbesttir (canlıdaki gibi).",
         ],
         "errors": [],
     }
@@ -309,6 +311,8 @@ def run(cfg, watchlist, root, verbose=True):
         "errors": news_errs,
     }
     news_skips = {}
+    last_loss = {}
+    lc_skips = 0
     pol_sigs = {}
     pol_paper = {}
     paper_syms = set((cfg.get("paper") or {}).get("symbols") or [])
@@ -387,6 +391,9 @@ def run(cfg, watchlist, root, verbose=True):
             continue
         if GRADE_ORDER.get(res["grade"], 0) < min_ord:
             continue
+        if loss_cooldown_left(last_loss, iid, int(res["dir"]), t_now, cfg) > 0:
+            lc_skips += 1
+            continue
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:
             try:
@@ -456,6 +463,10 @@ def run(cfg, watchlist, root, verbose=True):
             out["errors"].append(f"{iid} sim: {repr(e)[:110]}")
             continue
         d["open"].append(sig)
+        if (sig.get("filled") and sig.get("r") is not None
+                and float(sig.get("r")) <= -0.5 and sig.get("closed_at")):
+            key_l = (iid, int(sig.get("dir") or 0))
+            last_loss[key_l] = max(int(last_loss.get(key_l) or 0), int(sig["closed_at"]))
         out["coverage"][iid]["signals"] = int(out["coverage"][iid]["signals"]) + 1
         if counted_signal(sig):
             # --- politika taraması: AYNI sinyal (giriş/SL), farklı çıkış yönetimi ---
@@ -577,6 +588,7 @@ def run(cfg, watchlist, root, verbose=True):
         "losers": losers,
     }
     out["news_skips"] = news_skips
+    out["loss_cooldown_skips"] = lc_skips
     out["cost_r"] = cost_r
     out["lots_fixed"] = lots_fixed
     out["policies"] = {}

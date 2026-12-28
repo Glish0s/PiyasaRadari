@@ -654,6 +654,21 @@ def run():
                 and int(((lperf2["thresholds"].get("meta") or {}).get("per_instrument") or {})
                         .get("XAUUSD") or 0) == 10,
                 f"th={lperf2['thresholds']}")
+            # --- stop sonrası aynı yöne hemen tekrar girişi engelleme: yalnız gerçek kayıp
+            # (r ≤ −0,5R), aynı enstrüman + aynı yön, 2 saat; kazanan/ters yön serbest ---
+            from state import recent_losses, loss_cooldown_left
+            ll = recent_losses([
+                {"instrument": "XAGUSD", "dir": -1, "r": -1.002, "closed_at": now - 1800},
+                {"instrument": "XAUUSD", "dir": -1, "r": 0.15, "closed_at": now - 600},
+            ])
+            lcfg = {"loss_cooldown_hours": 2}
+            chk("stop sonrasi ayni yone bekleme",
+                loss_cooldown_left(ll, "XAGUSD", -1, now, lcfg) > 0
+                and loss_cooldown_left(ll, "XAGUSD", 1, now, lcfg) == 0
+                and loss_cooldown_left(ll, "XAUUSD", -1, now, lcfg) == 0
+                and loss_cooldown_left(ll, "XAGUSD", -1, now + 3 * 3600, lcfg) == 0
+                and loss_cooldown_left(ll, "XAGUSD", -1, now, {"loss_cooldown_hours": 0}) == 0,
+                f"{ll}")
             # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
             import watch as watch_mod
             old_root = watch_mod.ROOT

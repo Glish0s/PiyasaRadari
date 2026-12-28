@@ -12,7 +12,8 @@ from sources import load_market, load_context, fine_bars
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS, exits_key
 from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
-                    default_perf, counted_signal, seed_from_backtest)
+                    default_perf, counted_signal, seed_from_backtest,
+                    recent_losses, loss_cooldown_left)
 from notify import notify_new, notify_event, notify_failure
 import snapshot
 import selftest
@@ -491,6 +492,8 @@ def main():
     active_keys = {(s.get("instrument"), s.get("dir")) for s in active}
     active_insts = {s.get("instrument") for s in active if s.get("instrument")}
     active_groups = {(s.get("group"), s.get("dir")) for s in active if s.get("group")}
+    # stopla −1R kaybedilen enstrüman + yöne hemen tekrar girmeyi önleyen kısa bekleme
+    losses = recent_losses(perf.get("history"))
     created = []
     max_active = int(cfg.get("max_active_signals", 6) or 6)
     max_pr = float(cfg.get("max_portfolio_risk", 3.0) or 3.0)
@@ -519,6 +522,12 @@ def main():
         if res["id"] in active_insts:
             diag.setdefault("skipped", []).append(
                 f"{res['id']}: açık işlem var (TP/SL bekleniyor) — aynı enstrümanda yeni sinyal açılmaz")
+            continue
+        left_loss = loss_cooldown_left(losses, res["id"], int(res["dir"]), now, cfg)
+        if left_loss > 0:
+            diag.setdefault("skipped", []).append(
+                f"{res['id']}: aynı yönde son işlem stopla kapandı — "
+                f"{left_loss / 3600.0:.1f} saat bekleme")
             continue
         ok_q, why_q = creation_filter(res, cfg)
         if not ok_q:

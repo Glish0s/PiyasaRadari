@@ -364,6 +364,52 @@ def counted_signal(sig):
     return sig.get("status") in TERMINAL and sig.get("r") is not None and bool(sig.get("filled"))
 
 
+def recent_losses(history):
+    """Enstrüman+yön başına son ZARARLA kapanan işlem zamanı (r ≤ −0,5R).
+
+    Yalnız gerçek kayıplar (stopla −1R) sayılır; TP1 sonrası başabaş (+0,15R) veya kârlı
+    kapanışlar sayılmaz. Aynı yöne hemen tekrar girişi önleyen kısa bekleme bunu kullanır."""
+    out = {}
+    for h in history or []:
+        if not isinstance(h, dict):
+            continue
+        try:
+            r = float(h.get("r"))
+        except Exception:  # noqa: BLE001
+            continue
+        if r > -0.5:
+            continue
+        iid = h.get("instrument")
+        d = int(h.get("dir") or 0)
+        t = int(h.get("closed_at") or 0)
+        if iid and d and t:
+            key = (iid, d)
+            if t > out.get(key, 0):
+                out[key] = t
+    return out
+
+
+def loss_cooldown_left(losses, iid, d, now, cfg):
+    """Aynı enstrüman + aynı yönde son işlem kayıpsa kalan bekleme (saniye); 0 = serbest.
+
+    config: loss_cooldown_hours (varsayılan 2, 0 = kapalı). Stopla −1R kaybedilen yöne
+    hemen tekrar girmeyi engeller; kazanan yön ve ters yön serbesttir."""
+    try:
+        hours = float((cfg or {}).get("loss_cooldown_hours", 2.0) or 0.0)
+    except Exception:  # noqa: BLE001
+        hours = 2.0
+    if hours <= 0:
+        return 0
+    try:
+        t = int((losses or {}).get((iid, int(d or 0))) or 0)
+    except Exception:  # noqa: BLE001
+        t = 0
+    if not t:
+        return 0
+    left = hours * 3600.0 - (int(now) - t)
+    return left if left > 0 else 0
+
+
 def recompute_perf(perf, records, now):
     """Tarihçe kayıtlarından istatistikleri yeniden kurar (sonuç düzeltmelerinden sonra).
 

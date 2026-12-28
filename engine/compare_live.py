@@ -30,7 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from util import read_json, read_jsonl
 from sources import yahoo_bars, resample
 from scoring import analyze, GRADE_ORDER, DEFAULT_WEIGHTS
-from state import simulate_signal, counted_signal, update_performance, TERMINAL
+from state import (simulate_signal, counted_signal, update_performance, TERMINAL,
+                   loss_cooldown_left)
 from main import build_signal, creation_filter, fresh_filter
 from backtest import _dxy_bias, _summ, _breakdown
 import newscal
@@ -105,7 +106,8 @@ def _replay(cfg, datas, dxy_d1, news_ev, news_t, t_start, t_end, errs):
     opened = []
     skips = {"stale": 0, "blackout": 0, "confirm_wait": 0, "grade": 0, "quality": 0,
              "fresh": 0, "analysis_only": 0, "same_inst": 0, "group": 0,
-             "max_active": 0, "portfolio": 0}
+             "max_active": 0, "portfolio": 0, "loss_cooldown": 0}
+    last_loss = {}
     for t_now, iid, k in events:
         d = datas[iid]
         h1 = d["h1"]
@@ -162,6 +164,9 @@ def _replay(cfg, datas, dxy_d1, news_ev, news_t, t_start, t_end, errs):
         if any(s.get("instrument") == iid for s in opens):
             skips["same_inst"] += 1
             continue
+        if loss_cooldown_left(last_loss, iid, int(res["dir"]), t_now, cfg) > 0:
+            skips["loss_cooldown"] += 1
+            continue
         if res.get("group") in ("metal", "index", "fx"):
             if any(s.get("group") == res.get("group") and int(s.get("dir") or 0) == int(res["dir"])
                    for s in opens):
@@ -214,6 +219,10 @@ def _replay(cfg, datas, dxy_d1, news_ev, news_t, t_start, t_end, errs):
             continue
         opened.append(sig)
         opens.append(sig)
+        if (sig.get("filled") and sig.get("r") is not None
+                and float(sig.get("r")) <= -0.5 and sig.get("closed_at")):
+            key_l = (iid, int(sig.get("dir") or 0))
+            last_loss[key_l] = max(int(last_loss.get(key_l) or 0), int(sig["closed_at"]))
         if counted_signal(sig):
             sigs.append(sig)
             try:
