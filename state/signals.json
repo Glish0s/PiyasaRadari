@@ -1,15 +1,15 @@
 {
- "updated": 1798468083,
+ "updated": 1798468142,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.391,
+  "dxy": 106.383,
   "dxy_dir": 1,
   "dxy_ema20": 105.413,
   "dxy_ema50": 104.065,
-  "vix": 16.87,
+  "vix": 16.86,
   "vix_chg": 13.8,
-  "tnx": 5.02,
+  "tnx": 5.03,
   "risk": "risk-on (iştah açık)"
  },
  "active_signals": [
@@ -192,7 +192,7 @@
    "seq": "FILLED",
    "last_bar_t": 1798466703,
    "source": "tradingview",
-   "ma_r": -0.226,
+   "ma_r": -0.4,
    "mf_r": 0.0,
    "risk_pct": 1.0,
    "flow": {
@@ -427,10 +427,88 @@
  ],
  "watch": [
   {
+   "id": "DXY",
+   "name": "Dolar Endeksi",
+   "tv": "TVC:DXY",
+   "price": 106.407,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 67.3,
+   "grade": "A",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 60.6,
+   "adx": 15.2,
+   "atr_pct": 63.0,
+   "supports": [
+    106.396,
+    106.33
+   ],
+   "resistance": [
+    106.466,
+    106.65
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (0/15)",
+    "Seviye konfluensi (5/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798471800,
+     "title": "Dallas Fed Manufacturing Index",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": false,
+    "vwap": 106.311,
+    "poc": 106.289,
+    "vah": 106.396,
+    "val": 105.968,
+    "rvol": null,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 106.407,
+    "entry_type": "market",
+    "sl": 106.315,
+    "tp2": 106.65,
+    "rr2": 2.64
+   }
+  },
+  {
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.617,
+   "price": 162.624,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -504,38 +582,38 @@
    }
   },
   {
-   "id": "DXY",
-   "name": "Dolar Endeksi",
-   "tv": "TVC:DXY",
-   "price": 106.423,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 65.3,
+   "id": "EURUSD",
+   "name": "Euro / Dolar",
+   "tv": "OANDA:EURUSD",
+   "price": 1.06713,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 64.7,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
    },
-   "rsi": 60.6,
-   "adx": 15.2,
+   "rsi": 39.4,
+   "adx": 12.4,
    "atr_pct": 63.0,
    "supports": [
-    106.396,
-    106.33
+    1.06674,
+    1.06661
    ],
    "resistance": [
-    106.466,
-    106.65
+    1.06779,
+    1.06828
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
-    "Mum onayı (0/15)",
-    "Seviye konfluensi (5/12)"
+    "Mum onayı (3/15)",
+    "Seviye konfluensi (4/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -564,20 +642,20 @@
    "threshold": 71,
    "news_wait": null,
    "flow": {
-    "vol_ok": false,
-    "vwap": 106.311,
-    "poc": 106.289,
-    "vah": 106.396,
-    "val": 105.968,
-    "rvol": null,
+    "vol_ok": true,
+    "vwap": 1.06838,
+    "poc": 1.07015,
+    "vah": 1.07325,
+    "val": 1.06674,
+    "rvol": 1.5,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 106.396,
+    "entry": 1.06779,
     "entry_type": "limit",
-    "sl": 106.315,
-    "tp2": 106.558,
+    "sl": 1.06846,
+    "tp2": 1.06644,
     "rr2": 2.0
    }
   },
@@ -585,11 +663,11 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7406.6,
+   "price": 7405.6,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 64.5,
+   "score": 62.3,
    "grade": "A",
    "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
@@ -652,258 +730,24 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 7406.6,
+    "entry": 7405.6,
     "entry_type": "market",
     "sl": 7387.11,
-    "tp2": 7445.59,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "EURUSD",
-   "name": "Euro / Dolar",
-   "tv": "OANDA:EURUSD",
-   "price": 1.06698,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 63.6,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 39.4,
-   "adx": 12.4,
-   "atr_pct": 63.0,
-   "supports": [
-    1.06674,
-    1.06661
-   ],
-   "resistance": [
-    1.06779,
-    1.06828
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (3/15)",
-    "Seviye konfluensi (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798471800,
-     "title": "Dallas Fed Manufacturing Index",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1.06838,
-    "poc": 1.07015,
-    "vah": 1.07325,
-    "val": 1.06674,
-    "rvol": 1.5,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 1.06779,
-    "entry_type": "limit",
-    "sl": 1.06846,
-    "tp2": 1.06644,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3594.84,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 58.5,
-   "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 41.3,
-   "adx": 23.9,
-   "atr_pct": 28.0,
-   "supports": [
-    3594.1,
-    3586.67
-   ],
-   "resistance": [
-    3609.25,
-    3615.97
-   ],
-   "needs": [
-    "Skor eşiği (70) aşıldı",
-    "Piyasa yapısı (4/17)",
-    "Seviye konfluensi (0/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798471800,
-     "title": "Dallas Fed Manufacturing Index",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 70,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3609.25,
-    "poc": 3677.32,
-    "vah": 3718.51,
-    "val": 3628.64,
-    "rvol": 1.51,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 3600.74,
-    "entry_type": "limit",
-    "sl": 3611.34,
-    "tp2": 3579.0,
-    "rr2": 2.05
-   }
-  },
-  {
-   "id": "XAGUSD",
-   "name": "Gümüş / Dolar",
-   "tv": "OANDA:XAGUSD",
-   "price": 41.872,
-   "decimals": 3,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 58.1,
-   "grade": "B",
-   "setup": "Trend devamı (momentum)",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 46.4,
-   "adx": 19.6,
-   "atr_pct": 27.0,
-   "supports": [
-    41.852,
-    41.803
-   ],
-   "resistance": [
-    41.912,
-    42.008
-   ],
-   "needs": [
-    "Skor eşiği (72) aşıldı",
-    "Mum onayı (3/15)",
-    "Piyasa yapısı (6/17)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798471800,
-     "title": "Dallas Fed Manufacturing Index",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 72,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 42.008,
-    "poc": 42.74,
-    "vah": 43.366,
-    "val": 41.802,
-    "rvol": 1.61,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 41.872,
-    "entry_type": "market",
-    "sl": 42.055,
-    "tp2": 41.503,
-    "rr2": 2.01
+    "tp2": 7441.6,
+    "rr2": 1.95
    }
   },
   {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.277,
+   "price": 1.2772,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
    "score": 57.9,
    "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -915,12 +759,12 @@
    "adx": 14.7,
    "atr_pct": 60.0,
    "supports": [
-    1.27699,
-    1.27508
+    1.2771,
+    1.27706
    ],
    "resistance": [
-    1.27706,
-    1.2771
+    1.27733,
+    1.27751
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -964,22 +808,100 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.27748,
-    "entry_type": "limit",
-    "sl": 1.27849,
+    "entry": 1.2772,
+    "entry_type": "market",
+    "sl": 1.27821,
     "tp2": 1.27508,
-    "rr2": 2.4
+    "rr2": 2.11
+   }
+  },
+  {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3594.46,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 57.5,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 41.3,
+   "adx": 23.9,
+   "atr_pct": 28.0,
+   "supports": [
+    3591.6,
+    3584.17
+   ],
+   "resistance": [
+    3606.75,
+    3613.47
+   ],
+   "needs": [
+    "Skor eşiği (70) aşıldı",
+    "Piyasa yapısı (4/17)",
+    "Mum onayı (3/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798471800,
+     "title": "Dallas Fed Manufacturing Index",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 70,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3606.75,
+    "poc": 3674.82,
+    "vah": 3716.01,
+    "val": 3626.15,
+    "rvol": 1.51,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 3606.75,
+    "entry_type": "limit",
+    "sl": 3614.51,
+    "tp2": 3591.6,
+    "rr2": 1.95
    }
   },
   {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.6496,
+   "price": 0.6497,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 56.7,
+   "score": 57.3,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1050,16 +972,94 @@
    }
   },
   {
+   "id": "XAGUSD",
+   "name": "Gümüş / Dolar",
+   "tv": "OANDA:XAGUSD",
+   "price": 41.891,
+   "decimals": 3,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 55.9,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 46.4,
+   "adx": 19.6,
+   "atr_pct": 27.0,
+   "supports": [
+    41.867,
+    41.807
+   ],
+   "resistance": [
+    41.963,
+    42.024
+   ],
+   "needs": [
+    "Skor eşiği (72) aşıldı",
+    "Mum onayı (3/15)",
+    "Piyasa yapısı (6/17)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798471800,
+     "title": "Dallas Fed Manufacturing Index",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 72,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 41.963,
+    "poc": 42.696,
+    "vah": 43.322,
+    "val": 41.757,
+    "rvol": 1.61,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 41.941,
+    "entry_type": "limit",
+    "sl": 42.27,
+    "tp2": 41.293,
+    "rr2": 1.97
+   }
+  },
+  {
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 80.72,
+   "price": 80.76,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 52.9,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "score": 55.1,
+   "grade": "B",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -1120,11 +1120,89 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 80.46,
-    "entry_type": "limit",
-    "sl": 80.16,
-    "tp2": 81.04,
-    "rr2": 1.91
+    "entry": 80.76,
+    "entry_type": "market",
+    "sl": 80.44,
+    "tp2": 81.4,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "US100",
+   "name": "Nasdaq 100",
+   "tv": "OANDA:NAS100USD",
+   "price": 27842.0,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 51.9,
+   "grade": "C",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": 0,
+    "H4": 1,
+    "H1": 1,
+    "M30": 0,
+    "M15": 0
+   },
+   "rsi": 55.2,
+   "adx": 19.6,
+   "atr_pct": 8.0,
+   "supports": [
+    27832.75,
+    27822.2
+   ],
+   "resistance": [
+    27875.9,
+    27976.3
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798471800,
+     "title": "Dallas Fed Manufacturing Index",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Allotted at High",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798475400,
+     "title": "3-Month Bill Auction Bid-to-Cover",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 27799.87,
+    "poc": 25777.41,
+    "vah": 26481.74,
+    "val": 25723.23,
+    "rvol": 0.55,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 27842.0,
+    "entry_type": "market",
+    "sl": 27789.59,
+    "tp2": 27976.3,
+    "rr2": 2.56
    }
   },
   {
@@ -1205,84 +1283,6 @@
     "sl": 50246.3,
     "tp2": 51013.1,
     "rr2": 2.41
-   }
-  },
-  {
-   "id": "US100",
-   "name": "Nasdaq 100",
-   "tv": "OANDA:NAS100USD",
-   "price": 27851.7,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 50.5,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 0,
-    "H4": 1,
-    "H1": 1,
-    "M30": 0,
-    "M15": 0
-   },
-   "rsi": 55.2,
-   "adx": 19.6,
-   "atr_pct": 8.0,
-   "supports": [
-    27832.75,
-    27822.2
-   ],
-   "resistance": [
-    27875.9,
-    27976.3
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798471800,
-     "title": "Dallas Fed Manufacturing Index",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Allotted at High",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798475400,
-     "title": "3-Month Bill Auction Bid-to-Cover",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 27799.87,
-    "poc": 25777.41,
-    "vah": 26481.74,
-    "val": 25723.23,
-    "rvol": 0.55,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 27832.75,
-    "entry_type": "limit",
-    "sl": 27741.39,
-    "tp2": 28049.3,
-    "rr2": 2.37
    }
   }
  ],
