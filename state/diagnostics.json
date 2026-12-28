@@ -1,34 +1,34 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798426766,
+ "started": 1798426827,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.6,
-   "grade": "B",
+   "score": 61.9,
+   "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +3.62 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +2.96 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.1,
-   "grade": "B",
+   "score": 64.8,
+   "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.08 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.31 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 46.1,
+   "score": 50.6,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.7,
+   "score": 64.3,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -52,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.3,
+   "score": 66.1,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -60,31 +60,31 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.2,
-   "grade": "A",
+   "score": 60.7,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 67.7,
-   "grade": "A",
+   "score": 58.2,
+   "grade": "B",
    "dir": 1,
    "warnings": []
   },
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.4,
-   "grade": "B",
+   "score": 61.5,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.8,
+   "score": 56.4,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -92,14 +92,45 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 66.2,
+   "score": 66.1,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 32.7,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "XAUUSD-S-1798426827",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "AUDUSD-S-1798426827",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "MISSED",
+   "id": "AUDUSD-S-1798425026",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_MISSED",
+   "id": "P-AUDUSD-S-1798425026",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 22.6,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +247,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798426766), ('TP1', 1798426766), ('TP2', 1798430366), ('TP3', 1798433966)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798426827), ('TP1', 1798426827), ('TP2', 1798430427), ('TP3', 1798434027)]"
    },
    {
     "name": "ince yol TP once",
@@ -226,7 +257,7 @@
    {
     "name": "saat basi sinyal ince bar",
     "ok": true,
-    "extra": "[('TP1', 1798424100)] durum=FULL"
+    "extra": "[('TP1', 1798427700)] durum=FULL"
    },
    {
     "name": "dolmus sinyal sureyle kapanmaz",
@@ -236,7 +267,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798426766)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798426827)]"
    },
    {
     "name": "guncel stop takip",
@@ -447,16 +478,19 @@
   "news": 40,
   "news_ok": true
  },
- "skipped": [
-  "DXY: sadece analiz — işlem açılmaz",
-  "EURUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,06846 · TP1 1,06854)",
-  "GBPUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,27682 · TP1 1,27706)",
-  "US500: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ "fixes": [
+  "AUDUSD-S-1798425026 açık sinyal grafikle tazelendi: MISSED"
  ],
- "finished": 1798426799,
+ "skipped": [
+  "EURUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,06846 · TP1 1,06880)",
+  "DXY: sadece analiz — işlem açılmaz",
+  "XAGUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 42,088 · TP1 42,260)",
+  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1798426849,
  "signals": {
-  "active": 2,
-  "created": 0,
-  "events": 0
+  "active": 3,
+  "created": 2,
+  "events": 1
  }
 }
