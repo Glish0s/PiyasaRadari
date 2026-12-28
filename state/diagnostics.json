@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798440943,
+ "started": 1798441002,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,7 +12,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.09 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +2.50 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,7 +22,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.05 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.06 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.7,
+   "score": 59.9,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -52,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 69.1,
+   "score": 67.6,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 74.7,
+   "score": 73.6,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -98,7 +98,22 @@
    "warnings": []
   }
  },
- "notifications": [],
+ "notifications": [
+  {
+   "kind": "TP3",
+   "id": "USDJPY-L-1798425446",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP3",
+   "id": "P-USDJPY-L-1798425446",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
  "duration": 26.3,
  "selftest": {
   "ok": true,
@@ -216,7 +231,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798440943), ('TP1', 1798440943), ('TP2', 1798444543), ('TP3', 1798448143)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798441002), ('TP1', 1798441002), ('TP2', 1798444602), ('TP3', 1798448202)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +251,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798440943)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798441002)]"
    },
    {
     "name": "guncel stop takip",
@@ -416,7 +431,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798439143}"
+    "extra": "{('XAGUSD', -1): 1798439202}"
    },
    {
     "name": "gun sonu rapor zamani",
@@ -452,15 +467,19 @@
   "news": 40,
   "news_ok": true
  },
+ "fixes": [
+  "USDJPY-L-1798425446 açık sinyal grafikle tazelendi: TP3"
+ ],
  "skipped": [
   "DXY: sadece analiz — işlem açılmaz",
   "EURUSD: aynı yönde son işlem stopla kapandı — 1.7 saat bekleme",
-  "XAUUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 3.605,78 · TP1 3.607,73)"
+  "USDJPY: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "XAUUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 3.608,77 · TP1 3.610,32)"
  ],
- "finished": 1798440969,
+ "finished": 1798441028,
  "signals": {
-  "active": 3,
+  "active": 2,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
