@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798447122,
+ "started": 1798447182,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,7 +12,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.14 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.71 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,7 +22,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.02 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.4,
+   "score": 57.8,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -60,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 68.0,
+   "score": 66.0,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 69.0,
+   "score": 71.2,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -84,7 +84,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.1,
+   "score": 57.0,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -92,14 +92,36 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 75.7,
+   "score": 73.7,
    "grade": "A+",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 30.1,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "GBPUSD-S-1798444843",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "GBPUSD-S-1798444843",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-GBPUSD-S-1798444843",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 33.6,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +238,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798447122), ('TP1', 1798447122), ('TP2', 1798450722), ('TP3', 1798454322)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798447182), ('TP1', 1798447182), ('TP2', 1798450782), ('TP3', 1798454382)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +258,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798447122)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798447182)]"
    },
    {
     "name": "guncel stop takip",
@@ -416,7 +438,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798445322}"
+    "extra": "{('XAGUSD', -1): 1798445382}"
    },
    {
     "name": "gun sonu rapor zamani",
@@ -452,17 +474,21 @@
   "news": 39,
   "news_ok": true
  },
+ "fixes": [
+  "GBPUSD-S-1798444843 açık sinyal grafikle tazelendi: SL"
+ ],
  "skipped": [
   "DXY: sadece analiz — işlem açılmaz",
-  "EURUSD: aynı yönde son işlem stopla kapandı — 0.0 saat bekleme",
+  "EURUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 72 < 75)",
   "AUDUSD: zayıf kurgu (REVERSAL) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "USDJPY: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "XAUUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 3.599,71 · TP1 3.604,36)"
+  "GBPUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,27620 · TP1 1,27668)",
+  "XAUUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 3.598,72 · TP1 3.603,79)"
  ],
- "finished": 1798447152,
+ "finished": 1798447216,
  "signals": {
-  "active": 3,
+  "active": 2,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
