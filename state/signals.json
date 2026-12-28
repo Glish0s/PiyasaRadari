@@ -1,14 +1,14 @@
 {
- "updated": 1798458183,
+ "updated": 1798458242,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.41,
+  "dxy": 106.411,
   "dxy_dir": 1,
   "dxy_ema20": 105.413,
   "dxy_ema50": 104.065,
-  "vix": 17.14,
-  "vix_chg": 15.7,
+  "vix": 17.13,
+  "vix_chg": 15.6,
   "tnx": 5.03,
   "risk": "risk-on (iştah açık)"
  },
@@ -423,18 +423,294 @@
    "cur_sl": 7381.18,
    "tp1_exit": null,
    "fine_on": true
+  },
+  {
+   "id": "XAUUSD-S-1798458242",
+   "instrument": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "dir": -1,
+   "dir_label": "SHORT",
+   "grade": "A",
+   "score": 62.0,
+   "setup": "MOMENTUM",
+   "setup_label": "Trend devamı (momentum)",
+   "group": "metal",
+   "created_at": 1798458242,
+   "expires_at": 1798501442,
+   "entry": 3597.57,
+   "entry_type": "market",
+   "entry_zone": [
+    3604.3,
+    3599.24
+   ],
+   "market_entry": 3597.57,
+   "sl": 3612.9,
+   "invalid": 3609.07,
+   "risk": 15.334227,
+   "tps": [
+    {
+     "label": "TP1",
+     "price": 3589.06,
+     "r": 0.56,
+     "portion": 0.3
+    },
+    {
+     "label": "TP2",
+     "price": 3566.9,
+     "r": 2.0,
+     "portion": 0.4
+    },
+    {
+     "label": "TP3",
+     "price": 3548.5,
+     "r": 3.2,
+     "portion": 0.3
+    }
+   ],
+   "portions": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "rr2": 2.0,
+   "rr3": 3.2,
+   "exits_key": "0.500/2.000/3.200/0.300/0.400/0.300",
+   "trail_r": 0.0,
+   "trail_from": 99,
+   "be_at_r": 0.0,
+   "be_lock_r": 0.0,
+   "lots": 0.06,
+   "risk_usd": 100.0,
+   "point_value": 100.0,
+   "pnl_div": null,
+   "decimals": 2,
+   "invalidate_text": "H1 kapanış 3.609,07 üzerinde olursa kurgu iptal",
+   "scenarios": [
+    "Yapı bozulması: H1 kapanış 3.609,07 üzerinde → kurgu iptal, işlem açmayın (SL 3.612,90).",
+    "Trend zayıflaması: H4 kapanış 3.644,90 üzerinde (EMA50) → TP1'de kısmi kâr alın, kalanı başabaşa çekin.",
+    "Dolar kırılması: DXY'de H4 kapanış 104,065 üzerine → dolar güçlenir, Altın / Dolar üzerinde baskı; sinyalden vazgeçin.",
+    "Hacim/CVD tersine dönerse (fiyat yükselirken CVD düşerse = dağıtım) → TP1'de kısmi kâr alın, kalanı başabaşa çekin."
+   ],
+   "advice": [
+    "Piyasa girişi: Altın / Dolar 3.597,57 seviyesinden 0.06 lot girilebilir; 3.609,07 üzerinde H1 kapanışta çıkın.",
+    "Yaklaşan haber: Goods Trade Balance Adv (USD, medium) 105 dk sonra — haber öncesi pozisyonu yarıya indirin veya girişi haber sonrasına bırakın.",
+    "Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin."
+   ],
+   "reasons": [
+    "D1 EMA50/EMA200 işlem yönüyle uyumlu",
+    "D1 fiyat EMA200'ün doğru tarafında",
+    "D1 yapısı: LH/LL (düşüş yapısı)",
+    "H4 EMA20/EMA50 uyumlu",
+    "M30 EMA20/EMA50 uyumlu",
+    "M15 EMA20/EMA50 uyumlu",
+    "RSI(H4) 44: sağlıklı düşüş bandında",
+    "MACD(H4) histogramı işlem yönüne dönüyor",
+    "RSI(M30) 40: sağlıklı düşüş bandında"
+   ],
+   "factors": [
+    {
+     "key": "trend",
+     "label": "Trend uyumu (D1/H4/H1/M30/M15)",
+     "points": 25,
+     "max": 27
+    },
+    {
+     "key": "structure",
+     "label": "Piyasa yapısı",
+     "points": 4,
+     "max": 17
+    },
+    {
+     "key": "momentum",
+     "label": "Momentum",
+     "points": 12,
+     "max": 15
+    },
+    {
+     "key": "volatility",
+     "label": "Oynaklık / ADX",
+     "points": 7,
+     "max": 10
+    },
+    {
+     "key": "level",
+     "label": "Seviye konfluensi",
+     "points": 3,
+     "max": 12
+    },
+    {
+     "key": "candle",
+     "label": "Mum onayı",
+     "points": 6,
+     "max": 15
+    },
+    {
+     "key": "session",
+     "label": "Seans zamanlaması",
+     "points": 3,
+     "max": 4
+    },
+    {
+     "key": "rr",
+     "label": "Risk / ödül",
+     "points": 8,
+     "max": 10
+    },
+    {
+     "key": "regime",
+     "label": "Kross-piyasa rejimi",
+     "points": 2,
+     "max": 4
+    },
+    {
+     "key": "div",
+     "label": "RSI ayrışması",
+     "points": 4,
+     "max": 5
+    },
+    {
+     "key": "flow",
+     "label": "Order flow (hacim/CVD/VWAP)",
+     "points": 6,
+     "max": 12
+    },
+    {
+     "key": "liquidity",
+     "label": "Likidite & dengesizlik",
+     "points": 6,
+     "max": 10
+    }
+   ],
+   "factor_shares": {
+    "trend": 0.3113,
+    "structure": 0.0514,
+    "momentum": 0.1465,
+    "volatility": 0.0893,
+    "level": 0.0277,
+    "candle": 0.0704,
+    "session": 0.0348,
+    "rr": 0.0934,
+    "regime": 0.0209,
+    "div": 0.0464,
+    "flow": 0.0523,
+    "liquidity": 0.0556
+   },
+   "status": "FILLED",
+   "stage": 0,
+   "filled": true,
+   "filled_at": 1798458242,
+   "seq": "FILLED",
+   "last_bar_t": 1798458242,
+   "source": "tradingview",
+   "ma_r": 0.0,
+   "mf_r": 0.0,
+   "risk_pct": 1.0,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3610.73,
+    "poc": 3675.81,
+    "vah": 3717.0,
+    "val": 3630.88,
+    "rvol": 0.49,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "news_wait": null,
+   "snap": "state/snaps/XAUUSD-S-1798458242.png",
+   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAUUSD-S-1798458242.png",
+   "control_snap": "state/snaps/XAUUSD-S-1798458242-kontrol.png",
+   "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAUUSD-S-1798458242-kontrol.png"
   }
  ],
  "watch": [
   {
+   "id": "XAGUSD",
+   "name": "Gümüş / Dolar",
+   "tv": "OANDA:XAGUSD",
+   "price": 41.779,
+   "decimals": 3,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 67.3,
+   "grade": "A",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 45.5,
+   "adx": 19.1,
+   "atr_pct": 34.0,
+   "supports": [
+    41.773,
+    41.473
+   ],
+   "resistance": [
+    41.822,
+    41.915
+   ],
+   "needs": [
+    "Skor eşiği (72) aşıldı",
+    "Mum onayı (4/15)",
+    "Seviye konfluensi (5/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798464600,
+     "title": "Goods Trade Balance Adv",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798464600,
+     "title": "Retail Inventories Ex Autos MoM Adv",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798464600,
+     "title": "Wholesale Inventories MoM Adv",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 72,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 42.028,
+    "poc": 42.789,
+    "vah": 43.415,
+    "val": 41.929,
+    "rvol": 0.73,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 41.779,
+    "entry_type": "market",
+    "sl": 41.965,
+    "tp2": 41.309,
+    "rr2": 2.53
+   }
+  },
+  {
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.402,
+   "price": 106.399,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 66.6,
+   "score": 67.1,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -512,7 +788,7 @@
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 66.4,
+   "score": 66.3,
    "grade": "A",
    "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
@@ -582,92 +858,14 @@
    }
   },
   {
-   "id": "XAGUSD",
-   "name": "Gümüş / Dolar",
-   "tv": "OANDA:XAGUSD",
-   "price": 41.841,
-   "decimals": 3,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 65.9,
-   "grade": "A",
-   "setup": "Trend devamı (momentum)",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 45.5,
-   "adx": 19.1,
-   "atr_pct": 34.0,
-   "supports": [
-    41.839,
-    41.539
-   ],
-   "resistance": [
-    41.888,
-    41.981
-   ],
-   "needs": [
-    "Skor eşiği (72) aşıldı",
-    "Mum onayı (4/15)",
-    "Seviye konfluensi (5/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798464600,
-     "title": "Goods Trade Balance Adv",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798464600,
-     "title": "Retail Inventories Ex Autos MoM Adv",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798464600,
-     "title": "Wholesale Inventories MoM Adv",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 72,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 42.094,
-    "poc": 42.855,
-    "vah": 43.481,
-    "val": 41.995,
-    "rvol": 0.73,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 41.841,
-    "entry_type": "market",
-    "sl": 42.031,
-    "tp2": 41.374,
-    "rr2": 2.47
-   }
-  },
-  {
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64976,
+   "price": 0.64975,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 65.0,
+   "score": 64.4,
    "grade": "A",
    "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
@@ -730,11 +928,89 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.64976,
+    "entry": 0.64975,
     "entry_type": "market",
     "sl": 0.65049,
     "tp2": 0.64783,
-    "rr2": 2.64
+    "rr2": 2.59
+   }
+  },
+  {
+   "id": "USOIL",
+   "name": "Ham Petrol (WTI)",
+   "tv": "TVC:USOIL",
+   "price": 81.19,
+   "decimals": 2,
+   "dir": 1,
+   "bias": "AL",
+   "score": 64.3,
+   "grade": "A",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 0,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 48.1,
+   "adx": 21.8,
+   "atr_pct": 75.0,
+   "supports": [
+    81.14,
+    81.03
+   ],
+   "resistance": [
+    81.37,
+    82.0
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (3/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798464600,
+     "title": "Goods Trade Balance Adv",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798464600,
+     "title": "Retail Inventories Ex Autos MoM Adv",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798464600,
+     "title": "Wholesale Inventories MoM Adv",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 81.03,
+    "poc": 81.02,
+    "vah": 82.8,
+    "val": 77.65,
+    "rvol": 0.81,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 81.19,
+    "entry_type": "market",
+    "sl": 80.69,
+    "tp2": 82.58,
+    "rr2": 2.75
    }
   },
   {
@@ -745,7 +1021,7 @@
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 62.9,
+   "score": 62.8,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -819,13 +1095,13 @@
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3598.16,
+   "price": 3597.57,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 62.1,
+   "score": 62.0,
    "grade": "A",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -837,12 +1113,12 @@
    "adx": 22.7,
    "atr_pct": 36.0,
    "supports": [
-    3592.95,
-    3589.42
+    3592.59,
+    3589.06
    ],
    "resistance": [
-    3611.1,
-    3614.83
+    3610.73,
+    3614.47
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
@@ -877,31 +1153,31 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3611.1,
-    "poc": 3676.18,
-    "vah": 3717.37,
-    "val": 3631.25,
+    "vwap": 3610.73,
+    "poc": 3675.81,
+    "vah": 3717.0,
+    "val": 3630.88,
     "rvol": 0.49,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 3611.1,
-    "entry_type": "limit",
-    "sl": 3625.6,
-    "tp2": 3577.86,
-    "rr2": 2.29
+    "entry": 3597.57,
+    "entry_type": "market",
+    "sl": 3612.9,
+    "tp2": 3566.9,
+    "rr2": 2.0
    }
   },
   {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27701,
+   "price": 1.27698,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 61.5,
+   "score": 61.4,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -972,92 +1248,14 @@
    }
   },
   {
-   "id": "USOIL",
-   "name": "Ham Petrol (WTI)",
-   "tv": "TVC:USOIL",
-   "price": 81.25,
-   "decimals": 2,
-   "dir": 1,
-   "bias": "AL",
-   "score": 59.6,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 0,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 48.1,
-   "adx": 21.8,
-   "atr_pct": 75.0,
-   "supports": [
-    81.14,
-    81.03
-   ],
-   "resistance": [
-    81.37,
-    82.0
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (3/15)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798464600,
-     "title": "Goods Trade Balance Adv",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798464600,
-     "title": "Retail Inventories Ex Autos MoM Adv",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798464600,
-     "title": "Wholesale Inventories MoM Adv",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 81.03,
-    "poc": 81.02,
-    "vah": 82.8,
-    "val": 77.65,
-    "rvol": 0.81,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 81.14,
-    "entry_type": "limit",
-    "sl": 80.69,
-    "tp2": 82.03,
-    "rr2": 1.95
-   }
-  },
-  {
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7398.9,
+   "price": 7398.1,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 55.7,
+   "score": 55.6,
    "grade": "B",
    "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
@@ -1120,22 +1318,22 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 7398.9,
+    "entry": 7398.1,
     "entry_type": "market",
     "sl": 7387.07,
     "tp2": 7424.2,
-    "rr2": 2.14
+    "rr2": 2.37
    }
   },
   {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27745.3,
+   "price": 27743.0,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 50.7,
+   "score": 50.8,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1301,7 +1499,7 @@
  "account": 10000,
  "risk_percent": 1.0,
  "portfolio": {
-  "open_risk": 2.0,
+  "open_risk": 3.0,
   "limit": 3.0,
   "risk_percent": 1.0
  },

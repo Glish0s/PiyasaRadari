@@ -1,34 +1,34 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798458183,
+ "started": 1798458242,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.1,
+   "score": 62.0,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +1.53 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +1.17 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 65.9,
+   "score": 67.3,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.07 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.01 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.7,
+   "score": 50.8,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.7,
+   "score": 55.6,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -52,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.9,
+   "score": 62.8,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -60,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.5,
+   "score": 61.4,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -68,7 +68,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 66.4,
+   "score": 66.3,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 65.0,
+   "score": 64.4,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -84,15 +84,15 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.6,
-   "grade": "B",
+   "score": 64.3,
+   "grade": "A",
    "dir": 1,
    "warnings": []
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 66.6,
+   "score": 67.1,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -100,28 +100,15 @@
  },
  "notifications": [
   {
-   "kind": "postmortem_new",
-   "id": "XAGUSD-S-1798445382",
-   "ok": true,
-   "status": 200,
-   "err": null
-  },
-  {
-   "kind": "SL",
-   "id": "XAGUSD-S-1798445382",
-   "ok": true,
-   "status": 200,
-   "err": null
-  },
-  {
-   "kind": "paper_SL",
-   "id": "P-XAGUSD-S-1798445382",
+   "kind": "new",
+   "id": "XAUUSD-S-1798458242",
+   "grade": "A",
    "ok": true,
    "status": 200,
    "err": null
   }
  ],
- "duration": 36.2,
+ "duration": 28.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -238,7 +225,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798458183), ('TP1', 1798458183), ('TP2', 1798461783), ('TP3', 1798465383)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798458242), ('TP1', 1798458242), ('TP2', 1798461842), ('TP3', 1798465442)]"
    },
    {
     "name": "ince yol TP once",
@@ -258,7 +245,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798458183)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798458242)]"
    },
    {
     "name": "guncel stop takip",
@@ -438,7 +425,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798456383}"
+    "extra": "{('XAGUSD', -1): 1798456442}"
    },
    {
     "name": "gun sonu rapor zamani",
@@ -474,21 +461,18 @@
   "news": 39,
   "news_ok": true
  },
- "fixes": [
-  "XAGUSD-S-1798445382 açık sinyal grafikle tazelendi: SL"
- ],
  "skipped": [
+  "XAGUSD: aynı yönde son işlem stopla kapandı — 1.3 saat bekleme",
   "DXY: sadece analiz — işlem açılmaz",
   "USDJPY: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "XAGUSD: aynı yönde son işlem stopla kapandı — 1.3 saat bekleme",
-  "AUDUSD: aynı yönde son işlem stopla kapandı — 1.5 saat bekleme",
-  "EURUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 63 < 75)",
-  "XAUUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 3.598,16 · TP1 3.603,85)"
+  "AUDUSD: aynı yönde son işlem stopla kapandı — 1.4 saat bekleme",
+  "USOIL: zayıf kurgu (REVERSAL) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "EURUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 63 < 75)"
  ],
- "finished": 1798458219,
+ "finished": 1798458271,
  "signals": {
-  "active": 2,
-  "created": 0,
-  "events": 1
+  "active": 3,
+  "created": 1,
+  "events": 0
  }
 }
