@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798427726,
+ "started": 1798427787,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,17 +12,17 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +2.55 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -1.03 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.1,
-   "grade": "A",
+   "score": 59.9,
+   "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.00 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -52,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.7,
+   "score": 63.1,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -76,8 +76,8 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.5,
-   "grade": "A",
+   "score": 60.7,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
@@ -92,14 +92,22 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.9,
+   "score": 62.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 35.6,
+ "notifications": [
+  {
+   "kind": "FILLED",
+   "id": "AUDUSD-S-1798426827",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 33.9,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +224,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798427726), ('TP1', 1798427726), ('TP2', 1798431326), ('TP3', 1798434926)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798427787), ('TP1', 1798427787), ('TP2', 1798431387), ('TP3', 1798434987)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +244,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798427726)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798427787)]"
    },
    {
     "name": "guncel stop takip",
@@ -447,16 +455,18 @@
   "news": 40,
   "news_ok": true
  },
- "skipped": [
-  "DXY: sadece analiz — işlem açılmaz",
-  "EURUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,06876 · TP1 1,06880)",
-  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "XAGUSD: aynı gruptan aktif sinyal var (korelasyon)"
+ "fixes": [
+  "AUDUSD-S-1798426827 açık sinyal grafikle tazelendi: FILLED"
  ],
- "finished": 1798427762,
+ "skipped": [
+  "EURUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 1,06880 · TP1 1,06880)",
+  "US500: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "DXY: sadece analiz — işlem açılmaz"
+ ],
+ "finished": 1798427821,
  "signals": {
   "active": 3,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
