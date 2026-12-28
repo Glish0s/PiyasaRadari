@@ -1,28 +1,28 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798500331,
+ "started": 1798500391,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.6,
+   "score": 53.2,
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -2.84 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.95 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.7,
+   "score": 52.3,
    "grade": "C",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.06 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.03 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 47.6,
+   "score": 49.0,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -84,7 +84,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.4,
+   "score": 56.0,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -98,8 +98,30 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 36.5,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "XAUUSD-S-1798484837",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "XAUUSD-S-1798484837",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-XAUUSD-S-1798484837",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 30.5,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +238,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798500331), ('TP1', 1798500331), ('TP2', 1798503931), ('TP3', 1798507531)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798500391), ('TP1', 1798500391), ('TP2', 1798503991), ('TP3', 1798507591)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +258,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798500331)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798500391)]"
    },
    {
     "name": "guncel stop takip",
@@ -416,7 +438,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798498531}"
+    "extra": "{('XAGUSD', -1): 1798498591}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -457,10 +479,13 @@
   "news": 29,
   "news_ok": true
  },
- "finished": 1798500367,
+ "fixes": [
+  "XAUUSD-S-1798484837 açık sinyal grafikle tazelendi: SL"
+ ],
+ "finished": 1798500421,
  "signals": {
-  "active": 3,
+  "active": 2,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
