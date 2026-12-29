@@ -318,9 +318,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=28` ile aç ya da sayfayı yenile. Altbilgide "sürüm 28" yazmalı.
+  adresi `…/web/index.html?v=29` ile aç ya da sayfayı yenile. Altbilgide "sürüm 29" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=28` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=29` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -520,8 +520,8 @@ Her satır bir enstrümandır:
 | `ai.min_samples` | 40 | Modelin eğitilip "hazır" sayılması için gereken kapanmış işlem sayısı |
 | `ai.retrain_every` | 5 | Kaç yeni kapanışta bir modelin yeniden eğitileceği |
 | `ai.min_prob` | 0.35 | AI kazanma olasılığı bunun altındaysa yeni sinyal açılmaz (0 = kapalı) |
-| `ai_coach.enabled` | true | Günlük AI koç notu (dil modeli) açık/kapalı |
-| `ai_coach.base_url` / `model` | https://api.openai.com/v1 · gpt-4o-mini | OpenAI uyumlu uç nokta ve model |
+| `ai_coach.enabled` | false | Dil modeli notu (ücretli olabilir) — kapalıyken ücretsiz **yerel koç** yazar |
+| `ai_coach.base_url` / `model` | https://api.openai.com/v1 · gpt-4o-mini | İsteğe bağlı dil modeli uç noktası ve modeli (yalnız `enabled: true` iken çağrılır) |
 | `ai_coach.api_key` | boş | İsteğe bağlı anahtar — tercihen GitHub Actions secret `AI_API_KEY` kullan (dosyaya yazma) |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
@@ -759,16 +759,16 @@ ve `live_compare` replay'inde de aynen uygulanır.
    için kazanma olasılığı (`ai_prob`) hesaplanır: kartta ve bildirimde "AI olasılık %X"
    yazar; `ai.min_prob` (0.35) altındaki aday sinyal açılmaz. Model kendini sürekli
    besler: yeni kapanış → yeniden eğitim → daha isabetli olasılık.
-2. **AI koç (`engine/ai_coach.py`, dil modeli; isteğe bağlı):** günlük rapor çalışırken
-   (TR 23:50) performans özetini (canlı istatistik, kurgu/enstrüman kırılımı, eşikler,
-   son kapanışlar, geçmiş test, yerel model doğruluğu) OpenAI uyumlu bir uç noktaya
-   gönderir ve sade Türkçe 4–6 maddelik öneri notu alır; `state/ai_coach.json` →
-   panelde **Performans → Yapay zekâ** bölümünde görünür. Öneriler otomatik uygulanmaz;
-   insan onayıyla ayarlara yansıtılır. **Anahtar:** GitHub deposunda Settings → Secrets
-   and variables → Actions → New repository secret → `AI_API_KEY` (OpenAI uyumlu herhangi
-   bir sağlayıcı; `ai_coach.base_url` ve `model` config'ten değişir). Anahtar yoksa koç
-   sessizce devre dışı kalır, yerel model çalışmaya devam eder. Dosyaya yalnız özet
-   gider; hesap/anahtar bilgisi gönderilmez. Yatırım tavsiyesi değildir.
+2. **AI koç (`engine/ai_coach.py`) — varsayılan: ücretsiz yerel koç:** performans, kurgu/
+   enstrüman kırılımı, gölge takip, geçmiş test ve yerel model doğruluğundan sade Türkçe
+   4–7 maddelik not üretir; internet/API/anahtar gerektirmez (günde bir kez tazelenir,
+   panelde **Performans → Yapay zekâ**). **İsteğe bağlı dil modeli** (`ai_coach.enabled:
+   true` + `AI_API_KEY` GitHub secret'ı): OpenAI uyumlu bir uç noktaya özet gönderip
+   notu yazdırır; ücret doğurabilecek tek parça budur ve **varsayılan kapalıdır**; hata
+   olursa yerel nota düşer. Sistemin geri kalanı ücretsizdir: GitHub Actions (public
+   depo, sınırsız), veri (TradingView/Yahoo), haber takvimi, ntfy, Telegram, paneller,
+   backtest, gölge takip, yerel AI modeli ve Kırılım Nöbetçisi hep ücretsiz çalışır.
+   Yatırım tavsiyesi değildir.
 
 ### Kırılım Nöbetçisi (ani kırılımları önceden fark etme)
 
@@ -1087,7 +1087,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 28).
+  Günlük Raporlar (sürüm 29).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

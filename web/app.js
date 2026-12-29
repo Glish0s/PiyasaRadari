@@ -740,7 +740,7 @@
           esc(coach.model || "AI") + '<br>' + esc(coach.text).replace(/\n/g, "<br>") +
           '<br><span class="muted">Yatırım tavsiyesi değildir; önerileri onaylayarak uygula.</span></div>';
       } else {
-        coachEl.textContent = "AI koç notu henüz yok. Günlük rapor çalıştığında (AI_API_KEY tanımlıysa) burada sade Türkçe öneriler görünür; anahtar yoksa yerel model çalışmaya devam eder.";
+        coachEl.textContent = "AI koç notu henüz yok. Yerel koç (ücretsiz) kısa süre içinde ilk notu yazar; not günde bir kez tazelenir. Dil modeli notu isteğe bağlıdır (AI_API_KEY).";
       }
     }
     var w = perf.weights || {};
@@ -1252,11 +1252,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "28") {
-      fl.setAttribute("data-ver", "28");
+    if (fl && fl.getAttribute("data-ver") !== "29") {
+      fl.setAttribute("data-ver", "29");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 28';
+        'sürüm 29';
     }
   }
 

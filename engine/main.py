@@ -22,6 +22,7 @@ import postmortem
 import verify
 import shadow as shadow_mod
 import ai as ai_mod
+import ai_coach
 
 VERSION = "1.0.0"
 
@@ -743,11 +744,15 @@ def main():
     watch_rows.sort(key=lambda x: -x["score"])
     news_out = [e for e in ctx.get("news") or [] if e["impact"] == "high" and e["t"] <= now + 86400][:12]
     open_risk = round(sum(float(s.get("risk_pct") or base_rp) for s in active), 2)
+    try:
+        ai_coach.maybe_run(root, cfg, now)  # günlük not: yerel koç ücretsiz; dil modeli varsa o
+    except Exception as e:  # noqa: BLE001
+        diag.setdefault("warnings", []).append("ai koc: " + repr(e)[:100])
     _coach = read_json(os.path.join(root, "state", "ai_coach.json"), None)
     if isinstance(_coach, dict) and _coach.get("ok"):
         _coach_out = {"t": int(_coach.get("updated") or 0),
                       "text": str(_coach.get("text") or "")[:1600],
-                      "model": _coach.get("model")}
+                      "model": _coach.get("model"), "source": _coach.get("source")}
     else:
         _coach_out = None
     signals_out = {

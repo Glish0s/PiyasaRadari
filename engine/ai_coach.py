@@ -1,11 +1,15 @@
-"""AI Koç — günlük performansı isteğe bağlı bir dil modeline yorumlatır.
+"""AI Koç — günlük performans yorumu. VARSAYILAN: yerel koç (ücretsiz, sınırsız, anahtarsız).
 
-OpenAI uyumlu `/chat/completions` uç noktası kullanılır (`ai_coach.base_url` + model).
-API anahtarı: `AI_API_KEY` ortam değişkeni (GitHub Actions secret'ı) ya da config
-`ai_coach.api_key`. Anahtar yoksa sessizce devre dışı kalır (Telegram gibi).
-Sonuç `state/ai_coach.json` dosyasına yazılır; panelde Performans → Yapay zekâ
-bölümünde "AI koç notu" görünür. Öneriler yatırım tavsiyesi değildir; insan onayıyla
-uygulanır (motor ayarları kendiliğinden değiştirilmez).
+İki katman:
+1) Yerel koç (`local_note`): performans, kurgu/enstrüman kırılımı, gölge takip, geçmiş test
+   ve yerel AI modeli istatistiklerinden sade Türkçe 4–7 maddelik not üretir. İnternet/API
+   gerektirmez; GitHub Actions'ın ücretsiz dakikalarında çalışır.
+2) İsteğe bağlı dil modeli (`ai_coach.enabled: true` + `AI_API_KEY` ya da config.api_key):
+   OpenAI uyumlu /chat/completions uç noktasına özet gönderilir; anahtar yoksa ya da kapalıysa
+   hiç çağrılmaz. Ücret doğurabilecek tek parça budur; varsayılan kapalıdır.
+
+Sonuç `state/ai_coach.json`; panelde Performans → Yapay zekâ bölümünde görünür.
+Yatırım tavsiyesi değildir; öneriler insan onayıyla uygulanır.
 """
 import json
 import os
@@ -19,6 +23,68 @@ def _key(cfg):
     if not k:
         k = str((cfg.get("ai_coach") or {}).get("api_key") or "")
     return k.strip()
+
+
+def local_note(root, cfg, now):
+    """Ücretsiz yerel koç notu: istatistiklerden sade Türkçe değerlendirme + öneriler."""
+    perf = read_json(os.path.join(root, "state", "performance.json"), {}) or {}
+    bt = read_json(os.path.join(root, "state", "backtest.json"), {}) or {}
+    sh = read_json(os.path.join(root, "state", "shadow.json"), {}) or {}
+    ai = read_json(os.path.join(root, "state", "ai_model.json"), {}) or {}
+    lines = []
+    st = perf.get("stats") or {}
+    n = int(st.get("n") or 0)
+    if n:
+        lines.append(
+            "Canlı: %d kapanış, kazanma %%%.0f, ort %+.2fR, PF %s." % (
+                n, 100.0 * float(st.get("win_rate") or 0),
+                float(st.get("avg_r") or 0),
+                st.get("profit_factor") if st.get("profit_factor") is not None else "—"))
+    bs = perf.get("by_setup") or {}
+    good = ["%s (%s işlem, %+.2fR)" % (k, v.get("n"), float(v.get("avg_r") or 0))
+            for k, v in bs.items() if int(v.get("n") or 0) >= 8 and float(v.get("avg_r") or 0) > 0.05]
+    bad = ["%s (%s işlem, %+.2fR)" % (k, v.get("n"), float(v.get("avg_r") or 0))
+           for k, v in bs.items() if int(v.get("n") or 0) >= 8 and float(v.get("avg_r") or 0) < -0.02]
+    if good:
+        lines.append("İyi çalışan kurgular: " + ", ".join(good[:2]) + " — bunlara ağırlık ver.")
+    if bad:
+        lines.append("Zayıf kurgular: " + ", ".join(bad[:2]) + " — filtre/kilit kuralları devrede, dikkatli izle.")
+    bi = perf.get("by_instrument") or {}
+    insts = [(k, v) for k, v in bi.items() if int(v.get("n") or 0) >= 5]
+    insts.sort(key=lambda kv: float(kv[1].get("avg_r") or 0))
+    if insts and float(insts[0][1].get("avg_r") or 0) < -0.03:
+        k, v = insts[0]
+        lines.append("En zayıf enstrüman: %s (%s işlem, ort %+.2fR) — eşik öğrenmesi ve günlük 2 stop/20$ kilidi devrede." % (
+            k, v.get("n"), float(v.get("avg_r") or 0)))
+    if insts and float(insts[-1][1].get("avg_r") or 0) > 0.08:
+        k, v = insts[-1]
+        lines.append("En güçlü enstrüman: %s (%s işlem, ort %+.2fR)." % (
+            k, v.get("n"), float(v.get("avg_r") or 0)))
+    te = bt.get("test") or {}
+    if te.get("n"):
+        tar = float(te.get("avg_r") or 0)
+        lines.append("Geçmiş test (son %%30): %s işlem, ort %+.2fR, PF %s — %s" % (
+            te.get("n"), tar, te.get("profit_factor"),
+            "beklenti pozitif." if tar > 0 else "beklenti zayıf, temkinli ol."))
+    shn = int(sh.get("n") or 0)
+    if shn:
+        sar = float(sh.get("avg_r") or 0)
+        lines.append("Gölge takip: %d elenen aday, ort %+.2fR — %s" % (
+            shn, sar,
+            "elenenler zayıf, filtreler iyi çalışıyor." if sar < 0
+            else "elenenler de iyi; filtre fazla sıkı olabilir."))
+    if int(ai.get("n") or 0):
+        va, br = ai.get("val_acc"), ai.get("base_rate")
+        ok_txt = ("temel oranın üstünde, güven artıyor."
+                  if (va is not None and br is not None and float(va) > float(br) + 0.01)
+                  else "henüz temel oran seviyesinde; her 5 kapanışta yeniden eğitiliyor.")
+        lines.append("Yerel AI modeli: %s işlemle eğitildi; test doğruluğu %%%.0f (temel oran %%%.0f) — %s" % (
+            ai.get("n"), 100.0 * float(va or 0), 100.0 * float(br or 0), ok_txt))
+    rec = "Öneri: 20–30 yeni canlı kapanış birikmeden ayarları değiştirme; kilitler ve stop beklemesi açık kalsın."
+    body = (lines[:6] + [rec]) if len(lines) > 6 else (lines + [rec])
+    text = "\n".join("• " + s for s in body)
+    return {"updated": int(now), "model": "yerel koç", "source": "local", "ok": True,
+            "text": text[:1600]}
 
 
 def _summary_text(root, cfg):
@@ -61,18 +127,26 @@ def _summary_text(root, cfg):
 
 
 def maybe_run(root, cfg, now=None, force=False):
-    """Günde en fazla bir kez AI koç notu üretir; anahtar yoksa atlar."""
+    """Günde en fazla bir kez not üretir.
+
+    `ai_coach.enabled` true VE anahtar varsa dil modeli denenir; değilse (varsayılan)
+    ücretsiz yerel koç notu üretilir. Dil modeli hata verirse yerel nota düşülür (panel
+    boş kalmaz; 20 saat boyunca tekrar denenmez)."""
     now = int(now or time.time())
     ccfg = (cfg or {}).get("ai_coach") or {}
-    if not ccfg.get("enabled", True):
-        return {"ok": False, "skipped": "kapali"}
-    key = _key(cfg)
-    if not key:
-        return {"ok": False, "skipped": "api anahtari yok"}
     path = os.path.join(root, "state", "ai_coach.json")
     old = read_json(path, {}) or {}
     if not force and old.get("ok") and (now - int(old.get("updated") or 0)) < 20 * 3600:
-        return {"ok": True, "skipped": "guncel"}
+        return {"ok": True, "skipped": "guncel", "source": old.get("source")}
+    key = _key(cfg)
+    use_llm = bool(ccfg.get("enabled", False)) and bool(key)
+    if not use_llm:
+        out = local_note(root, cfg, now)
+        try:
+            write_json(path, out)
+        except Exception:  # noqa: BLE001
+            pass
+        return out
     base = str(ccfg.get("base_url") or "https://api.openai.com/v1").rstrip("/")
     model = str(ccfg.get("model") or "gpt-4o-mini")
     body = {
@@ -96,7 +170,8 @@ def maybe_run(root, cfg, now=None, force=False):
                                  headers={"Authorization": "Bearer " + key}, timeout=45)
     except Exception as e:  # noqa: BLE001
         status, text = 0, repr(e)[:200]
-    out = {"updated": now, "model": model, "ok": False, "text": old.get("text") or ""}
+    out = {"updated": now, "model": model, "source": "llm", "ok": False,
+           "text": old.get("text") or ""}
     try:
         if 200 <= int(status) < 300:
             data = json.loads(text)
@@ -112,6 +187,10 @@ def maybe_run(root, cfg, now=None, force=False):
             out["error"] = "HTTP %s: %s" % (status, str(text)[:160])
     except Exception as e:  # noqa: BLE001
         out["error"] = "ayristirma: " + repr(e)[:140]
+    if not out.get("ok"):
+        loc = local_note(root, cfg, now)
+        loc["error"] = ("dil modeli: " + str(out.get("error") or "hata"))[:160]
+        out = loc
     try:
         write_json(path, out)
     except Exception:  # noqa: BLE001

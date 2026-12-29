@@ -735,6 +735,13 @@ def run():
                 amod is not None and amod.get("n") == 60
                 and pw is not None and pl is not None and pw > 0.6 and pl < 0.4,
                 f"p_win={pw} p_loss={pl} n={amod.get('n') if amod else None}")
+            # --- yerel AI koç notu: anahtarsız, ücretsiz, her zaman bir not üretir ---
+            import ai_coach as ai_coach_mod
+            lnote = ai_coach_mod.local_note(tempfile.gettempdir(), {}, now)
+            chk("yerel ai koc notu",
+                bool(lnote.get("ok")) and "Öneri" in str(lnote.get("text"))
+                and lnote.get("source") == "local",
+                str(lnote.get("text"))[:80])
             # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
             import watch as watch_mod
             old_root = watch_mod.ROOT
