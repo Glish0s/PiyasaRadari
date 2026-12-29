@@ -62,6 +62,11 @@ def format_signal(sig):
     tps_txt = _tp_line(p, dec)
     if tps_txt:
         lines.append(tps_txt)
+    if sig.get("ai_prob") is not None:
+        try:
+            lines.append(f"AI olasılık: %{round(float(sig['ai_prob']) * 100)}")
+        except Exception:  # noqa: BLE001
+            pass
     return "\n".join(lines)
 
 

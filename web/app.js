@@ -410,6 +410,7 @@
       '<div class="card-name">' + esc(sig.name || sig.instrument) +
       ' <span class="dir-pill ' + (d > 0 ? "long" : "short") + '">' + (d > 0 ? "▲" : "▼") + ' ' + side + '</span> ' + statusChip + '</div>' +
       '<div class="card-meta">' + esc(sig.grade) + ' · Skor ' + Math.round(Number(sig.score) || 0) + '/100 · ' + esc(sig.setup_label || sig.setup || "") + '</div>' +
+      (sig.ai_prob != null ? '<div class="card-meta">AI olasılık: %' + Math.round(Number(sig.ai_prob) * 100) + ' (yerel model)</div>' : '') +
       '<div class="card-id">' + esc(sig.instrument || "") + (sig.source ? " · kaynak: " + esc(sig.source) : "") +
       ' · açılış: ' + clockTR(sig.created_at) + '</div></div>' + scoreRing(sig.score, sig.grade) + '</div>' +
       ladderHTML(sig) +
@@ -718,6 +719,29 @@
       shNote.textContent = shN
         ? "Sinyale dönüşmeyen adaylar canlı işlem gibi sanal izlenir; kapananlar enstrüman eşik öğrenmesine katılır (n≥5). Bildirim gitmez."
         : "Henüz kapanmış gölge yok. Sinyale dönüşmeyen A/A+ adaylar burada sanal izlenir; kapanınca enstrüman eşik öğrenmesine katılır.";
+    }
+    var ai = (state.signals || {}).ai || {};
+    var aiEl = qs("#ai-stats");
+    if (aiEl) {
+      var aiN = Number(ai.n) || 0;
+      aiEl.innerHTML = [
+        statCard("AI modeli", ai.ready ? "Hazır" : "Öğreniyor", aiN + " kapanış", ai.ready ? "pos" : ""),
+        statCard("Doğruluk", ai.acc != null ? fmtPct(Number(ai.acc) * 100, 0) : "—", "son %30 test",
+          ai.acc != null && Number(ai.acc) >= Number(ai.base_rate || 0.5) ? "pos" : ""),
+        statCard("Temel oran", ai.base_rate != null ? fmtPct(Number(ai.base_rate) * 100, 0) : "—", "kazanma payı", ""),
+        statCard("AI koç", (state.signals || {}).ai_coach ? "Not hazır" : "—", "günlük yorum", ""),
+      ].join("");
+    }
+    var coachEl = qs("#ai-coach");
+    if (coachEl) {
+      var coach = (state.signals || {}).ai_coach;
+      if (coach && coach.text) {
+        coachEl.innerHTML = '<div class="log-item"><b>' + esc(relTime(coach.t)) + '</b> · ' +
+          esc(coach.model || "AI") + '<br>' + esc(coach.text).replace(/\n/g, "<br>") +
+          '<br><span class="muted">Yatırım tavsiyesi değildir; önerileri onaylayarak uygula.</span></div>';
+      } else {
+        coachEl.textContent = "AI koç notu henüz yok. Günlük rapor çalıştığında (AI_API_KEY tanımlıysa) burada sade Türkçe öneriler görünür; anahtar yoksa yerel model çalışmaya devam eder.";
+      }
     }
     var w = perf.weights || {};
     var wkeys = Object.keys(w);
@@ -1228,11 +1252,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "27") {
-      fl.setAttribute("data-ver", "27");
+    if (fl && fl.getAttribute("data-ver") !== "28") {
+      fl.setAttribute("data-ver", "28");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 27';
+        'sürüm 28';
     }
   }
 

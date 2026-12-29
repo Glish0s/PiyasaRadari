@@ -21,6 +21,7 @@ import paper
 import postmortem
 import verify
 import shadow as shadow_mod
+import ai as ai_mod
 
 VERSION = "1.0.0"
 
@@ -486,6 +487,13 @@ def main():
     except Exception as e:  # noqa: BLE001
         diag["errors"].append("kayip raporu: " + repr(e)[:160])
 
+    # --- 1.9) yerel yapay zekâ modeli: yeni kapanış varsa geçmişin tamamından yeniden eğit ---
+    ai_model = None
+    try:
+        ai_model = ai_mod.maybe_retrain(root, cfg, now)
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("ai model: " + repr(e)[:140])
+
     # --- 2) yeni sinyaller ---
     min_grade = cfg.get("notify_min_grade", "A")
     min_ord = GRADE_ORDER.get(min_grade, 3)
@@ -564,7 +572,21 @@ def main():
             diag.setdefault("skipped", []).append(
                 f"{res['id']}: portföy risk limiti dolu (%{total_risk:.1f}/%{max_pr:.1f}) — izleme")
             continue
+        # yerel AI modeli: kazanma olasılığı — çok düşükse sinyal açılmaz, hepsinde kartta görünür
+        ai_prob = None
+        if ai_model and ai_model.get("ready") and (cfg.get("ai") or {}).get("enabled", True):
+            try:
+                ai_prob = ai_mod.predict(ai_model, res)
+            except Exception:  # noqa: BLE001
+                ai_prob = None
+            if ai_prob is not None:
+                min_p = float((cfg.get("ai") or {}).get("min_prob", 0.35) or 0.0)
+                if min_p > 0 and ai_prob < min_p:
+                    diag.setdefault("skipped", []).append(
+                        f"{res['id']}: AI olasılığı düşük (%{ai_prob * 100:.0f} < %{min_p * 100:.0f})")
+                    continue
         sig = build_signal(res, cfg, now)
+        sig["ai_prob"] = round(ai_prob, 3) if ai_prob is not None else None
         if remaining < base_rp:
             scale = remaining / base_rp
             sig["lots"] = max(0.01, int(float(sig["lots"]) * scale * 100) / 100.0)
@@ -721,6 +743,13 @@ def main():
     watch_rows.sort(key=lambda x: -x["score"])
     news_out = [e for e in ctx.get("news") or [] if e["impact"] == "high" and e["t"] <= now + 86400][:12]
     open_risk = round(sum(float(s.get("risk_pct") or base_rp) for s in active), 2)
+    _coach = read_json(os.path.join(root, "state", "ai_coach.json"), None)
+    if isinstance(_coach, dict) and _coach.get("ok"):
+        _coach_out = {"t": int(_coach.get("updated") or 0),
+                      "text": str(_coach.get("text") or "")[:1600],
+                      "model": _coach.get("model")}
+    else:
+        _coach_out = None
     signals_out = {
         "updated": now, "version": VERSION,
         "engine": "ok" if not diag["errors"] else "degraded",
@@ -733,6 +762,8 @@ def main():
         "portfolio": {"open_risk": open_risk, "limit": max_pr, "risk_percent": base_rp},
         "shadow": shadow_summary,
         "breakouts": bo_out,
+        "ai": ai_mod.summary(ai_model),
+        "ai_coach": _coach_out,
         "ntfy": {"server": cfg.get("ntfy_server"), "topic": cfg.get("ntfy_topic")},
         "config": {"max_active_signals": max_active, "notify_min_grade": min_grade,
                    "signal_valid_hours": cfg.get("signal_valid_hours", 12)},

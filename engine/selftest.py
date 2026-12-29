@@ -716,6 +716,25 @@ def run():
                 and float(bres.get("target_up") or 0) > float(bres.get("upper") or 0),
                 f"score={bres.get('score')} trig={bres.get('triggered')} "
                 f"dir={bres.get('break_dir')} why={bres.get('why')}")
+            # --- yerel yapay zekâ modeli: ayrılabilir sentetik veride öğrenir ---
+            import ai as ai_mod
+            arows = []
+            for i_ in range(30):
+                arows.append({"id": f"W{i_}", "factors": [{"key": "trend", "points": 24, "max": 27}],
+                              "score": 80, "grade": "A+", "setup": "SWEEP", "dir": 1,
+                              "rr2": 2.5, "r": 0.5, "filled": True, "status": "FULL",
+                              "closed_at": 1000 + i_})
+                arows.append({"id": f"L{i_}", "factors": [{"key": "trend", "points": 4, "max": 27}],
+                              "score": 50, "grade": "A", "setup": "MOMENTUM", "dir": -1,
+                              "rr2": 1.8, "r": -1.0, "filled": True, "status": "SL",
+                              "closed_at": 2000 + i_})
+            amod = ai_mod.train(arows, now=1700000000)
+            pw = ai_mod.predict(amod, arows[0])
+            pl = ai_mod.predict(amod, arows[1])
+            chk("ai modeli ogrenir",
+                amod is not None and amod.get("n") == 60
+                and pw is not None and pl is not None and pw > 0.6 and pl < 0.4,
+                f"p_win={pw} p_loss={pl} n={amod.get('n') if amod else None}")
             # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
             import watch as watch_mod
             old_root = watch_mod.ROOT

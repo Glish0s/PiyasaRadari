@@ -318,9 +318,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=27` ile aç ya da sayfayı yenile. Altbilgide "sürüm 27" yazmalı.
+  adresi `…/web/index.html?v=28` ile aç ya da sayfayı yenile. Altbilgide "sürüm 28" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=27` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=28` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -516,6 +516,13 @@ Her satır bir enstrümandır:
 | `day_max_loss_usd` | 20 | Tek işlemde 0,01 lot kâğıt karşılığı bu kadar $ veya fazla kayıp olursa enstrüman o gün kilitlenir (0 = kapalı) |
 | `breakout.min_score` | 55 | Kırılım Nöbetçisi "hazır" sayılmak için gereken sıkışma puanı (0–100; altındaysa yalnız izlenir) |
 | `breakout.trigger_min` | 40 | Sıkışma kırılımının KIRILIM kurgusu sayılması için gereken en düşük sıkışma puanı |
+| `ai.enabled` | true | Yerel yapay zekâ modeli (kazanma olasılığı) açık/kapalı |
+| `ai.min_samples` | 40 | Modelin eğitilip "hazır" sayılması için gereken kapanmış işlem sayısı |
+| `ai.retrain_every` | 5 | Kaç yeni kapanışta bir modelin yeniden eğitileceği |
+| `ai.min_prob` | 0.35 | AI kazanma olasılığı bunun altındaysa yeni sinyal açılmaz (0 = kapalı) |
+| `ai_coach.enabled` | true | Günlük AI koç notu (dil modeli) açık/kapalı |
+| `ai_coach.base_url` / `model` | https://api.openai.com/v1 · gpt-4o-mini | OpenAI uyumlu uç nokta ve model |
+| `ai_coach.api_key` | boş | İsteğe bağlı anahtar — tercihen GitHub Actions secret `AI_API_KEY` kullan (dosyaya yazma) |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
 | `news_pre_minutes` | 60 | Yüksek etkili haberden **önce** yeni sinyal açılmayan süre (dk) |
@@ -583,6 +590,8 @@ engine/
   orderflow.py               CVD, VWAP, hacim profili (POC/VAH/VAL), RVOL, absorpsiyon,
                              likidite süpürmesi, FVG, order block, prim/iskonto
   breakout.py                Kırılım Nöbetçisi: sıkışma (Bollinger/ATR/kutu) ölçümü + kırılım tetiği
+  ai.py                      yerel yapay zekâ modeli: kapanan işlemlerden kazanma olasılığı (lojistik regresyon)
+  ai_coach.py                AI koç: günlük özeti dil modeline yorumlatır (AI_API_KEY varsa; yoksa sessiz)
   snapshot.py                sinyal anı grafiği (PNG, sıfır bağımlılık)
   tvws.py                    TradingView grafik WebSocket: canlıya yakın H1/D1/15m mumları
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi + 15 dk ince barlar
@@ -619,6 +628,9 @@ state/
   history.jsonl              kapanmış sinyaller (kalıcı geçmiş)
   diagnostics.json           son taramanın tanısı
   backtest.json              walk-forward geçmiş test sonucu
+  ai_model.json              yerel yapay zekâ modeli (ağırlıklar, n, doğruluk)
+  ai_coach.json              AI koç notu (dil modeli; anahtar varsa)
+  breakout_alerts.json       günlük kırılım hazırlığı bildirimleri (tekrar göndermemek için)
   snaps/<sinyal>.png         sinyal anı grafiği (son 120 H1 mumu, giriş/SL/TP işaretli)
   snaps/<sinyal>-kontrol.png açık işlem grafiği (açılıştan itibaren, her taramada tazelenir)
   snaps/<sinyal>-sonuc.png   kapanmış işlem grafiği (açılış → kapanış penceresi)
@@ -735,6 +747,28 @@ dolar) veya fazla kaybettirirse o gün kapanana kadar (TR 00:00 / 21:00 UTC) o e
 sinyal açılmaz; kilit gün sonunda kendiliğinden kalkar. Kâğıt hesapta da TP1 %30 kâr yazar, SL
 girişe çekilir; kırılım kapanışında %100 TP1'den kapanır; canlıdaki bu kurallar geçmiş testte
 ve `live_compare` replay'inde de aynen uygulanır.
+
+### Yapay zekâ: yerel öğrenme modeli + AI koç
+
+İki katman vardır; ikisi de isteğe bağlı kapatılabilir.
+
+1. **Yerel model (`engine/ai.py`, anahtar gerektirmez):** kapanan her sinyalden (faktör
+   puanları, skor, not, kurgu, yön, R:R → sonuç) küçük bir lojistik regresyon öğrenir;
+   `ai.retrain_every` (5) yeni kapanışta bir geçmişin tamamından yeniden eğitilir ve
+   doğruluğu zaman sıralı son %30 ile ölçülür (`state/ai_model.json`). Her aday sinyal
+   için kazanma olasılığı (`ai_prob`) hesaplanır: kartta ve bildirimde "AI olasılık %X"
+   yazar; `ai.min_prob` (0.35) altındaki aday sinyal açılmaz. Model kendini sürekli
+   besler: yeni kapanış → yeniden eğitim → daha isabetli olasılık.
+2. **AI koç (`engine/ai_coach.py`, dil modeli; isteğe bağlı):** günlük rapor çalışırken
+   (TR 23:50) performans özetini (canlı istatistik, kurgu/enstrüman kırılımı, eşikler,
+   son kapanışlar, geçmiş test, yerel model doğruluğu) OpenAI uyumlu bir uç noktaya
+   gönderir ve sade Türkçe 4–6 maddelik öneri notu alır; `state/ai_coach.json` →
+   panelde **Performans → Yapay zekâ** bölümünde görünür. Öneriler otomatik uygulanmaz;
+   insan onayıyla ayarlara yansıtılır. **Anahtar:** GitHub deposunda Settings → Secrets
+   and variables → Actions → New repository secret → `AI_API_KEY` (OpenAI uyumlu herhangi
+   bir sağlayıcı; `ai_coach.base_url` ve `model` config'ten değişir). Anahtar yoksa koç
+   sessizce devre dışı kalır, yerel model çalışmaya devam eder. Dosyaya yalnız özet
+   gider; hesap/anahtar bilgisi gönderilmez. Yatırım tavsiyesi değildir.
 
 ### Kırılım Nöbetçisi (ani kırılımları önceden fark etme)
 
@@ -1053,7 +1087,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 27).
+  Günlük Raporlar (sürüm 28).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

@@ -771,6 +771,13 @@ def main():
     pngs = rv.render_png_charts(rep, out_dir)
     write_json(os.path.join(out_dir, "rapor.json"), rep)
     rebuild_index(root)
+    # AI koç notu (isteğe bağlı: AI_API_KEY tanımlıysa günde bir kez sade Türkçe öneri üretir)
+    try:
+        import ai_coach
+        ac = ai_coach.maybe_run(root, cfg, now)
+        print("ai koc:", ac.get("ok"), ac.get("skipped") or ac.get("error") or "")
+    except Exception as e:  # noqa: BLE001
+        print("ai koc hata:", repr(e)[:140])
 
     kind = "schedule" if args.schedule else ("manual" if args.force else "push")
     should = False
