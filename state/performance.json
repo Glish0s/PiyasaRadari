@@ -1,16 +1,16 @@
 {
- "updated": 1798556363,
+ "updated": 1798556422,
  "version": 1,
  "stats": {
   "n": 101,
-  "r_sum": 3.296,
-  "wins": 76,
-  "gross_win": 26.249,
-  "win_rate": 0.752,
-  "avg_r": 0.033,
-  "profit_factor": 1.14,
-  "losses": 25,
-  "gross_loss": 22.953
+  "r_sum": 4.428,
+  "wins": 77,
+  "gross_win": 26.397,
+  "win_rate": 0.762,
+  "avg_r": 0.044,
+  "profit_factor": 1.2,
+  "losses": 24,
+  "gross_loss": 21.969
  },
  "by_instrument": {
   "BTCUSD": {
@@ -101,12 +101,14 @@
   },
   "USOIL": {
    "n": 2,
-   "r_sum": -1.986,
-   "losses": 2,
-   "gross_loss": 1.986,
-   "win_rate": 0.0,
-   "avg_r": -0.993,
-   "profit_factor": 0.0
+   "r_sum": -0.854,
+   "losses": 1,
+   "gross_loss": 1.002,
+   "win_rate": 0.5,
+   "avg_r": -0.427,
+   "profit_factor": 0.15,
+   "wins": 1,
+   "gross_win": 0.148
   },
   "US500": {
    "n": 4,
@@ -163,14 +165,14 @@
   },
   "MOMENTUM": {
    "n": 39,
-   "r_sum": 1.93,
-   "wins": 28,
-   "gross_win": 11.438,
-   "win_rate": 0.718,
-   "avg_r": 0.049,
-   "profit_factor": 1.2,
-   "losses": 11,
-   "gross_loss": 9.508
+   "r_sum": 3.062,
+   "wins": 29,
+   "gross_win": 11.586,
+   "win_rate": 0.744,
+   "avg_r": 0.079,
+   "profit_factor": 1.36,
+   "losses": 10,
+   "gross_loss": 8.524
   },
   "OB": {
    "n": 4,
@@ -196,14 +198,14 @@
  "by_grade": {
   "A": {
    "n": 98,
-   "r_sum": 3.7,
-   "wins": 74,
-   "gross_win": 25.649,
-   "win_rate": 0.755,
-   "avg_r": 0.038,
-   "profit_factor": 1.17,
-   "losses": 24,
-   "gross_loss": 21.949
+   "r_sum": 4.832,
+   "wins": 75,
+   "gross_win": 25.797,
+   "win_rate": 0.765,
+   "avg_r": 0.049,
+   "profit_factor": 1.23,
+   "losses": 23,
+   "gross_loss": 20.965
   },
   "A+": {
    "n": 3,
@@ -719,9 +721,9 @@
    "r": -1.002
   },
   {
-   "t": 1798545187,
-   "cum_r": 3.296,
-   "r": -0.984
+   "t": 1798552800,
+   "cum_r": 4.428,
+   "r": 0.148
   }
  ],
  "thresholds": {
@@ -3848,17 +3850,25 @@
    "tps": [
     {
      "label": "TP1",
-     "price": 1.06612
+     "price": 1.06612,
+     "r": 0.5,
+     "portion": 0.3
     },
     {
      "label": "TP2",
-     "price": 1.0643
+     "price": 1.0643,
+     "r": 2.0,
+     "portion": 0.4
     },
     {
      "label": "TP3",
-     "price": 1.06284
+     "price": 1.06284,
+     "r": 3.2,
+     "portion": 0.3
     }
-   ]
+   ],
+   "corrected": null,
+   "corrected_from": null
   },
   {
    "id": "USOIL-S-1798544707",
@@ -3869,33 +3879,44 @@
    "setup": "MOMENTUM",
    "entry": 80.09,
    "sl": 80.39,
-   "exit": 80.39,
+   "exit": 80.09,
    "status": "SL",
-   "r": -0.984,
-   "usd001": -3.0,
-   "mf_r": 0.0,
-   "ma_r": -1.181,
+   "r": 0.148,
+   "usd001": 0.45,
+   "mf_r": 1.411,
+   "ma_r": -0.722,
    "created_at": 1798544707,
-   "closed_at": 1798545187,
+   "closed_at": 1798552800,
    "decimals": 2,
    "risk_pct": 1.0,
-   "seq": "FILLED>SL",
+   "seq": "FILLED>TP1>SL",
    "result_snap": "state/snaps/USOIL-S-1798544707-sonuc.png",
    "result_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/USOIL-S-1798544707-sonuc.png",
    "tps": [
     {
      "label": "TP1",
-     "price": 79.94
+     "price": 79.94,
+     "r": 0.5,
+     "portion": 0.3
     },
     {
      "label": "TP2",
-     "price": 79.48
+     "price": 79.48,
+     "r": 2.0,
+     "portion": 0.4
     },
     {
      "label": "TP3",
-     "price": 79.15
+     "price": 79.15,
+     "r": 3.09,
+     "portion": 0.3
     }
-   ]
+   ],
+   "corrected": 1798556422,
+   "corrected_from": {
+    "status": "SL",
+    "r": -0.984
+   }
   }
  ]
 }
