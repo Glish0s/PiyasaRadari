@@ -4,17 +4,17 @@
 23 işlem kapandı: 16 kârlı, 7 zararlı · 36 yeni sinyal
 
 - **Bugün:** +25,94 $ (23 işlem kapandı)
-- **Kâğıt hesap:** 5.167,32 $ (başlangıçtan +167,32 $)
+- **Kâğıt hesap:** 5.152,73 $ (başlangıçtan +152,73 $)
 - **Bugün kazanan:** 16 / 23 (kârlı / kapanan)
-- **Açık sinyal:** 3 (toplam risk %3,0)
+- **Açık sinyal:** 2 (toplam risk %2,0)
 
 ## Bugün ne oldu?
 - Bugün 23 işlem kapandı: 16 tanesi kârlı, 7 tanesi zararlı.
 - Bugün 36 yeni sinyal açıldı.
 - En iyi işlem: Gümüş SAT, 13,62 $ kazandırdı.
 - En kötü işlem: Gümüş SAT, 18,50 $ kaybettirdi.
-- Şu an 3 açık sinyal var (toplam risk %3,0).
-- Hesap 5.167,32 $ oldu (başlangıçtan +167,32 $).
+- Şu an 2 açık sinyal var (toplam risk %2,0).
+- Hesap 5.152,73 $ oldu (başlangıçtan +152,73 $).
 
 ## Hatalar ve çözümü
 - Sorun yok — motor, veri ve bildirimlerde her şey yolunda.
@@ -49,7 +49,7 @@
 
 ## Yarın için
 - Avustralya Doları için yeni SAT sinyalde gereken skor 8 puan daha yüksek (geçici koruma).
-- Sterlin için yeni SAT sinyalde gereken skor 4 puan daha yüksek (geçici koruma).
+- Altın için yeni SAT sinyalde gereken skor 6 puan daha yüksek (geçici koruma).
 
 Rapor (grafiklerle): https://raw.githack.com/Glish0s/PiyasaRadari/main/reports/2026-12-28/rapor.html
 
