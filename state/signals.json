@@ -1,14 +1,14 @@
 {
- "updated": 1798573419,
+ "updated": 1798573480,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.793,
+  "dxy": 106.794,
   "dxy_dir": 1,
   "dxy_ema20": 105.507,
   "dxy_ema50": 104.156,
-  "vix": 15.88,
-  "vix_chg": 2.9,
+  "vix": 15.92,
+  "vix_chg": 3.2,
   "tnx": 5.06,
   "risk": "risk-on (iştah açık)"
  },
@@ -637,11 +637,11 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.826,
+   "price": 106.818,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 66.1,
+   "score": 67.2,
    "grade": "A",
    "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
@@ -689,10 +689,73 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 106.826,
+    "entry": 106.818,
     "entry_type": "market",
     "sl": 106.701,
-    "tp2": 107.076,
+    "tp2": 107.052,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "EURUSD",
+   "name": "Euro / Dolar",
+   "tv": "OANDA:EURUSD",
+   "price": 1.06229,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 64.2,
+   "grade": "A",
+   "setup": "Yapı kırılımı (BOS) devamı",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 29.7,
+   "adx": 12.6,
+   "atr_pct": 73.0,
+   "supports": [],
+   "resistance": [
+    1.06353,
+    1.06497
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Seviye konfluensi (0/12)",
+    "Momentum (5/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798579800,
+     "title": "API Crude Oil Stock Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1.06643,
+    "poc": 1.0704,
+    "vah": 1.07136,
+    "val": 1.0669,
+    "rvol": 1.1,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 1.06229,
+    "entry_type": "market",
+    "sl": 1.06371,
+    "tp2": 1.05944,
     "rr2": 2.0
    }
   },
@@ -700,7 +763,7 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 78.9,
+   "price": 78.91,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -763,35 +826,38 @@
    }
   },
   {
-   "id": "EURUSD",
-   "name": "Euro / Dolar",
-   "tv": "OANDA:EURUSD",
-   "price": 1.0622,
+   "id": "AUDUSD",
+   "name": "Avustralya Doları / Dolar",
+   "tv": "OANDA:AUDUSD",
+   "price": 0.64956,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 63.1,
+   "score": 61.9,
    "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
-    "H4": -1,
-    "H1": -1,
+    "H4": 0,
+    "H1": 1,
     "M30": -1,
     "M15": -1
    },
-   "rsi": 29.7,
-   "adx": 12.6,
-   "atr_pct": 73.0,
-   "supports": [],
+   "rsi": 48.1,
+   "adx": 18.9,
+   "atr_pct": 40.0,
+   "supports": [
+    0.6485,
+    0.64772
+   ],
    "resistance": [
-    1.06353,
-    1.06497
+    0.64965,
+    0.65011
    ],
    "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
     "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (0/12)",
-    "Momentum (5/15)"
+    "Piyasa yapısı (1/17)"
    ],
    "stale": false,
    "blackout": false,
@@ -809,27 +875,27 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 1.06643,
-    "poc": 1.0704,
-    "vah": 1.07136,
-    "val": 1.0669,
-    "rvol": 1.1,
+    "vwap": 0.65128,
+    "poc": 0.65011,
+    "vah": 0.65212,
+    "val": 0.6444,
+    "rvol": 0.79,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.0622,
+    "entry": 0.64956,
     "entry_type": "market",
-    "sl": 1.06371,
-    "tp2": 1.05917,
-    "rr2": 2.0
+    "sl": 0.65023,
+    "tp2": 0.64772,
+    "rr2": 2.74
    }
   },
   {
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3540.02,
+   "price": 3540.11,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -847,11 +913,11 @@
    "adx": 26.0,
    "atr_pct": 21.0,
    "supports": [
-    3426.81
+    3426.6
    ],
    "resistance": [
-    3567.95,
-    3570.88
+    3567.74,
+    3570.66
    ],
    "needs": [
     "Skor eşiği (70) aşıldı",
@@ -874,19 +940,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3594.51,
-    "poc": 3675.58,
-    "vah": 3705.88,
-    "val": 3611.22,
+    "vwap": 3594.29,
+    "poc": 3675.37,
+    "vah": 3705.66,
+    "val": 3611.0,
     "rvol": 0.66,
     "sweep_bull": true,
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 3540.02,
+    "entry": 3540.11,
     "entry_type": "market",
-    "sl": 3569.93,
-    "tp2": 3480.2,
+    "sl": 3569.71,
+    "tp2": 3480.9,
     "rr2": 2.0
    }
   },
@@ -894,7 +960,7 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27248,
+   "price": 1.27268,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -959,7 +1025,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.743,
+   "price": 162.74,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -1022,76 +1088,10 @@
    }
   },
   {
-   "id": "AUDUSD",
-   "name": "Avustralya Doları / Dolar",
-   "tv": "OANDA:AUDUSD",
-   "price": 0.64952,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 58.3,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 0,
-    "H1": 1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 48.1,
-   "adx": 18.9,
-   "atr_pct": 40.0,
-   "supports": [
-    0.6485,
-    0.64772
-   ],
-   "resistance": [
-    0.64965,
-    0.65011
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Piyasa yapısı (1/17)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798579800,
-     "title": "API Crude Oil Stock Change",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 0.65128,
-    "poc": 0.65011,
-    "vah": 0.65212,
-    "val": 0.6444,
-    "rvol": 0.79,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 0.64965,
-    "entry_type": "limit",
-    "sl": 0.65023,
-    "tp2": 0.6485,
-    "rr2": 1.97
-   }
-  },
-  {
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 40.979,
+   "price": 41.018,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
@@ -1109,12 +1109,12 @@
    "adx": 15.4,
    "atr_pct": 44.0,
    "supports": [
-    40.694,
-    38.155
+    40.712,
+    38.173
    ],
    "resistance": [
-    41.252,
-    41.486
+    41.27,
+    41.503
    ],
    "needs": [
     "Skor eşiği (72) aşıldı",
@@ -1137,19 +1137,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 42.148,
-    "poc": 42.711,
-    "vah": 42.906,
-    "val": 41.606,
+    "vwap": 42.165,
+    "poc": 42.728,
+    "vah": 42.923,
+    "val": 41.624,
     "rvol": 0.61,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.252,
+    "entry": 41.269,
     "entry_type": "limit",
-    "sl": 41.535,
-    "tp2": 40.694,
+    "sl": 41.553,
+    "tp2": 40.712,
     "rr2": 1.96
    }
   },
@@ -1157,11 +1157,11 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7394.2,
+   "price": 7396.4,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 47.0,
+   "score": 48.1,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1220,14 +1220,80 @@
    }
   },
   {
+   "id": "US100",
+   "name": "Nasdaq 100",
+   "tv": "OANDA:NAS100USD",
+   "price": 27765.0,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 47.7,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": 0,
+    "H4": 1,
+    "H1": 0,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 50.6,
+   "adx": 15.8,
+   "atr_pct": 3.0,
+   "supports": [
+    27732.74,
+    27638.9
+   ],
+   "resistance": [
+    27830.8,
+    27836.21
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798579800,
+     "title": "API Crude Oil Stock Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 27900.58,
+    "poc": 27836.21,
+    "vah": 28107.11,
+    "val": 26265.02,
+    "rvol": 2.29,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 27830.8,
+    "entry_type": "limit",
+    "sl": 27872.55,
+    "tp2": 27732.74,
+    "rr2": 2.35
+   }
+  },
+  {
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
-   "price": 50429.1,
+   "price": 50436.1,
    "decimals": 1,
    "dir": 1,
    "bias": "AL",
-   "score": 46.8,
+   "score": 46.2,
    "grade": "C",
    "setup": "Trend geri çekilmesi (değer bölgesi)",
    "tf": {
@@ -1282,72 +1348,6 @@
     "entry_type": "limit",
     "sl": 50299.1,
     "tp2": 50580.9,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "US100",
-   "name": "Nasdaq 100",
-   "tv": "OANDA:NAS100USD",
-   "price": 27751.8,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 46.5,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": 0,
-    "H4": 1,
-    "H1": 0,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 50.6,
-   "adx": 15.8,
-   "atr_pct": 3.0,
-   "supports": [
-    27732.74,
-    27638.9
-   ],
-   "resistance": [
-    27830.8,
-    27836.21
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798579800,
-     "title": "API Crude Oil Stock Change",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 27900.58,
-    "poc": 27836.21,
-    "vah": 28107.11,
-    "val": 26265.02,
-    "rvol": 2.29,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 27804.4,
-    "entry_type": "limit",
-    "sl": 27847.22,
-    "tp2": 27718.77,
     "rr2": 2.0
    }
   }
@@ -1551,7 +1551,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.743,
+   "price": 162.74,
    "decimals": 3,
    "score": 67,
    "dir": 1,
@@ -1570,10 +1570,31 @@
    ]
   },
   {
+   "id": "US100",
+   "name": "Nasdaq 100",
+   "tv": "OANDA:NAS100USD",
+   "price": 27765.0,
+   "decimals": 2,
+   "score": 57,
+   "dir": 1,
+   "bias": "AL",
+   "upper": 28023.5,
+   "lower": 27826.0,
+   "target_up": 28221.0,
+   "target_down": 27628.5,
+   "triggered": true,
+   "break_dir": -1,
+   "why": [
+    "Bollinger bantları çok dar (dip %15)",
+    "ATR daralıyor",
+    "Kritik seviyeye yakın (yuvarlak seviye)"
+   ]
+  },
+  {
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
-   "price": 50429.1,
+   "price": 50436.1,
    "decimals": 1,
    "score": 55,
    "dir": -1,
