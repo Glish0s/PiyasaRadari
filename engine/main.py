@@ -14,7 +14,7 @@ from indicators import atr
 from state import (simulate_signal, update_performance, TERMINAL, STATUS_TEXT,
                     default_perf, counted_signal, seed_from_backtest,
                     recent_losses, loss_cooldown_left, day_lock_reason)
-from notify import notify_new, notify_event, notify_failure
+from notify import notify_new, notify_event, notify_failure, notify_breakout
 import snapshot
 import selftest
 import paper
@@ -640,6 +640,52 @@ def main():
         except Exception as e:  # noqa: BLE001
             diag["errors"].append("golge takip: " + repr(e)[:140])
 
+    # --- 2.6) kırılım nöbetçisi: sıkışan enstrümanları önceden bildir (işlem değil) ---
+    bo_out = []
+    try:
+        for _r in sorted(results,
+                         key=lambda x: -(float((x.get("breakout") or {}).get("score") or 0))):
+            _b = _r.get("breakout") or {}
+            if not _b.get("ready") or _r.get("stale") or _r.get("blackout"):
+                continue
+            if _r["id"] in analysis_only:
+                continue
+            _d = int(_b.get("dir") or 0)
+            bo_out.append({
+                "id": _r["id"], "name": _r["name"], "tv": _r["tv"],
+                "price": _r["price"], "decimals": _r.get("decimals", 2),
+                "score": int(_b.get("score") or 0), "dir": _d,
+                "bias": "AL" if _d > 0 else ("SAT" if _d < 0 else "İKİ YÖN"),
+                "upper": _b.get("upper"), "lower": _b.get("lower"),
+                "target_up": _b.get("target_up"), "target_down": _b.get("target_down"),
+                "triggered": bool(_b.get("triggered")),
+                "break_dir": int(_b.get("break_dir") or 0),
+                "why": (_b.get("why") or [])[:4],
+            })
+        _al_path = os.path.join(root, "state", "breakout_alerts.json")
+        _al = read_json(_al_path, {}) or {}
+        _day_key = time.strftime("%Y-%m-%d", time.gmtime(now + 3 * 3600))
+        if _al.get("day") != _day_key:
+            _al = {"day": _day_key, "sent": {}}
+        _sent = _al.setdefault("sent", {})
+        _changed_al = False
+        for _b in bo_out:
+            if not _b["dir"] or _b.get("triggered"):
+                continue  # kırılım zaten tetiklendiyse sinyal haberi gelir
+            _k = f"{_b['id']}:{_b['dir']}"
+            if _k in _sent:
+                continue
+            try:
+                notify_breakout(_b, cfg, diag)
+            except Exception as e:  # noqa: BLE001
+                diag["errors"].append(f"{_b['id']} kirilim bildirimi: {repr(e)[:120]}")
+            _sent[_k] = int(now)
+            _changed_al = True
+        if _changed_al:
+            write_json(_al_path, _al)
+    except Exception as e:  # noqa: BLE001
+        diag["errors"].append("kirilim nobetcisi: " + repr(e)[:140])
+
     # --- 3) kapanış bildirimleri ---
     for sig, kind, ts in events_all:
         if kind not in ("FILLED", "TP1", "TP2", "TP3", "FULL", "SL", "EXPIRED", "MISSED", "INVALID"):
@@ -686,6 +732,7 @@ def main():
         "account": cfg.get("account_size"), "risk_percent": cfg.get("risk_percent"),
         "portfolio": {"open_risk": open_risk, "limit": max_pr, "risk_percent": base_rp},
         "shadow": shadow_summary,
+        "breakouts": bo_out,
         "ntfy": {"server": cfg.get("ntfy_server"), "topic": cfg.get("ntfy_topic")},
         "config": {"max_active_signals": max_active, "notify_min_grade": min_grade,
                    "signal_valid_hours": cfg.get("signal_valid_hours", 12)},

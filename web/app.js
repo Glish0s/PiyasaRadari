@@ -547,6 +547,35 @@
     return Number(v) > 0 ? '<span class="t-up">▲</span>' : Number(v) < 0 ? '<span class="t-dn">▼</span>' : '<span class="t-flat">•</span>';
   }
 
+  function renderBreakouts() {
+    var el = qs("#breakouts");
+    if (!el) return;
+    var list = (state.signals || {}).breakouts || [];
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">Şu an sıkışmada bekleyen enstrüman yok. Bir enstrüman dar bantta sıkışıp kritik seviyeye yaklaşınca burada görünür; hazırlık bildirimi de gider. Kırılım hacimle tetiklenince sinyal olarak açılabilir.</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (b) {
+      var dec = Number(b.decimals) || 2;
+      var dirTxt = Number(b.dir) > 0 ? "AL yönü" : (Number(b.dir) < 0 ? "SAT yönü" : "iki yön");
+      var kutu = fmt(b.lower, dec) + " – " + fmt(b.upper, dec);
+      var tetik;
+      if (Number(b.dir) > 0 && b.target_up != null) {
+        tetik = fmt(b.upper, dec) + " üzeri H1 kapanış → hedef " + fmt(b.target_up, dec);
+      } else if (Number(b.dir) < 0 && b.target_down != null) {
+        tetik = fmt(b.lower, dec) + " altı H1 kapanış → hedef " + fmt(b.target_down, dec);
+      } else {
+        tetik = "yukarı " + fmt(b.upper, dec) + " üzeri · aşağı " + fmt(b.lower, dec) + " altı";
+      }
+      var why = (b.why || []).slice(0, 3).join(" · ");
+      return '<div class="log-item"><b>' + esc(b.name) + '</b> <span class="chip">' + esc(dirTxt) +
+        '</span> · sıkışma puanı ' + Math.round(Number(b.score) || 0) + '/100' +
+        (b.triggered ? ' <span class="chip on">kırılım tetiklendi</span>' : '') +
+        '<br>Kutu: ' + esc(kutu) + ' · Tetik: ' + esc(tetik) +
+        (why ? '<br><span class="muted">' + esc(why) + '</span>' : '') + '</div>';
+    }).join("");
+  }
+
   function renderScanner() {
     var el = qs("#scanner");
     var rows = (state.signals && state.signals.watch) || [];
@@ -1178,6 +1207,7 @@
     safe("istatistik", renderStats);
     safe("sinyaller", renderSignals);
     safe("tarayici", renderScanner);
+    safe("kirilim nobetcisi", renderBreakouts);
     safe("performans", renderPerf);
     safe("kagit", renderPaper);
     safe("kayip raporlari", renderPostmortems);
@@ -1198,11 +1228,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "26") {
-      fl.setAttribute("data-ver", "26");
+    if (fl && fl.getAttribute("data-ver") !== "27") {
+      fl.setAttribute("data-ver", "27");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 26';
+        'sürüm 27';
     }
   }
 

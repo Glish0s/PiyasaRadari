@@ -240,6 +240,7 @@ def run(cfg, watchlist, root, verbose=True):
             "TP1 kuralı canlıdaki gibidir: fitil TP1'e değip mum TP1'in gerisinde kapandıysa tüm pozisyon TP1'den kapanır (FULL); aksi halde TP1'de kısmi kâr alınır, SL girişe çekilir ve kalan TP2/TP3'e bekler (paylar %30/%40/%30).",
             "Stop sonrası aynı yöne bekleme: stopla −1R kaybedilen enstrüman+yönde `loss_cooldown_hours` (varsayılan 2 saat) yeni sinyal açılmaz; kazanan yön ve ters yön serbesttir (canlıdaki gibi).",
             "Günlük enstrüman kilidi: aynı gün (TR) bir enstrüman `day_max_stops` (2) kez stop olursa ya da tek işlemde `day_max_loss_usd` (20$, 0.01 lot) veya fazla kaybettirirse o gün kapanana kadar o enstrümana yeni sinyal açılmaz (canlıdaki gibi).",
+            "Kırılım Nöbetçisi: sıkışmadan (dar Bollinger/ATR + kutu) hacimli güçlü kırılım tetiklenirse kurgu KIRILIM olur ve `skip_setups` filtresine takılmaz; hazırlık bildirimleri işlem açmaz.",
         ],
         "errors": [],
     }

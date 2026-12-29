@@ -318,9 +318,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=26` ile aç ya da sayfayı yenile. Altbilgide "sürüm 26" yazmalı.
+  adresi `…/web/index.html?v=27` ile aç ya da sayfayı yenile. Altbilgide "sürüm 27" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=26` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=27` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -514,6 +514,8 @@ Her satır bir enstrümandır:
 | `loss_cooldown_hours` | 2 | Stopla −1R kaybedilen enstrüman + aynı yönde yeni sinyal bekleme süresi (saat; 0 = kapalı). Kazanan yön ve ters yön etkilenmez |
 | `day_max_stops` | 2 | Aynı gün (TR) bir enstrüman bu kadar stopla −1R kaybederse o gün kapanana kadar o enstrümana yeni sinyal açılmaz (0 = kapalı) |
 | `day_max_loss_usd` | 20 | Tek işlemde 0,01 lot kâğıt karşılığı bu kadar $ veya fazla kayıp olursa enstrüman o gün kilitlenir (0 = kapalı) |
+| `breakout.min_score` | 55 | Kırılım Nöbetçisi "hazır" sayılmak için gereken sıkışma puanı (0–100; altındaysa yalnız izlenir) |
+| `breakout.trigger_min` | 40 | Sıkışma kırılımının KIRILIM kurgusu sayılması için gereken en düşük sıkışma puanı |
 | `news_blackout_minutes` | 15 | Yüksek etkili haber çevresi (±dk) |
 | `news_medium_minutes` | 5 | Orta etkili haber çevresi (±dk) |
 | `news_pre_minutes` | 60 | Yüksek etkili haberden **önce** yeni sinyal açılmayan süre (dk) |
@@ -580,6 +582,7 @@ engine/
   structure.py               swing'ler, BOS, S/R kümeleri, fibonacci, mum formasyonları, ayrışma
   orderflow.py               CVD, VWAP, hacim profili (POC/VAH/VAL), RVOL, absorpsiyon,
                              likidite süpürmesi, FVG, order block, prim/iskonto
+  breakout.py                Kırılım Nöbetçisi: sıkışma (Bollinger/ATR/kutu) ölçümü + kırılım tetiği
   snapshot.py                sinyal anı grafiği (PNG, sıfır bağımlılık)
   tvws.py                    TradingView grafik WebSocket: canlıya yakın H1/D1/15m mumları
   sources.py                 veri kaynakları + yedek zincir + spot baz düzeltmesi + 15 dk ince barlar
@@ -732,6 +735,26 @@ dolar) veya fazla kaybettirirse o gün kapanana kadar (TR 00:00 / 21:00 UTC) o e
 sinyal açılmaz; kilit gün sonunda kendiliğinden kalkar. Kâğıt hesapta da TP1 %30 kâr yazar, SL
 girişe çekilir; kırılım kapanışında %100 TP1'den kapanır; canlıdaki bu kurallar geçmiş testte
 ve `live_compare` replay'inde de aynen uygulanır.
+
+### Kırılım Nöbetçisi (ani kırılımları önceden fark etme)
+
+`engine/breakout.py`: her taramada her enstrüman için **sıkışma** ölçülür (0–100 puan):
+Bollinger bant genişliği dip seviyede mi, ATR daralıyor mu, son 12 mum dar bir "kutu"da mı,
+fiyat kritik seviyeye (kutu kenarı, önceki gün ucu, yuvarlak seviye, destek/direnç) yakın mı;
+ek iz olarak hacim kuruması ve CVD birikimi/dağılımı. Yön eğilimi D1/H4 uyumundan gelir.
+
+- **Hazırlık (işlem değil):** sıkışma puanı `breakout.min_score` (55) üstündeyse enstrüman
+  `signals.json → breakouts` listesine düşer ve dashboard'da **Tarayıcı → Kırılım Nöbetçisi**
+  panelinde görünür: kutu (destek–direnç), tetik seviyesi ve ölçülmüş hareket hedefi yazar.
+  Aynı enstrüman+yön için günde bir kez "⏳ Kırılım hazırlığı" bildirimi gider
+  (`state/breakout_alerts.json`).
+- **Tetik (KIRILIM kurgusu):** son kapanmış H1 mumu kutuyu gövdesiyle (≥ 0,5 ATR) ve hacimle
+  (RVOL ≥ 1,2) aşarsa ve sıkışma puanı `breakout.trigger_min` (40) üstündeyse plan kurgusu
+  **KIRILIM** ("Sıkışma kırılımı (hacimli çıkış)") olur. Bu kurgu `skip_setups` filtresine
+  takılmaz (BREAKOUT/PULLBACK/REVERSAL/OB yalnızca A+ ile açılırken sıkışma kırılımı normal
+  A notuyla açılabilir); not/kapı kuralları (D1/H4 uyumu, R:R, haber) aynen işler.
+- **Sınır:** hazırlık bildirimi yatırım tavsiyesi değildir; kırılım teyit edilmeden sinyal
+  açılmaz. Sıkışma her zaman patlamaz — bazen yatay devam eder, bu yüzden puan bir olasılıktır.
 
 ### Haber penceresi ve haber sonrası teyit
 
@@ -1030,7 +1053,7 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
 - **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
   Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 26).
+  Günlük Raporlar (sürüm 27).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

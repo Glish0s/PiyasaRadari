@@ -160,6 +160,39 @@ def notify_new(sig, cfg, diag):
         diag["notifications"].append({"kind": "telegram", "id": sig["id"], "ok": tr.get("ok")})
 
 
+def notify_breakout(b, cfg, diag):
+    """Kırılım hazırlığı bildirimi (işlem değil; günde bir kez, enstrüman+yön başına)."""
+    d = int(b.get("dir") or 0)
+    side = "AL" if d > 0 else ("SAT" if d < 0 else "İKİ YÖN")
+    title = f"⏳ Kırılım hazırlığı · {b.get('name')} {side}"
+    dec = int(b.get("decimals", 2))
+    lines = []
+    if b.get("lower") is not None and b.get("upper") is not None:
+        lines.append(f"Kutu: {fmt_num(b['lower'], dec)} – {fmt_num(b['upper'], dec)}")
+    if d > 0 and b.get("target_up") is not None:
+        lines.append(f"Tetik: H1 kapanış {fmt_num(b['upper'], dec)} üzeri · hedef {fmt_num(b['target_up'], dec)}")
+    elif d < 0 and b.get("target_down") is not None:
+        lines.append(f"Tetik: H1 kapanış {fmt_num(b['lower'], dec)} altı · hedef {fmt_num(b['target_down'], dec)}")
+    elif b.get("upper") is not None and b.get("lower") is not None:
+        lines.append(f"Yukarı: {fmt_num(b['upper'], dec)} üzeri · aşağı: {fmt_num(b['lower'], dec)} altı")
+    if b.get("why"):
+        lines.append(" · ".join(str(x) for x in b["why"][:3]))
+    lines.append("Hazırlık bildirimi — işlem değil; sinyal kırılım teyidinde gelir.")
+    text = "\n".join(lines)
+    res = ntfy_publish(cfg, title, text, priority=3,
+                       click=cfg.get("dashboard_url"))
+    if diag is not None:
+        diag.setdefault("notifications", []).append(
+            {"kind": "breakout", "id": b.get("id"), "dir": d, "ok": res.get("ok"),
+             "status": res.get("status"),
+             "err": res.get("error") or (res.get("text") if not res.get("ok") else None)})
+    if cfg.get("telegram_bot_token") and cfg.get("telegram_chat_id"):
+        tr = telegram_send(cfg, f"{title}\n\n{text}")
+        if diag is not None:
+            diag["notifications"].append({"kind": "telegram_breakout", "id": b.get("id"),
+                                          "ok": tr.get("ok")})
+
+
 def notify_failure(cfg, diag):
     """Motor hata verdiğinde kullanıcıya haber ver (sessiz kalmamak için)."""
     errs = diag.get("errors") or []

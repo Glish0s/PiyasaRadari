@@ -696,6 +696,26 @@ def run():
                 and usd_at_001({"r": -1.0, "risk": 0.2, "point_value": 5000}) == -10.0,
                 f"XAG={day_lock_reason(dh, 'XAGUSD', tlock, dcfg)} "
                 f"XAU={day_lock_reason(dh, 'XAUUSD', tlock, dcfg)}")
+            # --- kırılım nöbetçisi: dar kutu + hacimli güçlü mum kırılımı tetikler ---
+            import breakout as bo_mod
+            qbars = synth(140, 100.0, seed=9, trend=0.0)
+            for k_ in range(len(qbars) - 13, len(qbars)):
+                qbars[k_].update({"o": 100.0, "h": 100.15, "l": 99.85, "c": 100.0})
+            qa = [x for x in atr(qbars, 14) if x]
+            qatr = float(qa[-1])
+            lb_ = qbars[-1]
+            lb_.update({"o": 100.0, "c": 100.15 + 0.9 * qatr, "l": 99.95, "v": 5000.0})
+            lb_["h"] = lb_["c"] + 0.1 * qatr
+            qof = {"vol_ok": True, "rvol": 2.5, "cvd": [0.0] * len(qbars)}
+            bres = bo_mod.detect(qbars, qof, lb_["c"], qatr, 1, 1, [], None, None, None,
+                                 {"breakout": {"min_score": 40}}, 2)
+            chk("kirilim nobetcisi tetik",
+                bool(bres.get("triggered")) and bres.get("break_dir") == 1
+                and float(bres.get("score") or 0) >= 20
+                and bres.get("upper") is not None
+                and float(bres.get("target_up") or 0) > float(bres.get("upper") or 0),
+                f"score={bres.get('score')} trig={bres.get('triggered')} "
+                f"dir={bres.get('break_dir')} why={bres.get('why')}")
             # gün sonu raporu zamanı: TR 23:50+ bugün, gece yarısından sonra dün, gündüz yok
             import watch as watch_mod
             old_root = watch_mod.ROOT

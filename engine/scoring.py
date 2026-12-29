@@ -3,6 +3,7 @@ plan, senaryolar."""
 import time
 
 import orderflow
+import breakout
 from indicators import ema, rsi, macd, atr, adx, stoch, bollinger, percentile_rank
 from structure import (swings, swing_bias, cluster_levels, nearest_levels, impulse_leg,
                        fib_price, round_level, candle_patterns, rsi_divergence)
@@ -896,6 +897,15 @@ def _evaluate(C, d):
         f[key] = p
         det[key] = ds
     plan = plan_for(C, d)
+    # Kırılım Nöbetçisi: sıkışmadan hacimli/güçlü kırılım tetiklendiyse kurgu KIRILIM olur
+    # (skip_setups listesine takılmaz; seviye/stop planı plan_for'dan aynen gelir)
+    bo = C.get("bo") or {}
+    if (bo.get("triggered") and int(bo.get("break_dir") or 0) == int(d)
+            and int(bo.get("score") or 0) >= int((((C.get("cfg") or {}).get("breakout") or {})
+                                                  .get("trigger_min", 40)) or 40)
+            and plan.get("setup") in ("BREAKOUT", "PULLBACK", "REVERSAL", "OB")):
+        plan["setup"] = "KIRILIM"
+        plan["setup_label"] = "Sıkışma kırılımı (hacimli çıkış)"
     rr = plan["rr2"]
     if rr >= 2.5:
         f["rr"] = 10
@@ -1165,6 +1175,12 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
         "ctx": ctx, "thr": thr, "div_h4": div_h4, "div_h1": div_h1,
         "of": of, "post": post, "min_grade": cfg.get("notify_min_grade", "A"),
     }
+    # Kırılım Nöbetçisi: sıkışma ölçümü (iki yönlü değerlendirme öncesi bir kez)
+    try:
+        C["bo"] = breakout.detect(h1["bars"], of, price, atr_h1, C["d1_dir"], C["h4_dir"],
+                                  levels, pdh, pdl, C["round_lvl"], cfg, dec)
+    except Exception:  # noqa: BLE001
+        C["bo"] = {}
     r_long = _evaluate(C, 1)
     r_short = _evaluate(C, -1)
     best = r_long if r_long["score"] >= r_short["score"] else r_short
@@ -1187,6 +1203,7 @@ def analyze(inst, tf_bars, ctx, cfg, perf, now):
         "stale": stale, "blackout": blackout,
         "news_soon": [{"t": e["t"], "title": e["title"], "country": e["country"], "impact": e["impact"]} for e in upcoming],
         "news_wait": best.get("news_wait"), "confirm": best.get("confirm"), "flow": best.get("flow"),
+        "breakout": C.get("bo") or {},
         "warnings": warnings,
         "data_depth": {"H1": h1["n"], "H4": h4["n"] if h4 else 0, "D1": d1["n"] if d1 else 0},
         "generated": now, "threshold": thr,
