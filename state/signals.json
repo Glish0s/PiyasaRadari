@@ -1,9 +1,9 @@
 {
- "updated": 1798547227,
+ "updated": 1798547287,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.399,
+  "dxy": 106.409,
   "dxy_dir": 1,
   "dxy_ema20": 105.507,
   "dxy_ema50": 104.156,
@@ -224,13 +224,13 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.768,
+   "price": 162.766,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
    "score": 66.7,
    "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Order block geri testi",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -284,10 +284,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 162.768,
-    "entry_type": "market",
-    "sl": 162.696,
-    "tp2": 162.912,
+    "entry": 162.698,
+    "entry_type": "limit",
+    "sl": 162.601,
+    "tp2": 162.892,
     "rr2": 2.0
    }
   },
@@ -295,7 +295,7 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7417.6,
+   "price": 7418.7,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -364,14 +364,86 @@
    }
   },
   {
+   "id": "DXY",
+   "name": "Dolar Endeksi",
+   "tv": "TVC:DXY",
+   "price": 106.403,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 56.9,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 0
+   },
+   "rsi": 55.2,
+   "adx": 12.3,
+   "atr_pct": 35.0,
+   "supports": [
+    106.4,
+    106.362
+   ],
+   "resistance": [
+    106.435,
+    106.456
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (3/15)",
+    "Piyasa yapısı (8/17)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798552800,
+     "title": "S&P/Case-Shiller 20-City Home Price MoM s.a",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798552800,
+     "title": "S&P/Case-Shiller Home Price YoY",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": false,
+    "vwap": 106.4,
+    "poc": 106.272,
+    "vah": 106.435,
+    "val": 106.047,
+    "rvol": null,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 106.388,
+    "entry_type": "limit",
+    "sl": 106.329,
+    "tp2": 106.506,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 79.99,
+   "price": 79.91,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 57.4,
+   "score": 55.7,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -428,82 +500,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 80.44,
+    "entry": 80.11,
     "entry_type": "limit",
-    "sl": 80.85,
-    "tp2": 79.63,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "DXY",
-   "name": "Dolar Endeksi",
-   "tv": "TVC:DXY",
-   "price": 106.409,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 56.9,
-   "grade": "B",
-   "setup": "Trend devamı (momentum)",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 0
-   },
-   "rsi": 55.2,
-   "adx": 12.3,
-   "atr_pct": 35.0,
-   "supports": [
-    106.4,
-    106.362
-   ],
-   "resistance": [
-    106.435,
-    106.456
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (3/15)",
-    "Piyasa yapısı (8/17)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798552800,
-     "title": "S&P/Case-Shiller 20-City Home Price MoM s.a",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798552800,
-     "title": "S&P/Case-Shiller Home Price YoY",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": 106.4,
-    "poc": 106.272,
-    "vah": 106.435,
-    "val": 106.047,
-    "rvol": null,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 106.409,
-    "entry_type": "market",
-    "sl": 106.349,
-    "tp2": 106.528,
+    "sl": 80.43,
+    "tp2": 79.49,
     "rr2": 2.0
    }
   },
@@ -511,7 +511,7 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06728,
+   "price": 1.06742,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -577,78 +577,6 @@
     "sl": 1.06843,
     "tp2": 1.06584,
     "rr2": 2.0
-   }
-  },
-  {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3590.91,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 53.0,
-   "grade": "C",
-   "setup": "Trend geri çekilmesi (değer bölgesi)",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 41.9,
-   "adx": 23.7,
-   "atr_pct": 19.0,
-   "supports": [
-    3582.52,
-    3567.64
-   ],
-   "resistance": [
-    3591.11,
-    3600.53
-   ],
-   "needs": [
-    "Skor eşiği (70) aşıldı",
-    "Piyasa yapısı (4/17)",
-    "Order flow (hacim/CVD/VWAP) (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798552800,
-     "title": "S&P/Case-Shiller 20-City Home Price MoM s.a",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798552800,
-     "title": "S&P/Case-Shiller Home Price YoY",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 70,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3607.56,
-    "poc": 3674.33,
-    "vah": 3711.78,
-    "val": 3614.42,
-    "rvol": 0.78,
-    "sweep_bull": true,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 3596.04,
-    "entry_type": "limit",
-    "sl": 3609.53,
-    "tp2": 3567.64,
-    "rr2": 2.11
    }
   },
   {
@@ -729,7 +657,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.65136,
+   "price": 0.6514,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -751,7 +679,7 @@
     0.65099
    ],
    "resistance": [
-    0.6516,
+    0.65159,
     0.65178
    ],
    "needs": [
@@ -798,14 +726,158 @@
    }
   },
   {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3591.37,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 51.3,
+   "grade": "C",
+   "setup": "Trend geri çekilmesi (değer bölgesi)",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 41.9,
+   "adx": 23.7,
+   "atr_pct": 19.0,
+   "supports": [
+    3591.02,
+    3582.43
+   ],
+   "resistance": [
+    3600.44,
+    3607.47
+   ],
+   "needs": [
+    "Skor eşiği (70) aşıldı",
+    "Piyasa yapısı (4/17)",
+    "Seviye konfluensi (2/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798552800,
+     "title": "S&P/Case-Shiller 20-City Home Price MoM s.a",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798552800,
+     "title": "S&P/Case-Shiller Home Price YoY",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 70,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3607.47,
+    "poc": 3674.24,
+    "vah": 3711.69,
+    "val": 3614.33,
+    "rvol": 0.78,
+    "sweep_bull": true,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 3600.44,
+    "entry_type": "limit",
+    "sl": 3609.44,
+    "tp2": 3582.43,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "XAGUSD",
+   "name": "Gümüş / Dolar",
+   "tv": "OANDA:XAGUSD",
+   "price": 42.425,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 51.0,
+   "grade": "C",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": 0,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 54.1,
+   "adx": 16.2,
+   "atr_pct": 29.0,
+   "supports": [
+    42.373,
+    42.325
+   ],
+   "resistance": [
+    42.505,
+    42.537
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "H4 trendi işlem yönüyle uyumlu",
+    "H4'te ters RSI ayrışması yok"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798552800,
+     "title": "S&P/Case-Shiller 20-City Home Price MoM s.a",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798552800,
+     "title": "S&P/Case-Shiller Home Price YoY",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 72,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 42.373,
+    "poc": 42.707,
+    "vah": 43.077,
+    "val": 41.671,
+    "rvol": 0.73,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 42.373,
+    "entry_type": "limit",
+    "sl": 42.023,
+    "tp2": 43.077,
+    "rr2": 2.01
+   }
+  },
+  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27847.9,
+   "price": 27857.7,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 50.8,
+   "score": 50.2,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -870,82 +942,10 @@
    }
   },
   {
-   "id": "XAGUSD",
-   "name": "Gümüş / Dolar",
-   "tv": "OANDA:XAGUSD",
-   "price": 42.38,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 50.4,
-   "grade": "C",
-   "setup": "Dönüş denemesi (karşı trend)",
-   "tf": {
-    "D1": -1,
-    "H4": 0,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 54.1,
-   "adx": 16.2,
-   "atr_pct": 29.0,
-   "supports": [
-    42.359,
-    42.312
-   ],
-   "resistance": [
-    42.492,
-    42.524
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "H4 trendi işlem yönüyle uyumlu",
-    "H4'te ters RSI ayrışması yok"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798552800,
-     "title": "S&P/Case-Shiller 20-City Home Price MoM s.a",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798552800,
-     "title": "S&P/Case-Shiller Home Price YoY",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 72,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 42.359,
-    "poc": 42.693,
-    "vah": 43.063,
-    "val": 41.658,
-    "rvol": 0.73,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 42.38,
-    "entry_type": "market",
-    "sl": 42.01,
-    "tp2": 43.119,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.2792,
+   "price": 1.27926,
    "decimals": 5,
    "dir": 1,
    "bias": "AL",
