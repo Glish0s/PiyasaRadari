@@ -1,9 +1,9 @@
 {
- "updated": 1798532588,
+ "updated": 1798532647,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.414,
+  "dxy": 106.413,
   "dxy_dir": 1,
   "dxy_ema20": 105.507,
   "dxy_ema50": 104.156,
@@ -429,7 +429,7 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7432.7,
+   "price": 7432.4,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -488,7 +488,7 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.356,
+   "price": 106.354,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -544,10 +544,69 @@
    }
   },
   {
+   "id": "EURUSD",
+   "name": "Euro / Dolar",
+   "tv": "OANDA:EURUSD",
+   "price": 1.06758,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 60.9,
+   "grade": "B",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 35.3,
+   "adx": 13.3,
+   "atr_pct": 1.0,
+   "supports": [
+    1.06757,
+    1.06722
+   ],
+   "resistance": [
+    1.06767,
+    1.06828
+   ],
+   "needs": [
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (3/15)",
+    "Oynaklık / ADX (1/10)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 1.06697,
+    "poc": 1.07021,
+    "vah": 1.07167,
+    "val": 1.06679,
+    "rvol": 1.27,
+    "sweep_bull": true,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 1.06758,
+    "entry_type": "market",
+    "sl": 1.06839,
+    "tp2": 1.06595,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 28004.0,
+   "price": 28005.0,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -603,73 +662,14 @@
    }
   },
   {
-   "id": "EURUSD",
-   "name": "Euro / Dolar",
-   "tv": "OANDA:EURUSD",
-   "price": 1.0677,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 57.0,
-   "grade": "B",
-   "setup": "Order block geri testi",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 35.3,
-   "adx": 13.3,
-   "atr_pct": 1.0,
-   "supports": [
-    1.06767,
-    1.06757
-   ],
-   "resistance": [
-    1.06828,
-    1.0688
-   ],
-   "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Mum onayı (3/15)",
-    "Seviye konfluensi (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1.06697,
-    "poc": 1.07021,
-    "vah": 1.07167,
-    "val": 1.06679,
-    "rvol": 1.27,
-    "sweep_bull": true,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 1.06819,
-    "entry_type": "limit",
-    "sl": 1.06891,
-    "tp2": 1.06679,
-    "rr2": 1.96
-   }
-  },
-  {
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.573,
+   "price": 162.579,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 55.6,
+   "score": 55.0,
    "grade": "C",
    "setup": "Order block geri testi",
    "tf": {
@@ -724,13 +724,13 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 80.7,
+   "price": 80.64,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
    "score": 54.1,
    "grade": "C",
-   "setup": "Trend devamı (momentum)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -772,11 +772,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 80.7,
-    "entry_type": "market",
+    "entry": 80.77,
+    "entry_type": "limit",
     "sl": 81.09,
-    "tp2": 79.78,
-    "rr2": 2.35
+    "tp2": 80.11,
+    "rr2": 2.05
    }
   },
   {
@@ -903,7 +903,7 @@
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3620.38,
+   "price": 3619.03,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -921,12 +921,12 @@
    "adx": 23.5,
    "atr_pct": 7.0,
    "supports": [
-    3614.45,
-    3611.69
+    3613.01,
+    3610.25
    ],
    "resistance": [
-    3626.85,
-    3630.85
+    3625.4,
+    3629.4
    ],
    "needs": [
     "Skor eşiği (70) aşıldı",
@@ -942,19 +942,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3609.04,
-    "poc": 3674.36,
-    "vah": 3711.81,
-    "val": 3614.45,
+    "vwap": 3607.6,
+    "poc": 3672.92,
+    "vah": 3710.36,
+    "val": 3613.01,
     "rvol": 0.67,
     "sweep_bull": true,
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 3626.85,
+    "entry": 3625.4,
     "entry_type": "limit",
-    "sl": 3636.83,
-    "tp2": 3606.87,
+    "sl": 3635.39,
+    "tp2": 3605.43,
     "rr2": 2.0
    }
   },
@@ -1021,7 +1021,7 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 42.621,
+   "price": 42.743,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
@@ -1039,12 +1039,12 @@
    "adx": 16.0,
    "atr_pct": 6.0,
    "supports": [
-    42.424,
-    42.364
+    42.552,
+    42.492
    ],
    "resistance": [
-    42.626,
-    42.769
+    42.754,
+    42.897
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
@@ -1060,20 +1060,20 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 42.225,
-    "poc": 42.626,
-    "vah": 43.07,
-    "val": 41.59,
+    "vwap": 42.353,
+    "poc": 42.754,
+    "vah": 43.198,
+    "val": 41.718,
     "rvol": 0.67,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 42.621,
+    "entry": 42.743,
     "entry_type": "market",
-    "sl": 42.809,
-    "tp2": 42.225,
-    "rr2": 2.11
+    "sl": 42.937,
+    "tp2": 42.353,
+    "rr2": 2.02
    }
   }
  ],
