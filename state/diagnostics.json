@@ -1,42 +1,42 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798577980,
+ "started": 1798578040,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.9,
+   "score": 64.8,
    "grade": "A",
-   "dir": -1,
-   "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.46 (kaynak → canlı spot)"
-   ]
-  },
-  "XAGUSD": {
-   "ok": true,
-   "source": "tradingview",
-   "score": 56.1,
-   "grade": "B",
    "dir": -1,
    "warnings": [
     "Spot baz düzeltmesi uygulandı: +0.02 (kaynak → canlı spot)"
    ]
   },
+  "XAGUSD": {
+   "ok": true,
+   "source": "tradingview",
+   "score": 52.6,
+   "grade": "C",
+   "dir": -1,
+   "warnings": [
+    "Spot baz düzeltmesi uygulandı: -0.00 (kaynak → canlı spot)"
+   ]
+  },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.2,
+   "score": 46.4,
    "grade": "C",
-   "dir": -1,
+   "dir": 1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.4,
+   "score": 45.3,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -44,7 +44,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.3,
+   "score": 55.8,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -52,23 +52,23 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.8,
-   "grade": "A",
+   "score": 58.2,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.1,
-   "grade": "A",
+   "score": 55.8,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.7,
+   "score": 48.4,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -76,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.3,
+   "score": 58.3,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -84,7 +84,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.6,
+   "score": 61.1,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -92,14 +92,39 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 67.0,
+   "score": 61.2,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 23.1,
+ "notifications": [
+  {
+   "kind": "breakout",
+   "id": "USDJPY",
+   "dir": 1,
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "breakout",
+   "id": "US100",
+   "dir": 1,
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "breakout",
+   "id": "US30",
+   "dir": -1,
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 24.4,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +241,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798577980), ('TP1', 1798577980), ('TP2', 1798581580), ('TP3', 1798585180)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798578040), ('TP1', 1798578040), ('TP2', 1798581640), ('TP3', 1798585240)]"
    },
    {
     "name": "ince yol TP once",
@@ -226,7 +251,7 @@
    {
     "name": "saat basi sinyal ince bar",
     "ok": true,
-    "extra": "[('TP1', 1798575300)] durum=FULL"
+    "extra": "[('TP1', 1798578900)] durum=FULL"
    },
    {
     "name": "dolmus sinyal sureyle kapanmaz",
@@ -236,7 +261,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798577980)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798578040)]"
    },
    {
     "name": "guncel stop takip",
@@ -416,7 +441,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798576180}"
+    "extra": "{('XAGUSD', -1): 1798576240}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -473,11 +498,10 @@
   "news_ok": true
  },
  "skipped": [
-  "DXY: sadece analiz — işlem açılmaz",
-  "EURUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "XAUUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır"
+  "XAUUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "DXY: sadece analiz — işlem açılmaz"
  ],
- "finished": 1798578003,
+ "finished": 1798578064,
  "signals": {
   "active": 3,
   "created": 0,
