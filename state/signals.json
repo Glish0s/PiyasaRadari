@@ -1,14 +1,14 @@
 {
- "updated": 1798625623,
+ "updated": 1798625683,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.896,
+  "dxy": 106.901,
   "dxy_dir": 1,
   "dxy_ema20": 105.631,
   "dxy_ema50": 104.261,
-  "vix": 15.65,
-  "vix_chg": 0.6,
+  "vix": 15.66,
+  "vix_chg": 0.7,
   "tnx": 5.06,
   "risk": "risk-on (iştah açık)"
  },
@@ -639,12 +639,12 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.911,
+   "price": 106.886,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 70.6,
-   "grade": "A",
+   "score": 71.8,
+   "grade": "A+",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": 1,
@@ -662,9 +662,9 @@
    ],
    "resistance": [],
    "needs": [
-    "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (2/12)",
-    "Momentum (8/15)"
+    "Seviye konfluensi (4/12)",
+    "Momentum (8/15)",
+    "Oynaklık / ADX (4/10)"
    ],
    "stale": false,
    "blackout": false,
@@ -703,10 +703,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 106.847,
+    "entry": 106.819,
     "entry_type": "limit",
-    "sl": 106.795,
-    "tp2": 106.95,
+    "sl": 106.72,
+    "tp2": 107.017,
     "rr2": 2.0
    }
   },
@@ -714,11 +714,11 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06092,
+   "price": 1.06121,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 66.1,
+   "score": 67.2,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -738,8 +738,8 @@
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (2/12)",
-    "Mum onayı (6/15)"
+    "Mum onayı (6/15)",
+    "Seviye konfluensi (4/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -782,6 +782,84 @@
     "entry_type": "limit",
     "sl": 1.06239,
     "tp2": 1.06037,
+    "rr2": 2.0
+   }
+  },
+  {
+   "id": "AUDUSD",
+   "name": "Avustralya Doları / Dolar",
+   "tv": "OANDA:AUDUSD",
+   "price": 0.648,
+   "decimals": 5,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 65.7,
+   "grade": "A",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": -1,
+    "H4": 0,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 38.6,
+   "adx": 17.3,
+   "atr_pct": 34.0,
+   "supports": [
+    0.64779,
+    0.64474
+   ],
+   "resistance": [
+    0.64877,
+    0.64909
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Mum onayı (6/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Contract Rate",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Effective Rate",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Points",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 0.64919,
+    "poc": 0.65011,
+    "vah": 0.65246,
+    "val": 0.64474,
+    "rvol": 0.79,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 0.648,
+    "entry_type": "market",
+    "sl": 0.64888,
+    "tp2": 0.64624,
     "rr2": 2.0
    }
   },
@@ -864,88 +942,10 @@
    }
   },
   {
-   "id": "AUDUSD",
-   "name": "Avustralya Doları / Dolar",
-   "tv": "OANDA:AUDUSD",
-   "price": 0.64787,
-   "decimals": 5,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 63.4,
-   "grade": "A",
-   "setup": "Dönüş denemesi (karşı trend)",
-   "tf": {
-    "D1": -1,
-    "H4": 0,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 38.6,
-   "adx": 17.3,
-   "atr_pct": 34.0,
-   "supports": [
-    0.64779,
-    0.64474
-   ],
-   "resistance": [
-    0.64877,
-    0.64909
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Contract Rate",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Effective Rate",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Points",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 0.64919,
-    "poc": 0.65011,
-    "vah": 0.65246,
-    "val": 0.64474,
-    "rvol": 0.79,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 0.64787,
-    "entry_type": "market",
-    "sl": 0.64888,
-    "tp2": 0.64585,
-    "rr2": 2.0
-   }
-  },
-  {
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3550.33,
+   "price": 3550.54,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -963,12 +963,12 @@
    "adx": 30.7,
    "atr_pct": 6.0,
    "supports": [
-    3533.8,
-    3426.53
+    3533.9,
+    3426.63
    ],
    "resistance": [
-    3553.19,
-    3568.29
+    3553.28,
+    3568.39
    ],
    "needs": [
     "Skor eşiği (70) aşıldı",
@@ -1003,109 +1003,31 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3553.19,
-    "poc": 3675.38,
-    "vah": 3695.8,
-    "val": 3601.88,
+    "vwap": 3553.28,
+    "poc": 3675.48,
+    "vah": 3695.89,
+    "val": 3601.98,
     "rvol": 0.4,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 3553.19,
+    "entry": 3553.28,
     "entry_type": "limit",
-    "sl": 3570.08,
-    "tp2": 3519.4,
+    "sl": 3570.18,
+    "tp2": 3519.5,
     "rr2": 2.0
-   }
-  },
-  {
-   "id": "XAGUSD",
-   "name": "Gümüş / Dolar",
-   "tv": "OANDA:XAGUSD",
-   "price": 41.082,
-   "decimals": 3,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 58.5,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 39.8,
-   "adx": 14.2,
-   "atr_pct": 17.0,
-   "supports": [
-    40.747,
-    38.196
-   ],
-   "resistance": [
-    41.285,
-    41.297
-   ],
-   "needs": [
-    "Skor eşiği (72) aşıldı",
-    "Piyasa yapısı (4/17)",
-    "Order flow (hacim/CVD/VWAP) (2/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Contract Rate",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Effective Rate",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Points",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 72,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 41.285,
-    "poc": 42.492,
-    "vah": 42.882,
-    "val": 41.453,
-    "rvol": 0.77,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 41.281,
-    "entry_type": "limit",
-    "sl": 41.496,
-    "tp2": 40.747,
-    "rr2": 2.48
    }
   },
   {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27084,
+   "price": 1.27123,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 57.8,
+   "score": 59.5,
    "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1125,8 +1047,8 @@
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (2/12)",
-    "Momentum (6/15)"
+    "Momentum (6/15)",
+    "Oynaklık / ADX (2/10)"
    ],
    "stale": false,
    "blackout": false,
@@ -1173,10 +1095,88 @@
    }
   },
   {
+   "id": "XAGUSD",
+   "name": "Gümüş / Dolar",
+   "tv": "OANDA:XAGUSD",
+   "price": 41.085,
+   "decimals": 3,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 58.5,
+   "grade": "B",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 39.8,
+   "adx": 14.2,
+   "atr_pct": 17.0,
+   "supports": [
+    40.738,
+    38.187
+   ],
+   "resistance": [
+    41.276,
+    41.288
+   ],
+   "needs": [
+    "Skor eşiği (72) aşıldı",
+    "Piyasa yapısı (4/17)",
+    "Order flow (hacim/CVD/VWAP) (2/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Contract Rate",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Effective Rate",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Points",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 72,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 41.276,
+    "poc": 42.483,
+    "vah": 42.873,
+    "val": 41.444,
+    "rvol": 0.77,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 41.272,
+    "entry_type": "limit",
+    "sl": 41.487,
+    "tp2": 40.738,
+    "rr2": 2.48
+   }
+  },
+  {
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7401.8,
+   "price": 7400.8,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -1248,84 +1248,6 @@
     "sl": 7387.49,
     "tp2": 7416.8,
     "rr2": 2.03
-   }
-  },
-  {
-   "id": "USDJPY",
-   "name": "Dolar / Yen",
-   "tv": "OANDA:USDJPY",
-   "price": 162.466,
-   "decimals": 3,
-   "dir": 1,
-   "bias": "AL",
-   "score": 49.2,
-   "grade": "C",
-   "setup": "Trend devamı (momentum)",
-   "tf": {
-    "D1": 1,
-    "H4": 1,
-    "H1": 0,
-    "M30": 0,
-    "M15": -1
-   },
-   "rsi": 54.2,
-   "adx": 27.7,
-   "atr_pct": 68.0,
-   "supports": [
-    162.271,
-    162.18
-   ],
-   "resistance": [
-    162.528,
-    162.557
-   ],
-   "needs": [
-    "Skor eşiği (72) aşıldı",
-    "Piyasa yapısı (3/17)",
-    "Mum onayı (2/15)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Contract Rate",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Effective Rate",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798632000,
-     "title": "MBA 15-Year Mortgage Points",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 72,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 162.528,
-    "poc": 161.647,
-    "vah": 162.18,
-    "val": 161.381,
-    "rvol": 1.03,
-    "sweep_bull": true,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 162.466,
-    "entry_type": "market",
-    "sl": 162.25,
-    "tp2": 162.898,
-    "rr2": 2.0
    }
   },
   {
@@ -1409,10 +1331,88 @@
    }
   },
   {
+   "id": "USDJPY",
+   "name": "Dolar / Yen",
+   "tv": "OANDA:USDJPY",
+   "price": 162.459,
+   "decimals": 3,
+   "dir": 1,
+   "bias": "AL",
+   "score": 47.0,
+   "grade": "C",
+   "setup": "Trend devamı (momentum)",
+   "tf": {
+    "D1": 1,
+    "H4": 1,
+    "H1": 0,
+    "M30": 0,
+    "M15": -1
+   },
+   "rsi": 54.2,
+   "adx": 27.7,
+   "atr_pct": 68.0,
+   "supports": [
+    162.271,
+    162.18
+   ],
+   "resistance": [
+    162.528,
+    162.557
+   ],
+   "needs": [
+    "Skor eşiği (72) aşıldı",
+    "Piyasa yapısı (3/17)",
+    "Mum onayı (2/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Contract Rate",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Effective Rate",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798632000,
+     "title": "MBA 15-Year Mortgage Points",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 72,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 162.528,
+    "poc": 161.647,
+    "vah": 162.18,
+    "val": 161.381,
+    "rvol": 1.03,
+    "sweep_bull": true,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 162.459,
+    "entry_type": "market",
+    "sl": 162.25,
+    "tp2": 162.857,
+    "rr2": 1.9
+   }
+  },
+  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27851.8,
+   "price": 27847.7,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -1686,7 +1686,7 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27851.8,
+   "price": 27847.7,
    "decimals": 2,
    "score": 67,
    "dir": 1,
@@ -1708,7 +1708,7 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7401.8,
+   "price": 7400.8,
    "decimals": 2,
    "score": 67,
    "dir": 1,
