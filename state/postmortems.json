@@ -1,5 +1,5 @@
 {
- "updated": 1798610487,
+ "updated": 1798612826,
  "reports": [
   {
    "id": "XAGUSD-S-1798605174",
@@ -23,15 +23,15 @@
    "created": 1798608626,
    "causes": [
     {
-     "code": "unexplained",
-     "label": "Belirgin tetikleyici yok",
-     "detail": "Ölçülen faktörlerde eşiği aşan sebep yok (trend uyumlu, ani momentum yok, haber yok)",
-     "weight": 1
+     "code": "momentum_burst",
+     "label": "Ani momentum patlaması",
+     "detail": "3 saatte 1.18R aleyhte · stop barı 1.71 ATR",
+     "weight": 4
     }
    ],
-   "primary": "unexplained",
+   "primary": "momentum_burst",
    "lessons": [
-    "Kayıp olağan dağılım içinde; kural değişikliği gerekmiyor."
+    "Ters yöne ani momentum vardı (3 saatte 1.18R, stop barı 1.71 ATR): sinyal momentum barının karşısında açılmış."
    ],
    "metrics": {
     "entry": 41.181,
@@ -45,23 +45,42 @@
     "mfe_r": 0.34,
     "mae_r": -1.11,
     "bars_n": 473,
-    "after_n": 0,
+    "after_n": 1,
     "dxy_chg_pct": 0.01,
     "atr_fill": 0.286486,
     "risk_atr": 1.22,
-    "adv3_r": 0.56,
-    "stopbar_atr": 0.0,
-    "day_chg_pct": 0.92,
+    "adv3_r": 1.18,
+    "stopbar_atr": 1.71,
+    "day_chg_pct": 1.24,
     "rsi_fill": 35.6,
     "adx_fill": 31.6,
-    "ema20_dist_atr": 1.13,
+    "ema20_dist_atr": 1.75,
     "d1_dir": -1,
     "h4_dir": -1,
     "d1_basis": "EMA50/EMA200 (D1)",
-    "continued_r": null,
+    "continued_r": 0.0,
     "reverted_bars": null,
-    "favorable_after_r": null,
-    "counterfactual": [],
+    "favorable_after_r": 0.0,
+    "counterfactual": [
+     {
+      "sl_r": 1.25,
+      "sl": 41.617112,
+      "survives": false,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 1.5,
+      "sl": 41.704335,
+      "survives": false,
+      "tp1_bar": null
+     },
+     {
+      "sl_r": 2.0,
+      "sl": 41.87878,
+      "survives": false,
+      "tp1_bar": null
+     }
+    ],
     "news_cal": [],
     "news_heads": 8
    },
@@ -161,9 +180,22 @@
    "forum_ok": true,
    "news_cal": [],
    "complete": false,
-   "enrich_tries": 0,
-   "guards": [],
-   "phase": "new",
+   "enrich_tries": 1,
+   "guards": [
+    {
+     "kind": "score_bump",
+     "instrument": "XAGUSD",
+     "dir": -1,
+     "bump": 4,
+     "hours": 12,
+     "until": 1798656026,
+     "why": "ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa)",
+     "id": "XAGUSD-S-1798605174:score_bump:XAGUSD:-1::4",
+     "created": 1798612826,
+     "source": "XAGUSD-S-1798605174"
+    }
+   ],
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "XAGUSD-S-1798605174",
