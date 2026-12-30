@@ -29,7 +29,6 @@
 | S&P 500 | AL | 28.12 10:15 | 18:15 | başabaş stopu — kârla kapandı | +0,03 $ (+0,12R) |
 
 ## Yarın için
-- Altın için yeni SAT sinyalde gereken skor 6 puan daha yüksek (geçici koruma).
 - S&P 500 için SWEEP kurgusu kısa süre devre dışı (geçici koruma).
 
 Rapor (grafiklerle): https://raw.githack.com/Glish0s/PiyasaRadari/main/reports/2026-12-29/rapor.html
