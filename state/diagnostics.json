@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798623926,
+ "started": 1798623986,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -12,7 +12,7 @@
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.06 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.87 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
@@ -22,13 +22,13 @@
    "grade": "B",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -0.01 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.02 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 43.9,
+   "score": 43.4,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -36,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.8,
+   "score": 50.3,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -68,7 +68,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.9,
+   "score": 59.0,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -87,9 +87,7 @@
    "score": 55.7,
    "grade": "B",
    "dir": -1,
-   "warnings": [
-    "tv fiyat farkı: yahoo 77.4 → tv 77.48"
-   ]
+   "warnings": []
   },
   "DXY": {
    "ok": true,
@@ -100,8 +98,23 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 28.3,
+ "notifications": [
+  {
+   "kind": "TP3",
+   "id": "USOIL-S-1798564523",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP3",
+   "id": "P-USOIL-S-1798564523",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 36.9,
  "selftest": {
   "ok": true,
   "checks": [
@@ -218,7 +231,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798623926), ('TP1', 1798623926), ('TP2', 1798627526), ('TP3', 1798631126)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798623986), ('TP1', 1798623986), ('TP2', 1798627586), ('TP3', 1798631186)]"
    },
    {
     "name": "ince yol TP once",
@@ -238,7 +251,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798623926)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798623986)]"
    },
    {
     "name": "guncel stop takip",
@@ -418,7 +431,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798622126}"
+    "extra": "{('XAGUSD', -1): 1798622186}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -474,15 +487,18 @@
   "news": 25,
   "news_ok": true
  },
+ "fixes": [
+  "USOIL-S-1798564523 açık sinyal grafikle tazelendi: TP3"
+ ],
  "skipped": [
-  "AUDUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 0,64828 · TP1 0,64845)",
+  "AUDUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 0,64818 · TP1 0,64845)",
   "DXY: sadece analiz — işlem açılmaz",
   "EURUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798623955,
+ "finished": 1798624023,
  "signals": {
-  "active": 3,
+  "active": 2,
   "created": 0,
-  "events": 0
+  "events": 1
  }
 }
