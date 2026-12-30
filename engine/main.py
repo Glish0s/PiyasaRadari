@@ -211,6 +211,21 @@ def main():
     hist_path = os.path.join(root, "state", "history.jsonl")
 
     perf = read_json(perf_path, None) or default_perf(cfg)
+    wl_by_id = {}
+    for _wi0 in watchlist:
+        _wid0 = _wi0.get("id") or _wi0.get("yahoo")
+        if _wid0:
+            wl_by_id[_wid0] = _wi0
+    # enstrümanın görünen adı/sembolü watchlist'te değişince geçmiş sonuç kayıtlarındaki
+    # ad ve grafik sembolü de tazelenir (id aynı kaldığı için istatistikler bozulmaz)
+    for _h0 in perf.get("history") or []:
+        if isinstance(_h0, dict):
+            _wi0 = wl_by_id.get(_h0.get("instrument"))
+            if _wi0:
+                if _wi0.get("name_tr"):
+                    _h0["name"] = _wi0["name_tr"]
+                if _wi0.get("tv"):
+                    _h0["tv"] = _wi0["tv"]
     # eski sürümden kalan state/performance.json alanlarını tamamla:
     # hiç kapanış olmadıysa öğrenme hiç çalışmadı → ağırlık/eşik config ve DEFAULT_WEIGHTS'tır
     st_n = int((perf.get("stats") or {}).get("n") or 0)
@@ -318,6 +333,12 @@ def main():
     for sig in prev_active:
         _replan(sig, cfg)
         iid = sig.get("instrument")
+        _wcur = insts.get(iid)
+        if _wcur:
+            if _wcur.get("name_tr"):
+                sig["name"] = _wcur["name_tr"]
+            if _wcur.get("tv"):
+                sig["tv"] = _wcur["tv"]
         mk = markets.get(iid)
         if mk and mk.get("h1"):
             bars_ = mk["h1"]
@@ -734,6 +755,13 @@ def main():
             for _s in created:
                 live_map[_s["id"]] = _s
             paper.sync(pp, cfg, live_map, markets, now, diag)
+            for _t in (pp.get("open") or []) + (pp.get("trades") or []):
+                _wi = insts.get(_t.get("instrument"))
+                if _wi:
+                    if _wi.get("name_tr"):
+                        _t["name"] = _wi["name_tr"]
+                    if _wi.get("tv"):
+                        _t["tv"] = _wi["tv"]
             write_json(pp_path, pp)
             paper_out = pp
         except Exception as e:  # noqa: BLE001
@@ -755,6 +783,15 @@ def main():
                       "model": _coach.get("model"), "source": _coach.get("source")}
     else:
         _coach_out = None
+    pm_out = []
+    for _r0 in (pm_store.get("reports") or []):
+        if str(_r0.get("phase") or "") == "corrected":
+            continue
+        _t0 = postmortem.trim(_r0)
+        _wi0 = insts.get(_t0.get("instrument"))
+        if _wi0 and _wi0.get("name_tr"):
+            _t0["name"] = _wi0["name_tr"]
+        pm_out.append(_t0)
     signals_out = {
         "updated": now, "version": VERSION,
         "engine": "ok" if not diag["errors"] else "degraded",
@@ -774,8 +811,7 @@ def main():
                    "signal_valid_hours": cfg.get("signal_valid_hours", 12)},
         "disclaimer": "Yatırım tavsiyesi değildir; sistem kural bazlı olasılık analizi üretir.",
         "status_text": STATUS_TEXT,
-        "postmortems": [postmortem.trim(_r) for _r in (pm_store.get("reports") or [])
-                        if str(_r.get("phase") or "") != "corrected"][:5],
+        "postmortems": pm_out[:5],
         "learning": {"guards": postmortem.active_guards(learn, now)[:8],
                      "by_cause": learn.get("by_cause") or {},
                      "losses": int(learn.get("losses") or 0)},
