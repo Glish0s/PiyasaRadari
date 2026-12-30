@@ -259,10 +259,25 @@ Her sinyal için motor şunları üretir:
 
 `web/index.html` — telefon için tasarlanmış koyu temalı terminal:
 
-- **Menü (sol üstteki üç çizgi)**: çekmece açılır → **Anasayfa** ya da **Günlük Raporlar**.
+- **Menü (sol üstteki üç çizgi)**: çekmece açılır → bölümler (Anasayfa, Anlık Analiz, Kâğıt Hesap…) ya da **Günlük Raporlar**.
   Günlük Raporlar `reports/list.json`'u okur, her günün raporunu listeler (kâr/zarar rengiyle);
   bir güne dokununca o günün raporu (grafiklerle) açılır. Rapor gelince ntfy'den
   "📊 Günün raporu geldi — incelemek için basın" mesajı düşer.
+- **Anlık Analiz** (menü → ⚡ Anlık Analiz): seçtiğin enstrüman için **yalnız "Analiz Et" düğmesine
+  basınca** en son taramanın verisiyle anlık rapor çıkarır: fiyat, yön/skor/not, zaman dilimi
+  eğilimleri, RSI/ADX/ATR, yakın destek/direnç seviyeleri (fiyata uzaklık %), Kırılım Nöbetçisi
+  kutusu ve "kutu üstü kapanış → LONG / kutu altı kapanış → SHORT" hedefli-stoplu senaryolar,
+  motorun aday planı (giriş/stop/TP2/R:R), eksik kalan A+ koşulları, order flow ve yaklaşan
+  haberler. Arka planda kendiliğinden çalışmaz; ek ücret/anahtar istemez (`signals.json → watch`
+  içindeki `breakout` özeti kullanılır).
+  **Grafik fotoğrafı yorumu**: yüklediğin grafik ekran görüntüsünü sade Türkçeyle yorumlar;
+  çizilmiş yatay seviyeler, trend çizgileri, kanallar, kutular, oklar ve formasyonların mantığını
+  anlatır, koşullu long/short senaryoları çıkarır ve sistemin o anki verisiyle karşılaştırır.
+  Görsel yorum için cihazda saklanan isteğe bağlı bir yapay zekâ anahtarı gerekir: **Google
+  Gemini** (ücretsiz anahtar: https://aistudio.google.com/apikey — kart gerekmez, günlük ücretsiz
+  kota) varsayılandır; OpenAI da seçilebilir (kendi anahtarın/mevcut kredin). Anahtar yalnız
+  tarayıcının localStorage'ında tutulur, panele/depoya yazılmaz; model adları
+  `web/config.js → aiVision` içinden değişir. Yatırım tavsiyesi değildir; çizimler yanlış okunabilir.
 - **Kâğıt hesap**: 5000$ · 0.01 lot XAUUSD simülasyonu — bakiye/özkaynak/kâr-zarar kartları, açık
   kâğıt işlem, olay günlüğü (giriş doldu, TP1/2/3, SL, süre doldu) ve kapanan kâğıt işlemler.
 - **Aktif sinyaller**: skor halkası, yön/not, R-merdiveni (SL → Giriş → TP1/TP2/TP3 görsel
@@ -318,9 +333,9 @@ Kurulum (2 dakika):
 4. Motor ilk A/A+ sinyalini ürettiğinde bildirim otomatik gelir.
 
 - **Safari'de eski sayfa görünüyorsa**: Safari/CDN önbelleği eski `app.js`/`index.html`'i gösterebilir;
-  adresi `…/web/index.html?v=29` ile aç ya da sayfayı yenile. Altbilgide "sürüm 29" yazmalı.
+  adresi `…/web/index.html?v=30` ile aç ya da sayfayı yenile. Altbilgide "sürüm 30" yazmalı.
 - **Dashboard'da veri yok / eski görünüyorsa**: sayfa veriyi `raw.githubusercontent.com`'dan çeker;
-  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=29` ile aç.
+  Safari'de "İçerik Engelleyicileri" kapat, sayfayı yenile (⟳) veya `?v=30` ile aç.
 
 - Konu herkese açıktır (rastgele son ekli olsa da); özel tutmak istersen `config.json` içindeki
   `ntfy_topic` değerini başka bir rastgele kelimeyle değiştir ve ntfy uygulamasında yeni konuya abone ol.
@@ -1085,9 +1100,9 @@ Tarama artık **her dakika** döner (`engine/watch.py` adım 60 sn; nöbetçi ko
   (tek emoji: "✅ Giriş doldu", "🎯 TP1", "📄 Kâğıt: TP1 …"). Kâğıt "giriş doldu" (`FILLED`)
   bildirimi gitmez (`paper.notify_filled`, varsayılan kapalı). Düz canlı fiyat örneğiyle
   (bar yolu değil) INVALID/MISSED kesinleşmez — yolu 15 dk barlar söyler.
-- **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Kâğıt Hesap, Kayıp
-  Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
-  Günlük Raporlar (sürüm 29).
+- **Dashboard bölümleri menüde**: ☰ → Anasayfa (özet + Aktif Sinyaller), Anlık Analiz, Kâğıt Hesap,
+  Kayıp Raporları, Tarayıcı, Grafik, Performans, Geçmiş Test, Haberler & Rejim, Ayarlar & Bildirim,
+  Günlük Raporlar (sürüm 30).
 
 ### Kayıp otopsisi — her STOP'ta internet araştırması + kural
 

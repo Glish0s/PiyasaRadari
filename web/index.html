@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070a12">
 <title>Piyasa Radarı</title>
-<link rel="stylesheet" href="app.css?v=29">
+<link rel="stylesheet" href="app.css?v=30">
 </head>
 <body>
 <div id="app">
@@ -93,6 +93,52 @@
       <div id="breakouts" class="log"></div>
     </div>
     <div class="table-wrap"><table id="scanner" class="scanner"></table></div>
+  </section>
+
+  <section data-sec="live">
+    <div class="section-head">
+      <h2>Anlık Analiz</h2>
+      <span class="hint">seç · sadece butona basınca çalışır</span>
+    </div>
+    <div class="panel settings">
+      <label>Enstrüman
+        <select id="live-inst" class="live-select"></select>
+      </label>
+      <div class="btn-row">
+        <button id="btn-live-analyze" class="btn" type="button">Analiz Et</button>
+        <button id="btn-live-clear" class="btn ghost" type="button">Temizle</button>
+      </div>
+      <p class="muted small">Analiz yalnız bu düğmeye bastığında, en son taramanın verisiyle hesaplanır; arka planda kendiliğinden çalışmaz. Yatırım tavsiyesi değildir.</p>
+    </div>
+    <div id="live-result"></div>
+
+    <div class="panel settings" id="photo-panel">
+      <div class="panel-head">Grafik fotoğrafı yorumla <span class="muted">çizimleri ve mantığını anlatır</span></div>
+      <label>Grafik ekran görüntüsü seç
+        <input id="live-photo" type="file" accept="image/*">
+      </label>
+      <div id="live-photo-prev" class="live-photo-prev hidden"></div>
+      <div class="btn-row">
+        <button id="btn-photo-analyze" class="btn" type="button">Grafiği Yorumla</button>
+        <button id="btn-photo-clear" class="btn ghost" type="button">Temizle</button>
+      </div>
+      <div class="live-ai-cfg">
+        <label>Görsel yapay zekâ
+          <select id="ai-provider" class="live-select">
+            <option value="gemini">Google Gemini (ücretsiz anahtar)</option>
+            <option value="openai">OpenAI (kendi anahtarın)</option>
+          </select>
+        </label>
+        <label>API anahtarı (sadece bu cihazda saklanır)
+          <input id="ai-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Anahtarı buraya yapıştır">
+        </label>
+        <div class="btn-row">
+          <button id="btn-ai-save" class="btn ghost" type="button">Anahtarı Kaydet</button>
+        </div>
+        <p id="ai-help" class="muted small"></p>
+      </div>
+      <div id="live-photo-out"></div>
+    </div>
   </section>
 
   <section data-sec="chart">
@@ -201,6 +247,7 @@
   </div>
   <nav class="drawer-nav">
     <button class="drawer-item on" data-view="home" data-sec="signals" type="button"><span class="di-ic">🏠</span>Anasayfa</button>
+    <button class="drawer-item" data-view="home" data-sec="live" type="button"><span class="di-ic">⚡</span>Anlık Analiz</button>
     <button class="drawer-item" data-view="home" data-sec="paper" type="button"><span class="di-ic">📄</span>Kâğıt Hesap</button>
     <button class="drawer-item" data-view="home" data-sec="pm" type="button"><span class="di-ic">🩺</span>Kayıp Raporları</button>
     <button class="drawer-item" data-view="home" data-sec="scanner" type="button"><span class="di-ic">🔎</span>Tarayıcı</button>
@@ -215,7 +262,7 @@
 </aside>
 
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<script src="config.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="config.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

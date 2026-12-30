@@ -24,6 +24,8 @@
     view: "home",
     sec: "signals",
     reports: null,
+    liveId: null,
+    photoData: null,
   };
 
   /* ---------- TP/SL olan işlem listede kalmasın (otomatik kalksın) ----------
@@ -608,6 +610,515 @@
         '</tr>';
     }).join("");
     el.innerHTML = head + body + "</tbody>";
+  }
+
+  /* ---------- anlık analiz: seçilen enstrüman + grafik fotoğrafı yorumu ----------
+     Yalnız kullanıcı "Analiz Et" / "Grafiği Yorumla" düğmesine bastığında çalışır.
+     Enstrüman analizi son taramanın verisinden (signals.json) hesaplanır — ücretsiz,
+     anahtar istemez. Fotoğraf yorumu isteğe bağlı bir görsel yapay zekâ anahtarıyla
+     (Gemini ücretsiz / OpenAI) doğrudan tarayıcıdan çağrılır; anahtar cihazda saklanır. */
+  function lsGet(k) {
+    try { return localStorage.getItem(k) || ""; } catch (e) { return ""; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) { /* yoksay */ }
+  }
+
+  function liveRowById(id) {
+    var rows = (state.signals && state.signals.watch) || [];
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i] && rows[i].id === id) return rows[i];
+    }
+    return null;
+  }
+
+  function liveSelectedRow() {
+    var el = qs("#live-inst");
+    var id = state.liveId || (el && el.value) || "";
+    return liveRowById(id);
+  }
+
+  function renderLiveSelect() {
+    var el = qs("#live-inst");
+    if (!el) return;
+    var rows = (state.signals && state.signals.watch) || [];
+    if (!rows.length) return;
+    var want = state.liveId || el.value || "";
+    var html = rows.map(function (r) {
+      return '<option value="' + esc(r.id) + '">' + esc(r.name || r.id) + " (" + esc(r.id) + ")</option>";
+    }).join("");
+    if (el.getAttribute("data-opts") !== html) {
+      el.innerHTML = html;
+      el.setAttribute("data-opts", html);
+    }
+    var ok = rows.some(function (r) { return r.id === want; });
+    var pick = ok ? want : rows[0].id;
+    if (el.value !== pick) el.value = pick;
+    state.liveId = pick;
+  }
+
+  function initLiveAI() {
+    var vc = CFG.aiVision || {};
+    var prov = lsGet("radar_ai_provider") || vc.provider || "gemini";
+    var pr = qs("#ai-provider");
+    if (pr) pr.value = prov === "openai" ? "openai" : "gemini";
+    var k = qs("#ai-key");
+    if (k) k.value = lsGet("radar_ai_key");
+    renderAiHelp();
+  }
+
+  function renderAiHelp() {
+    var el = qs("#ai-help");
+    if (!el) return;
+    var pr = qs("#ai-provider");
+    var p = (pr && pr.value) || "gemini";
+    if (p === "openai") {
+      el.innerHTML = 'OpenAI anahtarı kullanılır (<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>); ' +
+        'hesabındaki kredi harcanır. Anahtar bu cihazda saklanır, panele/depoya yazılmaz.';
+    } else {
+      el.innerHTML = 'Ücretsiz Gemini anahtarı: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ' +
+        '(Google hesabı yeter, kart gerekmez; günlük ücretsiz kotası vardır). Anahtar bu cihazda saklanır, panele/depoya yazılmaz.';
+    }
+  }
+
+  function saveAiKey() {
+    var pr = qs("#ai-provider");
+    var p = (pr && pr.value) || "gemini";
+    var k = (((qs("#ai-key") || {}).value) || "").trim();
+    lsSet("radar_ai_provider", p);
+    lsSet("radar_ai_key", k);
+    renderAiHelp();
+    toast("Kaydedildi", k ? "Görsel yapay zekâ ayarı bu cihazda saklandı." : "Anahtar temizlendi.", "ok");
+  }
+
+  function readImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error("Dosya okunamadı")); };
+      fr.onload = function () {
+        var src = String(fr.result || "");
+        var img = new Image();
+        img.onerror = function () { reject(new Error("Resim açılamadı (desteklenmeyen biçim olabilir)")); };
+        img.onload = function () {
+          var w = img.naturalWidth || img.width || 0;
+          var h = img.naturalHeight || img.height || 0;
+          if (!w || !h) { reject(new Error("Resim boyutu okunamadı")); return; }
+          var maxSide = 1600;
+          var sc = Math.min(1, maxSide / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * sc));
+          var ch = Math.max(1, Math.round(h * sc));
+          try {
+            var cv = document.createElement("canvas");
+            cv.width = cw; cv.height = ch;
+            var ctx = cv.getContext("2d");
+            ctx.fillStyle = "#0b1220";
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var out = cv.toDataURL("image/jpeg", 0.9);
+            resolve({
+              dataUrl: out, mime: "image/jpeg", b64: out.split(",")[1] || "",
+              w: cw, h: ch, bytes: Math.round((out.length - 22) * 3 / 4)
+            });
+          } catch (e) {
+            var b64 = src.split(",")[1] || "";
+            resolve({ dataUrl: src, mime: file.type || "image/jpeg", b64: b64, w: w, h: h, bytes: file.size || 0 });
+          }
+        };
+        img.src = src;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function onPhotoPick(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var out = qs("#live-photo-out");
+    if (out) out.innerHTML = "";
+    if (f.type && !/^image\//.test(f.type)) {
+      toast("Resim değil", "PNG/JPG bir grafik ekran görüntüsü seç.", "warn");
+      return;
+    }
+    readImageFile(f).then(function (res) {
+      state.photoData = res;
+      var prev = qs("#live-photo-prev");
+      if (prev) {
+        prev.classList.remove("hidden");
+        prev.innerHTML = '<img src="' + res.dataUrl + '" alt="Seçilen grafik">' +
+          '<div class="meta">' + esc(f.name || "grafik") + " · " + res.w + "×" + res.h + " px · " +
+          Math.max(1, Math.round(res.bytes / 1024)) + " KB</div>";
+      }
+    }).catch(function (e) {
+      toast("Fotoğraf okunamadı", String((e && e.message) || e), "warn");
+    });
+  }
+
+  function clearPhoto() {
+    state.photoData = null;
+    var ph = qs("#live-photo");
+    if (ph) ph.value = "";
+    var prev = qs("#live-photo-prev");
+    if (prev) { prev.classList.add("hidden"); prev.innerHTML = ""; }
+    var out = qs("#live-photo-out");
+    if (out) out.innerHTML = "";
+  }
+
+  function visionFetch(url, opts) {
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = JSON.parse(t); } catch (e) { /* yoksay */ }
+        if (!r.ok) {
+          var m = d && d.error ? (d.error.message || (typeof d.error === "string" ? d.error : "")) : "";
+          throw new Error(String(m || t || ("HTTP " + r.status)).slice(0, 300));
+        }
+        if (!d) throw new Error("Yanıt okunamadı (JSON değil)");
+        return d;
+      });
+    });
+  }
+
+  function callVisionGemini(key, mime, b64, prompt) {
+    var vc = CFG.aiVision || {};
+    var model = vc.geminiModel || "gemini-2.5-flash";
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
+      ":generateContent?key=" + encodeURIComponent(key);
+    var body = {
+      contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 1200 }
+    };
+    return visionFetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (d) {
+      var cand = (d.candidates || [])[0] || {};
+      var parts = (cand.content && cand.content.parts) || [];
+      var txt = parts.filter(function (p) { return p && p.text && !p.thought; })
+        .map(function (p) { return p.text; }).join("").trim();
+      if (!txt) txt = parts.map(function (p) { return (p && p.text) || ""; }).join("").trim();
+      if (!txt) {
+        var why = (d.promptFeedback && d.promptFeedback.blockReason) || cand.finishReason || "boş yanıt";
+        throw new Error("Model yanıt vermedi (" + why + ")");
+      }
+      return txt;
+    });
+  }
+
+  function callVisionOpenAI(key, dataUrl, prompt) {
+    var vc = CFG.aiVision || {};
+    var base = String(vc.openaiBaseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
+    var model = vc.openaiModel || "gpt-4o-mini";
+    var body = {
+      model: model, temperature: 0.2, max_tokens: 1200,
+      messages: [
+        { role: "system", content: "Sen sade Türkçe konuşan bir teknik analiz eğitmenisin. Grafikteki çizimleri ve mantığını açıklarsın; kesin kâr vaadi vermezsin." },
+        { role: "user", content: [
+          { type: "text", text: prompt },
+          { type: "image_url", image_url: { url: dataUrl } }
+        ] }
+      ]
+    };
+    return visionFetch(base + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify(body)
+    }).then(function (d) {
+      var t = (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "";
+      t = String(t).trim();
+      if (!t) throw new Error("Model boş yanıt döndürdü");
+      return t;
+    });
+  }
+
+  function liveContextText(row) {
+    if (!row) return "seçili enstrüman için sistem verisi yok.";
+    var dec = Number(row.decimals) || 2;
+    var parts = [];
+    parts.push("Enstrüman: " + (row.name || row.id) + " (" + row.id + ")");
+    parts.push("Anlık fiyat: " + fmt(row.price, dec));
+    parts.push("Yön/skor: " + (String(row.grade) === "C" ? "NÖTR" : (Number(row.dir) > 0 ? "AL" : "SAT")) +
+      " · skor " + Math.round(Number(row.score) || 0) + "/100 · not " + (row.grade || "—") +
+      " · kurgu: " + (row.setup || "—"));
+    var tf = row.tf || {};
+    parts.push("Zaman dilimleri: " + ["D1", "H4", "H1", "M30", "M15"].map(function (k) {
+      var v = Number(tf[k]) || 0;
+      return k + " " + (v > 0 ? "yukarı" : (v < 0 ? "aşağı" : "yatay"));
+    }).join(", "));
+    if (row.supports && row.supports.length) {
+      parts.push("Destekler: " + row.supports.map(function (x) { return fmt(x, dec); }).join(", "));
+    }
+    if (row.resistance && row.resistance.length) {
+      parts.push("Dirençler: " + row.resistance.map(function (x) { return fmt(x, dec); }).join(", "));
+    }
+    var bo = row.breakout || {};
+    if (bo.upper != null || bo.lower != null) {
+      parts.push("Kırılım kutusu: " + fmt(bo.lower, dec) + " – " + fmt(bo.upper, dec) +
+        " · sıkışma puanı " + Math.round(Number(bo.score) || 0) + "/100" + (bo.ready ? " (hazır)" : "") +
+        " · yukarı hedef " + fmt(bo.target_up, dec) + " · aşağı hedef " + fmt(bo.target_down, dec));
+    }
+    var pb = row.plan_brief || {};
+    if (pb.entry != null) {
+      parts.push("Motorun planı: giriş " + fmt(pb.entry, dec) + " (" + (pb.entry_type || "") + "), stop " +
+        fmt(pb.sl, dec) + ", TP2 " + fmt(pb.tp2, dec) + ", R:R 1:" + (Number(pb.rr2) || 0).toFixed(2));
+    }
+    parts.push("A+ için eksikler: " + ((row.needs || []).join("; ") || "yok"));
+    return parts.join("\n");
+  }
+
+  function chartPrompt(row) {
+    return "Kullanıcı bir işlem grafiğinin ekran görüntüsünü yükledi. Sade, anlaşılır Türkçe yaz; kısa maddeler kullan; kesin kâr vaadi verme.\n\n" +
+      "Görevlerin:\n" +
+      "1) Görselde okunabilen bilgileri söyle: enstrüman adı, zaman dilimi (örn. H1, M15, 1D), fiyat etiketleri, varsa indikatörler (RSI, MACD, hacim vb.). Okunmayanı uydurma; 'okunamıyor' de.\n" +
+      "2) Grafikte çizilmiş öğeleri tek tek incele ve MANTIĞINI açıkla: yatay destek/direnç çizgileri, yükselen/alçalan trend çizgileri, kanallar, dikdörtgen kutular, oklar, işaretlenmiş seviyeler, fibonacci, üçgen/bayrak gibi formasyonlar, indikatör seviyeleri. Her biri için 'ne çizilmiş, neden oraya çizilmiş olabilir, fiyat ona gelince ne beklenir' diye yaz.\n" +
+      "3) Fiyatın genel resmi: yükseliş/düşüş/yatay eğilim, son mumlarda alıcı mı satıcı mı baskın, önemli destek ve direnç seviyeleri (görselde okunuyorsa sayılarıyla).\n" +
+      "4) Koşullu senaryolar: en az 1, en fazla 3 tane 'şu seviyenin üstünde kalırsa yukarı (long), hedef ..., stop ...' ve 'şu seviyenin altına inerse aşağı (short), hedef ..., stop ...' biçiminde senaryo yaz. Sayıları görselden al; görselde yoksa yaklaşık olduğunu belirt.\n" +
+      "5) Aşağıda sistemin o anki verisi var. Grafikteki çizimler bu veriyle çelişiyorsa kısaca söyle; uyumluysa da söyle. Bu veriyi grafikte olmayan şeyler uydurmak için değil, karşılaştırma için kullan.\n" +
+      "6) Sonunda tek satır yaz: 'Yatırım tavsiyesi değildir.'\n\n" +
+      "Sistemin o anki verisi:\n" + liveContextText(row);
+  }
+
+  function analyzePhoto() {
+    var out = qs("#live-photo-out");
+    if (!out) return;
+    if (!state.photoData) {
+      out.innerHTML = '<div class="empty">Önce bir grafik fotoğrafı seç (PNG/JPG ekran görüntüsü).</div>';
+      return;
+    }
+    var pr = qs("#ai-provider");
+    var prov = (pr && pr.value) || "gemini";
+    var key = ((((qs("#ai-key") || {}).value) || "").trim()) || lsGet("radar_ai_key");
+    if (!key) {
+      out.innerHTML = '<div class="empty">Grafiği yorumlamak için bir yapay zekâ anahtarı gerekli. Yukarıdaki alana anahtarı yapıştırıp <b>Anahtarı Kaydet</b> düğmesine bas. ' +
+        'Ücretsiz Gemini anahtarı: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></div>';
+      return;
+    }
+    lsSet("radar_ai_provider", prov);
+    lsSet("radar_ai_key", key);
+    var btn = qs("#btn-photo-analyze");
+    if (btn) { btn.disabled = true; btn.textContent = "Yorumlanıyor…"; }
+    out.innerHTML = '<div class="log-item">Grafik inceleniyor… (10–25 sn sürebilir)</div>';
+    var left = liveSelectedRow();
+    var prompt = chartPrompt(left);
+    var p = prov === "openai"
+      ? callVisionOpenAI(key, state.photoData.dataUrl, prompt)
+      : callVisionGemini(key, state.photoData.mime, state.photoData.b64, prompt);
+    p.then(function (txt) {
+      var vc = CFG.aiVision || {};
+      var model = prov === "openai" ? (vc.openaiModel || "gpt-4o-mini") : (vc.geminiModel || "gemini-2.5-flash");
+      out.innerHTML = '<div class="live-sec live-ai-out"><h3>Grafik yorumu</h3>' +
+        '<div class="log-item" style="white-space:pre-wrap">' + esc(txt).replace(/\n/g, "<br>") + "</div>" +
+        '<p class="muted small" style="margin-top:6px">Model: ' + esc(model) + " · " +
+        esc(prov === "openai" ? "OpenAI" : "Gemini") +
+        " · Çizimler yanlış okunabilir; kritik seviyeleri grafikte kendin doğrula. Yatırım tavsiyesi değildir.</p></div>";
+    }).catch(function (e) {
+      var msg = String((e && e.message) || e || "bilinmeyen hata");
+      var hint = "";
+      if (/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(msg)) {
+        hint = " İnterneti ve anahtarın doğru yapıştırıldığını kontrol et; sağlayıcı bu cihazdan erişimi engelliyorsa öbür sağlayıcıyı dene.";
+      }
+      out.innerHTML = '<div class="note warn"><div class="note-title">Yorumlanamadı</div>' + esc(msg) + esc(hint) + "</div>";
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "Grafiği Yorumla"; }
+    });
+  }
+
+  function analysisNow() {
+    var out = qs("#live-result");
+    if (!out) return;
+    var el = qs("#live-inst");
+    if (el && el.value) state.liveId = el.value;
+    if (!state.liveId) {
+      out.innerHTML = '<div class="empty">Enstrüman listesi yükleniyor… bir saniye sonra tekrar dene.</div>';
+      return;
+    }
+    var btn = qs("#btn-live-analyze");
+    if (btn) { btn.disabled = true; btn.textContent = "Analiz ediliyor…"; }
+    out.innerHTML = '<div class="log-item">Analiz hazırlanıyor… son tarama verisi çekiliyor.</div>';
+    fetchState("signals.json").then(function (st) {
+      if (st && st.watch) { state.signals = st; state.lastFetchAt = Date.now(); }
+    }).catch(function () { /* eski veriyle devam */ }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "Analiz Et"; }
+      safe("durum", renderStatus);
+      safe("istatistik", renderStats);
+      safe("sinyaller", renderSignals);
+      safe("tarayici", renderScanner);
+      safe("kirilim nobetcisi", renderBreakouts);
+      renderLiveSelect();
+      renderLiveReport();
+    });
+  }
+
+  function renderLiveReport() {
+    var el = qs("#live-result");
+    if (!el) return;
+    var st = state.signals || {};
+    var r = liveSelectedRow();
+    if (!r) {
+      el.innerHTML = '<div class="empty">Enstrüman verisi bulunamadı. Veriler yüklenince tekrar dene.</div>';
+      return;
+    }
+    var dec = Number(r.decimals) || 2;
+    var side = String(r.grade || "") === "C" ? "NÖTR" : (Number(r.dir) > 0 ? "AL" : "SAT");
+    var sideCls = String(r.grade || "") === "C" ? "" : (Number(r.dir) > 0 ? "long" : "short");
+    var sideHtml = sideCls
+      ? '<span class="dir-pill ' + sideCls + '">' + esc(side) + "</span>"
+      : '<span class="chip">NÖTR</span>';
+    var sc = Math.round(Number(r.score) || 0);
+    var thr = Number(r.threshold) || 100;
+    var tf = r.tf || {};
+    var tfHtml = ["D1", "H4", "H1", "M30", "M15"].map(function (k) {
+      var v = Number(tf[k]) || 0;
+      var lab = v > 0 ? "yukarı" : (v < 0 ? "aşağı" : "yatay");
+      return '<span class="chip">' + k + " " + dirArrow(v) + " " + lab + "</span>";
+    }).join("");
+    var chips = [];
+    if (r.stale) chips.push('<span class="chip">piyasa kapalı</span>');
+    if (r.blackout) chips.push('<span class="chip bad">haber penceresi</span>');
+    if (r.news_wait) chips.push('<span class="chip">haber sonrası teyit bekliyor</span>');
+    if (r.source) chips.push('<span class="chip">kaynak: ' + esc(r.source === "tradingview" ? "TradingView" : r.source) + "</span>");
+    var act = (st.active_signals || []).filter(function (s) { return s && s.instrument === r.id; });
+    if (act.length) chips.push('<span class="chip good">aktif sinyal: ' + esc(act[0].dir_label || "") + "</span>");
+
+    var price = Number(r.price) || 0;
+    function lvRow(lvl, kind) {
+      var pct = price ? (Number(lvl) - price) / price * 100 : 0;
+      return '<div class="row ' + kind + '"><span>' + (kind === "res" ? "Direnç" : "Destek") +
+        "</span><b>" + fmt(lvl, dec) + '</b><span class="muted">' + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%</span></div>";
+    }
+    var supHtml = (r.supports || []).length
+      ? (r.supports || []).map(function (x) { return lvRow(x, "sup"); }).join("")
+      : '<div class="row muted">Yakın destek yok</div>';
+    var resHtml = (r.resistance || []).length
+      ? (r.resistance || []).map(function (x) { return lvRow(x, "res"); }).join("")
+      : '<div class="row muted">Yakın direnç yok</div>';
+
+    var bo = r.breakout || {};
+    var hasBo = bo.upper != null && bo.lower != null;
+    var boHtml = "";
+    if (hasBo) {
+      var boScore = Math.round(Number(bo.score) || 0);
+      var boState = bo.triggered ? "tetiklendi" : (bo.ready ? "hazır (bildirim gitti)" : "hazır değil");
+      boHtml += '<div class="live-kv" style="margin-bottom:8px">' +
+        '<div class="kv">Kutu alt<b>' + fmt(bo.lower, dec) + "</b></div>" +
+        '<div class="kv">Kutu üst<b>' + fmt(bo.upper, dec) + "</b></div>" +
+        '<div class="kv">Sıkışma puanı<b>' + boScore + "/100</b></div>" +
+        '<div class="kv">Durum<b>' + boState + "</b></div>" +
+        "</div>";
+      boHtml += '<div class="live-scen">' +
+        '<div class="sc long"><b>Yukarı kırılım → LONG senaryosu</b>H1 kapanışı <b>' + fmt(bo.upper, dec) +
+        "</b> üzerinde gerçekleşir ve hacim artarsa (sıkışma puanı 40+): hedef <b>" + fmt(bo.target_up, dec) +
+        "</b>, stop kutu altı <b>" + fmt(bo.lower, dec) + "</b>.</div>" +
+        '<div class="sc short"><b>Aşağı kırılım → SHORT senaryosu</b>H1 kapanışı <b>' + fmt(bo.lower, dec) +
+        "</b> altına iner ve hacim artarsa (sıkışma puanı 40+): hedef <b>" + fmt(bo.target_down, dec) +
+        "</b>, stop kutu üstü <b>" + fmt(bo.upper, dec) + "</b>.</div>" +
+        "</div>";
+      if (bo.why && bo.why.length) {
+        boHtml += '<div class="chips" style="margin-top:6px">' + bo.why.map(function (w) {
+          return '<span class="chip">' + esc(w) + "</span>";
+        }).join("") + "</div>";
+      }
+      if (bo.dir) {
+        boHtml += '<p class="muted small" style="margin-top:6px">Nöbetçi yön eğilimi: <b>' +
+          (Number(bo.dir) > 0 ? "AL" : "SAT") + "</b> (D1/H4 uyumundan).</p>";
+      }
+      if (!bo.ready && !bo.triggered) {
+        boHtml += '<p class="muted small" style="margin-top:4px">Sıkışma puanı ' + boScore +
+          "/100: hazır bildirimi için 55 gerekir; Kırılım Nöbetçisi bu enstrümanı şu an izlemiyor. Kutu seviyeleri yine de takip edilebilir.</p>";
+      }
+    } else {
+      var r1 = (r.resistance || [])[0];
+      var s1 = (r.supports || [])[0];
+      boHtml += '<p class="muted small">Kırılım kutusu verisi bu taramada yok. ' +
+        (r1 != null ? "Direnç <b>" + fmt(r1, dec) + "</b> üzeri long, " : "") +
+        (s1 != null ? "destek <b>" + fmt(s1, dec) + "</b> altı short izlenebilir." : "Yakın seviye yok.") + "</p>";
+    }
+
+    var pb = r.plan_brief || {};
+    var planHtml = "";
+    if (pb.entry != null) {
+      planHtml = '<div class="live-kv">' +
+        '<div class="kv">Motor yönü<b>' + esc(side) + "</b></div>" +
+        '<div class="kv">Giriş<b>' + fmt(pb.entry, dec) + "</b></div>" +
+        '<div class="kv">Giriş tipi<b>' + esc(pb.entry_type === "limit" ? "limit" : "piyasa") + "</b></div>" +
+        '<div class="kv">Stop<b>' + fmt(pb.sl, dec) + "</b></div>" +
+        '<div class="kv">TP2<b>' + fmt(pb.tp2, dec) + "</b></div>" +
+        '<div class="kv">R:R (TP2)<b>1:' + (Number(pb.rr2) || 0).toFixed(2) + "</b></div>" +
+        "</div>";
+      planHtml += '<p class="muted small" style="margin-top:6px">Bu, motorun ' + esc(r.id) + " için hesapladığı aday plandır. " +
+        (String(r.grade) === "A" || String(r.grade) === "A+"
+          ? "Not A/A+ olduğu için sinyal açılabilir (yukarıda aktif sinyal yoksa henüz açılmamış olabilir)."
+          : "Not " + esc(r.grade || "—") + " olduğu için henüz sinyal değil; bildirim eşiği A.") + "</p>";
+    }
+
+    var needsHtml = "";
+    if ((r.needs || []).length) {
+      needsHtml = '<div class="live-sec"><h3>Eksik kalanlar (A+ için)</h3><div class="chips">' +
+        (r.needs || []).map(function (n) { return '<span class="chip">' + esc(n) + "</span>"; }).join("") + "</div></div>";
+    }
+
+    var fl = r.flow || {};
+    var flowHtml = "";
+    if (fl && fl.vol_ok) {
+      flowHtml = '<div class="live-sec"><h3>Order flow (hacim)</h3><div class="live-kv">' +
+        (fl.vwap != null ? '<div class="kv">VWAP<b>' + fmt(fl.vwap, dec) + "</b></div>" : "") +
+        (fl.poc != null ? '<div class="kv">POC<b>' + fmt(fl.poc, dec) + "</b></div>" : "") +
+        (fl.rvol != null ? '<div class="kv">RVOL<b>' + Number(fl.rvol).toFixed(2) + "</b></div>" : "") +
+        "</div>" +
+        (fl.sweep_bull ? '<p class="muted small" style="margin-top:6px">Dip süpürmesi (stop avı) görülmüş.</p>'
+          : (fl.sweep_bear ? '<p class="muted small" style="margin-top:6px">Zirve süpürmesi (stop avı) görülmüş.</p>' : "")) +
+        "</div>";
+    }
+
+    var newsHtml = "";
+    if ((r.news_soon || []).length) {
+      newsHtml = '<div class="live-sec"><h3>Yaklaşan haberler</h3><div class="news">' +
+        (r.news_soon || []).slice(0, 4).map(function (e) {
+          return '<div class="news-item ' + (e.impact === "high" ? "high" : "") + '"><span class="ccy">' +
+            esc(e.country || "") + '</span><span class="ttl" title="' + esc(e.title) + '">' + esc(e.title) +
+            '</span><span class="when">' + clockTR(e.t) + " · " + untilText(e.t) + "</span></div>";
+        }).join("") + "</div></div>";
+    }
+
+    var warnHtml = (r.warnings || []).length
+      ? '<div class="note warn" style="margin-bottom:10px"><div class="note-title">Uyarılar</div>' +
+        (r.warnings || []).map(esc).join(" · ") + "</div>"
+      : "";
+
+    var html = "";
+    html += '<div class="live-sec">' +
+      '<div class="live-head">' +
+      '<div style="flex:1 1 auto;min-width:0">' +
+      '<div class="card-name">' + esc(r.name || r.id) + " " + sideHtml + "</div>" +
+      '<div class="card-id">' + esc(r.id) + (r.tv ? " · " + esc(r.tv) : "") +
+      " · son tarama " + clockTR(st.updated) + " (" + relTime(st.updated) + ")</div>" +
+      "</div>" +
+      '<div class="live-price">' + fmt(r.price, dec) + "</div>" +
+      "</div>" +
+      '<div class="chips" style="margin-top:8px">' +
+      '<span class="chip ' + (String(r.grade) === "A" || String(r.grade) === "A+" ? "good" : "") + '">skor ' +
+      sc + "/" + thr + " · " + esc(r.grade || "—") + "</span>" +
+      (r.setup ? '<span class="chip">' + esc(r.setup) + "</span>" : "") + chips.join("") +
+      "</div>" +
+      '<div class="live-kv" style="margin-top:8px">' +
+      (r.rsi != null ? '<div class="kv">RSI (H4)<b>' + fmt(r.rsi, 1) + "</b></div>" : "") +
+      (r.adx != null ? '<div class="kv">ADX (H4)<b>' + fmt(r.adx, 1) + "</b></div>" : "") +
+      (r.atr_pct != null ? '<div class="kv">ATR<b>%' + fmt(r.atr_pct, 1) + "</b></div>" : "") +
+      "</div>" +
+      '<div class="live-tf" style="margin-top:8px">' + tfHtml + "</div>" +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn ghost" type="button" data-live-chart="' +
+      esc(r.tv || "") + '">Grafiği aç</button></div>' +
+      "</div>";
+    html += '<div class="live-two">' +
+      '<div class="live-sec"><h3>Destekler</h3><div class="live-lv">' + supHtml + "</div></div>" +
+      '<div class="live-sec"><h3>Dirençler</h3><div class="live-lv">' + resHtml + "</div></div>" +
+      "</div>";
+    html += '<div class="live-sec"><h3>Kırılım senaryoları</h3>' + boHtml + "</div>";
+    if (planHtml) html += '<div class="live-sec"><h3>Motorun planı</h3>' + planHtml + "</div>";
+    html += needsHtml + flowHtml + newsHtml + warnHtml;
+    html += '<p class="muted small" style="margin:2px 2px 0">Bu analiz son taramanın verisiyle, düğmeye bastığın anda hesaplandı. ' +
+      "Yatırım tavsiyesi değildir; tek analize güvenip işlem açma, seviyeleri grafikte doğrula.</p>";
+    el.innerHTML = html;
   }
 
   function drawEquity(eq) {
@@ -1232,6 +1743,7 @@
     safe("sinyaller", renderSignals);
     safe("tarayici", renderScanner);
     safe("kirilim nobetcisi", renderBreakouts);
+    safe("anlik analiz", renderLiveSelect);
     safe("performans", renderPerf);
     safe("kagit", renderPaper);
     safe("kayip raporlari", renderPostmortems);
@@ -1252,11 +1764,11 @@
     var disc = qs("#foot-disclaimer");
     if (disc && st.disclaimer) disc.textContent = st.disclaimer;
     var fl = qs("#foot-links");
-    if (fl && fl.getAttribute("data-ver") !== "29") {
-      fl.setAttribute("data-ver", "29");
+    if (fl && fl.getAttribute("data-ver") !== "30") {
+      fl.setAttribute("data-ver", "30");
       fl.innerHTML = '<a href="https://github.com/' + OWNER + '/' + REPO + '#readme" target="_blank" rel="noopener">Nasıl çalışır?</a> · ' +
         '<a href="https://github.com/' + OWNER + '/' + REPO + '/actions" target="_blank" rel="noopener">Tarama geçmişi</a> · ' +
-        'sürüm 29';
+        'sürüm 30';
     }
   }
 
@@ -1496,6 +2008,34 @@
         renderPerf();
       });
     }
+    var li = qs("#live-inst");
+    if (li) li.addEventListener("change", function () { state.liveId = li.value || null; });
+    var lbtn = qs("#btn-live-analyze");
+    if (lbtn) lbtn.addEventListener("click", analysisNow);
+    var lclr = qs("#btn-live-clear");
+    if (lclr) lclr.addEventListener("click", function () {
+      var el = qs("#live-result");
+      if (el) el.innerHTML = "";
+    });
+    var lr = qs("#live-result");
+    if (lr) lr.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-live-chart]") : null;
+      if (!b) return;
+      var tv = b.getAttribute("data-live-chart");
+      if (!tv) return;
+      setView("home", "chart");
+      showChart(tv);
+    });
+    var ph = qs("#live-photo");
+    if (ph) ph.addEventListener("change", onPhotoPick);
+    var pbtn = qs("#btn-photo-analyze");
+    if (pbtn) pbtn.addEventListener("click", analyzePhoto);
+    var pclr = qs("#btn-photo-clear");
+    if (pclr) pclr.addEventListener("click", clearPhoto);
+    var asave = qs("#btn-ai-save");
+    if (asave) asave.addEventListener("click", saveAiKey);
+    var aprev = qs("#ai-provider");
+    if (aprev) aprev.addEventListener("change", renderAiHelp);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) refreshIfStale(2000);
     });
@@ -1517,6 +2057,7 @@
 
   function init() {
     bind();
+    initLiveAI();
     setSection(state.sec);
     refresh();
     // TP/SL olunca panel kendiliğinden tazelensin: 20 sn'de bir + sayfa öne gelince/dokununca

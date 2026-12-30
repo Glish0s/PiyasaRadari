@@ -181,6 +181,7 @@ def _replan(sig, cfg):
 
 
 def watch_row(r):
+    bo = r.get("breakout") or {}
     return {
         "id": r["id"], "name": r["name"], "tv": r["tv"], "price": r["price"],
         "decimals": r["decimals"], "dir": r["dir"], "bias": r["bias"],
@@ -191,6 +192,12 @@ def watch_row(r):
         "source": r.get("source"), "news_soon": r["news_soon"],
         "warnings": r["warnings"][:3], "threshold": r["threshold"],
         "news_wait": r.get("news_wait"), "flow": r.get("flow"),
+        "breakout": {
+            "score": int(round(float(bo.get("score") or 0))), "ready": bool(bo.get("ready")),
+            "dir": int(bo.get("dir") or 0), "upper": bo.get("upper"), "lower": bo.get("lower"),
+            "target_up": bo.get("target_up"), "target_down": bo.get("target_down"),
+            "triggered": bool(bo.get("triggered")), "why": (bo.get("why") or [])[:3],
+        },
         "plan_brief": {
             "entry": r["plan"]["entry"], "entry_type": r["plan"]["entry_type"],
             "sl": r["plan"]["sl"], "tp2": r["plan"]["tps"][1]["price"],

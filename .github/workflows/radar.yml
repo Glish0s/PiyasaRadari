@@ -44,6 +44,10 @@ jobs:
         run: python3 engine/selftest.py
       - name: Tum motor dosyalari derlenir (py_compile)
         run: python3 -m py_compile engine/*.py
+      - name: Web JS sozdizimi (node --check)
+        run: |
+          node --check web/app.js
+          node --check web/config.js
       - name: "Tarama + nobet (push / elle, 1 dk)"
         if: github.event_name != 'schedule'
         env:
