@@ -1,28 +1,28 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798657859,
+ "started": 1798657919,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 66.4,
+   "score": 67.5,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: -2.76 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -2.63 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.1,
+   "score": 63.7,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "Spot baz düzeltmesi uygulandı: +0.02 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: -0.05 (kaynak → canlı spot)"
    ]
   },
   "US100": {
@@ -44,7 +44,7 @@
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.3,
+   "score": 57.8,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -68,9 +68,9 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 48.3,
+   "score": 46.3,
    "grade": "C",
-   "dir": 1,
+   "dir": -1,
    "warnings": []
   },
   "AUDUSD": {
@@ -98,8 +98,17 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 28.8,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "XAGUSD-S-1798657919",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 28.9,
  "selftest": {
   "ok": true,
   "checks": [
@@ -216,7 +225,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798657859), ('TP1', 1798657859), ('TP2', 1798661459), ('TP3', 1798665059)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798657919), ('TP1', 1798657919), ('TP2', 1798661519), ('TP3', 1798665119)]"
    },
    {
     "name": "ince yol TP once",
@@ -236,7 +245,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798657859)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798657919)]"
    },
    {
     "name": "guncel stop takip",
@@ -416,7 +425,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798656059}"
+    "extra": "{('XAGUSD', -1): 1798656119}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -474,15 +483,14 @@
  },
  "skipped": [
   "GBPUSD: aynı gruptan aktif sinyal var (korelasyon)",
-  "XAUUSD: öğrenme: ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa) (skor 66 < 74)",
+  "XAUUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "EURUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "DXY: sadece analiz — işlem açılmaz",
-  "XAGUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 40,630 · TP1 40,666)"
+  "DXY: sadece analiz — işlem açılmaz"
  ],
- "finished": 1798657888,
+ "finished": 1798657948,
  "signals": {
-  "active": 2,
-  "created": 0,
+  "active": 3,
+  "created": 1,
   "events": 0
  }
 }
