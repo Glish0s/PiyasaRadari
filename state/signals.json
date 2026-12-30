@@ -1,5 +1,5 @@
 {
- "updated": 1798641402,
+ "updated": 1798641463,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -433,13 +433,13 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64784,
+   "price": 0.64805,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 66.9,
+   "score": 67.8,
    "grade": "A",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -461,7 +461,7 @@
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
     "Skor eşiği (71) aşıldı",
-    "Seviye konfluensi (2/12)"
+    "Seviye konfluensi (4/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -500,24 +500,24 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 0.64784,
-    "entry_type": "market",
-    "sl": 0.64888,
-    "tp2": 0.64507,
-    "rr2": 2.66
+    "entry": 0.6487,
+    "entry_type": "limit",
+    "sl": 0.64921,
+    "tp2": 0.64769,
+    "rr2": 2.0
    }
   },
   {
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06202,
+   "price": 1.06222,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 66.4,
+   "score": 65.9,
    "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Order block geri testi",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -529,17 +529,17 @@
    "adx": 16.5,
    "atr_pct": 33.0,
    "supports": [
-    1.06183,
-    1.06137
+    1.0621,
+    1.06183
    ],
    "resistance": [
-    1.0621,
-    1.06248
+    1.06248,
+    1.06314
    ],
    "needs": [
     "Skor eşiği (71) aşıldı",
     "Mum onayı (0/15)",
-    "Momentum (8/15)"
+    "Order flow (hacim/CVD/VWAP) (4/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -578,10 +578,10 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 1.06202,
-    "entry_type": "market",
-    "sl": 1.06262,
-    "tp2": 1.06081,
+    "entry": 1.06248,
+    "entry_type": "limit",
+    "sl": 1.0631,
+    "tp2": 1.06123,
     "rr2": 2.0
    }
   },
@@ -589,7 +589,7 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27242,
+   "price": 1.2726,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -664,14 +664,92 @@
    }
   },
   {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "price": 3545.23,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 59.0,
+   "grade": "A",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": -1,
+    "M30": -1,
+    "M15": -1
+   },
+   "rsi": 35.4,
+   "adx": 33.7,
+   "atr_pct": 14.0,
+   "supports": [
+    3544.27,
+    3537.79
+   ],
+   "resistance": [
+    3547.59,
+    3549.65
+   ],
+   "needs": [
+    "Skor eşiği (70) aşıldı",
+    "Mum onayı (1/15)",
+    "Momentum (7/15)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798641900,
+     "title": "Chicago PMI",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798644600,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798644600,
+     "title": "EIA Crude Oil Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 70,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3547.59,
+    "poc": 3675.2,
+    "vah": 3700.84,
+    "val": 3602.54,
+    "rvol": 1.37,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "plan_brief": {
+    "entry": 3547.59,
+    "entry_type": "limit",
+    "sl": 3556.21,
+    "tp2": 3530.34,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.791,
+   "price": 106.776,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 60.0,
+   "score": 57.7,
    "grade": "B",
    "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
@@ -734,88 +812,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 106.791,
+    "entry": 106.776,
     "entry_type": "market",
     "sl": 106.72,
-    "tp2": 106.933,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "OANDA:XAUUSD",
-   "price": 3542.46,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 59.0,
-   "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": -1,
-    "M30": -1,
-    "M15": -1
-   },
-   "rsi": 35.4,
-   "adx": 33.7,
-   "atr_pct": 14.0,
-   "supports": [
-    3538.23,
-    3532.17
-   ],
-   "resistance": [
-    3544.71,
-    3548.03
-   ],
-   "needs": [
-    "Skor eşiği (70) aşıldı",
-    "Mum onayı (1/15)",
-    "Momentum (7/15)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798641900,
-     "title": "Chicago PMI",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798644600,
-     "title": "EIA Crude Oil Exports Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798644600,
-     "title": "EIA Crude Oil Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 70,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3548.03,
-    "poc": 3675.64,
-    "vah": 3701.28,
-    "val": 3602.98,
-    "rvol": 1.37,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "plan_brief": {
-    "entry": 3542.46,
-    "entry_type": "market",
-    "sl": 3549.88,
-    "tp2": 3527.62,
+    "tp2": 106.888,
     "rr2": 2.0
    }
   },
@@ -823,7 +823,7 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 41.215,
+   "price": 41.225,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
@@ -842,10 +842,10 @@
    "atr_pct": 26.0,
    "supports": [
     41.199,
-    41.148
+    41.149
    ],
    "resistance": [
-    41.301,
+    41.302,
     41.477
    ],
    "needs": [
@@ -882,18 +882,18 @@
    "flow": {
     "vol_ok": true,
     "vwap": 41.199,
-    "poc": 42.649,
-    "vah": 42.986,
-    "val": 41.504,
+    "poc": 42.65,
+    "vah": 42.987,
+    "val": 41.505,
     "rvol": 1.92,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.301,
+    "entry": 41.302,
     "entry_type": "limit",
     "sl": 41.522,
-    "tp2": 40.773,
+    "tp2": 40.774,
     "rr2": 2.4
    }
   },
@@ -901,7 +901,7 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 76.77,
+   "price": 76.76,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -968,24 +968,24 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 76.77,
+    "entry": 76.76,
     "entry_type": "market",
     "sl": 77.68,
     "tp2": 74.24,
-    "rr2": 2.77
+    "rr2": 2.73
    }
   },
   {
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.268,
+   "price": 162.276,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 49.6,
+   "score": 51.3,
    "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "setup": "Trend devamı (momentum)",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -997,12 +997,12 @@
    "adx": 26.6,
    "atr_pct": 46.0,
    "supports": [
-    162.18,
-    162.089
+    162.271,
+    162.18
    ],
    "resistance": [
-    162.271,
-    162.517
+    162.517,
+    162.557
    ],
    "needs": [
     "Skor eşiği (72) aşıldı",
@@ -1046,102 +1046,22 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 162.18,
-    "entry_type": "limit",
-    "sl": 162.071,
-    "tp2": 162.399,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "US30",
-   "name": "Dow Jones 30",
-   "tv": "TVC:DJI",
-   "price": 50463.0,
-   "decimals": 1,
-   "dir": 1,
-   "bias": "AL",
-   "score": 47.8,
-   "grade": "C",
-   "setup": "Dönüş denemesi (karşı trend)",
-   "tf": {
-    "D1": -1,
-    "H4": 1,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 64.4,
-   "adx": 30.3,
-   "atr_pct": 0.0,
-   "supports": [
-    50451.4,
-    50446.5
-   ],
-   "resistance": [
-    50562.6,
-    50721.3
-   ],
-   "needs": [
-    "D1 trendi işlem yönüyle uyumlu",
-    "H4'te ters RSI ayrışması yok",
-    "Piyasa açık / veri taze"
-   ],
-   "stale": true,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798641900,
-     "title": "Chicago PMI",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798644600,
-     "title": "EIA Crude Oil Exports Change",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798644600,
-     "title": "EIA Crude Oil Stocks Change",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [
-    "Piyasa kapalı görünüyor (son H1 mum: Tue 20:30 UTC)"
-   ],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": false,
-    "vwap": 50451.4,
-    "poc": 49755.6,
-    "vah": 51174.1,
-    "val": 48773.6,
-    "rvol": null,
-    "sweep_bull": false,
-    "sweep_bear": false
-   },
-   "plan_brief": {
-    "entry": 50463.0,
+    "entry": 162.276,
     "entry_type": "market",
-    "sl": 50377.8,
-    "tp2": 50633.6,
-    "rr2": 2.0
+    "sl": 162.161,
+    "tp2": 162.517,
+    "rr2": 2.1
    }
   },
   {
    "id": "US500",
    "name": "US SPX 500 Index CFD",
    "tv": "TICKMILL:US500",
-   "price": 7391.95,
+   "price": 7394.09,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 47.1,
+   "score": 48.2,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1212,14 +1132,94 @@
    }
   },
   {
+   "id": "US30",
+   "name": "Dow Jones 30",
+   "tv": "TVC:DJI",
+   "price": 50465.0,
+   "decimals": 1,
+   "dir": 1,
+   "bias": "AL",
+   "score": 47.8,
+   "grade": "C",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": -1,
+    "H4": 1,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 64.4,
+   "adx": 30.3,
+   "atr_pct": 0.0,
+   "supports": [
+    50451.4,
+    50446.5
+   ],
+   "resistance": [
+    50562.6,
+    50721.3
+   ],
+   "needs": [
+    "D1 trendi işlem yönüyle uyumlu",
+    "H4'te ters RSI ayrışması yok",
+    "Piyasa açık / veri taze"
+   ],
+   "stale": true,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798641900,
+     "title": "Chicago PMI",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798644600,
+     "title": "EIA Crude Oil Exports Change",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798644600,
+     "title": "EIA Crude Oil Stocks Change",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [
+    "Piyasa kapalı görünüyor (son H1 mum: Tue 20:30 UTC)"
+   ],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": false,
+    "vwap": 50451.4,
+    "poc": 49755.6,
+    "vah": 51174.1,
+    "val": 48773.6,
+    "rvol": null,
+    "sweep_bull": false,
+    "sweep_bear": false
+   },
+   "plan_brief": {
+    "entry": 50465.0,
+    "entry_type": "market",
+    "sl": 50377.8,
+    "tp2": 50639.6,
+    "rr2": 2.0
+   }
+  },
+  {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27798.6,
+   "price": 27817.4,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 43.5,
+   "score": 44.4,
    "grade": "C",
    "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
@@ -1233,12 +1233,12 @@
    "adx": 13.1,
    "atr_pct": 0.0,
    "supports": [
-    27722.63,
-    27619.3
+    27813.67,
+    27722.63
    ],
    "resistance": [
-    27813.67,
-    27836.21
+    27836.21,
+    27857.95
    ],
    "needs": [
     "D1 trendi işlem yönüyle uyumlu",
@@ -1282,11 +1282,11 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 27798.6,
+    "entry": 27817.4,
     "entry_type": "market",
     "sl": 27729.11,
     "tp2": 27994.01,
-    "rr2": 2.81
+    "rr2": 2.0
    }
   }
  ],
@@ -1500,7 +1500,7 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27798.6,
+   "price": 27817.4,
    "decimals": 2,
    "score": 67,
    "dir": 1,
@@ -1522,7 +1522,7 @@
    "id": "US500",
    "name": "US SPX 500 Index CFD",
    "tv": "TICKMILL:US500",
-   "price": 7391.95,
+   "price": 7394.09,
    "decimals": 2,
    "score": 57,
    "dir": 1,
