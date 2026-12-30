@@ -873,7 +873,7 @@
       "2) Grafikte çizilmiş öğeleri tek tek incele ve MANTIĞINI açıkla: yatay destek/direnç çizgileri, yükselen/alçalan trend çizgileri, kanallar, dikdörtgen kutular, oklar, işaretlenmiş seviyeler, fibonacci, üçgen/bayrak gibi formasyonlar, indikatör seviyeleri. Her biri için 'ne çizilmiş, neden oraya çizilmiş olabilir, fiyat ona gelince ne beklenir' diye yaz.\n" +
       "3) Fiyatın genel resmi: yükseliş/düşüş/yatay eğilim, son mumlarda alıcı mı satıcı mı baskın, önemli destek ve direnç seviyeleri (görselde okunuyorsa sayılarıyla).\n" +
       "4) Koşullu senaryolar: en az 1, en fazla 3 tane 'şu seviyenin üstünde kalırsa yukarı (long), hedef ..., stop ...' ve 'şu seviyenin altına inerse aşağı (short), hedef ..., stop ...' biçiminde senaryo yaz. Sayıları görselden al; görselde yoksa yaklaşık olduğunu belirt.\n" +
-      "5) Aşağıda sistemin o anki verisi var. Grafikteki çizimler bu veriyle çelişiyorsa kısaca söyle; uyumluysa da söyle. Bu veriyi grafikte olmayan şeyler uydurmak için değil, karşılaştırma için kullan.\n" +
+      "5) Aşağıda, panelde seçili olan enstrümanın sistem verisi var. Grafik başka bir enstrümanın olabilir: grafikte enstrüman/zaman dilimi yazıyorsa onu esas al; sistem verisiyle aynı enstrüman mı diye kontrol et. Grafikteki çizimler bu veriyle çelişiyorsa kısaca söyle; uyumluysa da söyle. Bu veriyi grafikte olmayan şeyler uydurmak için değil, karşılaştırma için kullan.\n" +
       "6) Sonunda tek satır yaz: 'Yatırım tavsiyesi değildir.'\n\n" +
       "Sistemin o anki verisi:\n" + liveContextText(row);
   }
