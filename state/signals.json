@@ -1,14 +1,14 @@
 {
- "updated": 1798622307,
+ "updated": 1798622367,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.901,
+  "dxy": 106.904,
   "dxy_dir": 1,
   "dxy_ema20": 105.631,
   "dxy_ema50": 104.261,
-  "vix": 15.71,
-  "vix_chg": 1.0,
+  "vix": 15.72,
+  "vix_chg": 1.1,
   "tnx": 5.06,
   "risk": "risk-on (iştah açık)"
  },
@@ -424,6 +424,205 @@
    "cur_sl": 78.99,
    "tp1_exit": "wait",
    "fine_on": true
+  },
+  {
+   "id": "XAUUSD-S-1798622367",
+   "instrument": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "OANDA:XAUUSD",
+   "dir": -1,
+   "dir_label": "SHORT",
+   "grade": "A",
+   "score": 59.9,
+   "setup": "SWEEP",
+   "setup_label": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "group": "metal",
+   "created_at": 1798622367,
+   "expires_at": 1798665567,
+   "entry": 3556.32,
+   "entry_type": "limit",
+   "entry_zone": [
+    3560.56,
+    3556.32
+   ],
+   "market_entry": 3554.18,
+   "sl": 3572.54,
+   "invalid": 3568.48,
+   "risk": 16.215272,
+   "tps": [
+    {
+     "label": "TP1",
+     "price": 3548.21,
+     "r": 0.5,
+     "portion": 0.3
+    },
+    {
+     "label": "TP2",
+     "price": 3523.89,
+     "r": 2.0,
+     "portion": 0.4
+    },
+    {
+     "label": "TP3",
+     "price": 3504.43,
+     "r": 3.2,
+     "portion": 0.3
+    }
+   ],
+   "portions": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "rr2": 2.0,
+   "rr3": 3.2,
+   "exits_key": "0.500/2.000/3.200/0.300/0.400/0.300",
+   "trail_r": 0.0,
+   "trail_from": 99,
+   "be_at_r": 0.0,
+   "be_lock_r": 0.0,
+   "lots": 0.06,
+   "risk_usd": 100.0,
+   "point_value": 100.0,
+   "pnl_div": null,
+   "decimals": 2,
+   "invalidate_text": "H1 kapanış 3.568,48 üzerinde olursa kurgu iptal",
+   "scenarios": [
+    "Yapı bozulması: H1 kapanış 3.568,48 üzerinde → kurgu iptal, işlem açmayın (SL 3.572,54).",
+    "Trend zayıflaması: H4 kapanış 3.619,00 üzerinde (EMA50) → TP1'de kısmi kâr alın, kalanı başabaşa çekin.",
+    "Dolar kırılması: DXY'de H4 kapanış 104,261 üzerine → dolar güçlenir, Altın / Dolar üzerinde baskı; sinyalden vazgeçin.",
+    "Hacim/CVD tersine dönerse (fiyat yükselirken CVD düşerse = dağıtım) → TP1'de kısmi kâr alın, kalanı başabaşa çekin."
+   ],
+   "advice": [
+    "Limit giriş: fiyat 3.556,32–3.560,56 bölgesine geri çekilmezse kovalamayın; bölgeye değmeden TP1 görülürse sinyal iptal.",
+    "Yaklaşan haber: MBA 15-Year Mortgage Contract Rate (USD, medium) 160 dk sonra — haber öncesi pozisyonu yarıya indirin veya girişi haber sonrasına bırakın.",
+    "Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin."
+   ],
+   "reasons": [
+    "D1 EMA50/EMA200 işlem yönüyle uyumlu",
+    "D1 fiyat EMA200'ün doğru tarafında",
+    "H4 EMA20/EMA50 uyumlu",
+    "M30 EMA20/EMA50 uyumlu",
+    "H4 yapısal kırılım (BOS) aşağı: 3.570,70 altında kapandı",
+    "RSI(H4) 38: sağlıklı düşüş bandında",
+    "RSI(M30) 46: sağlıklı düşüş bandında",
+    "RSI(M15) 45: sağlıklı düşüş bandında",
+    "ADX(H4) 31: trend güçlü"
+   ],
+   "factors": [
+    {
+     "key": "trend",
+     "label": "Trend uyumu (D1/H4/H1/M30/M15)",
+     "points": 22,
+     "max": 27
+    },
+    {
+     "key": "structure",
+     "label": "Piyasa yapısı",
+     "points": 10,
+     "max": 17
+    },
+    {
+     "key": "momentum",
+     "label": "Momentum",
+     "points": 8,
+     "max": 15
+    },
+    {
+     "key": "volatility",
+     "label": "Oynaklık / ADX",
+     "points": 7,
+     "max": 10
+    },
+    {
+     "key": "level",
+     "label": "Seviye konfluensi",
+     "points": 5,
+     "max": 12
+    },
+    {
+     "key": "candle",
+     "label": "Mum onayı",
+     "points": 8,
+     "max": 15
+    },
+    {
+     "key": "session",
+     "label": "Seans zamanlaması",
+     "points": 3,
+     "max": 4
+    },
+    {
+     "key": "rr",
+     "label": "Risk / ödül",
+     "points": 8,
+     "max": 10
+    },
+    {
+     "key": "regime",
+     "label": "Kross-piyasa rejimi",
+     "points": 2,
+     "max": 4
+    },
+    {
+     "key": "div",
+     "label": "RSI ayrışması",
+     "points": 2,
+     "max": 5
+    },
+    {
+     "key": "flow",
+     "label": "Order flow (hacim/CVD/VWAP)",
+     "points": 2,
+     "max": 12
+    },
+    {
+     "key": "liquidity",
+     "label": "Likidite & dengesizlik",
+     "points": 5,
+     "max": 10
+    }
+   ],
+   "factor_shares": {
+    "trend": 0.2847,
+    "structure": 0.1323,
+    "momentum": 0.1012,
+    "volatility": 0.0932,
+    "level": 0.0477,
+    "candle": 0.0965,
+    "session": 0.0361,
+    "rr": 0.0965,
+    "regime": 0.0216,
+    "div": 0.024,
+    "flow": 0.0182,
+    "liquidity": 0.0481
+   },
+   "status": "ACTIVE",
+   "stage": 0,
+   "filled": false,
+   "filled_at": null,
+   "seq": null,
+   "last_bar_t": 1798622367,
+   "source": "tradingview",
+   "ma_r": 0.0,
+   "mf_r": 0.0,
+   "risk_pct": 1.0,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3556.32,
+    "poc": 3678.43,
+    "vah": 3698.85,
+    "val": 3604.93,
+    "rvol": 0.75,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "news_wait": null,
+   "snap": "state/snaps/XAUUSD-S-1798622367.png",
+   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAUUSD-S-1798622367.png",
+   "ai_prob": 0.823,
+   "control_snap": "state/snaps/XAUUSD-S-1798622367-kontrol.png",
+   "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/XAUUSD-S-1798622367-kontrol.png"
   }
  ],
  "watch": [
@@ -431,7 +630,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.648,
+   "price": 0.64802,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -509,7 +708,7 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.905,
+   "price": 106.904,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -584,7 +783,7 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.06083,
+   "price": 1.06089,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -648,10 +847,10 @@
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 1.06083,
+    "entry": 1.06089,
     "entry_type": "market",
     "sl": 1.06224,
-    "tp2": 1.05801,
+    "tp2": 1.05819,
     "rr2": 2.0
    }
   },
@@ -659,13 +858,13 @@
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "OANDA:XAUUSD",
-   "price": 3553.94,
+   "price": 3554.18,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 59.4,
+   "score": 59.9,
    "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -677,16 +876,16 @@
    "adx": 30.7,
    "atr_pct": 8.0,
    "supports": [
-    3534.87,
-    3427.6
+    3536.85,
+    3429.58
    ],
    "resistance": [
-    3554.35,
-    3568.75
+    3556.32,
+    3570.72
    ],
    "needs": [
     "Skor eşiği (70) aşıldı",
-    "Order flow (hacim/CVD/VWAP) (1/12)",
+    "Order flow (hacim/CVD/VWAP) (2/12)",
     "Momentum (8/15)"
    ],
    "stale": false,
@@ -717,19 +916,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 3554.35,
-    "poc": 3676.46,
-    "vah": 3696.87,
-    "val": 3602.96,
+    "vwap": 3556.32,
+    "poc": 3678.43,
+    "vah": 3698.85,
+    "val": 3604.93,
     "rvol": 0.75,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 3553.94,
-    "entry_type": "market",
-    "sl": 3570.56,
-    "tp2": 3520.69,
+    "entry": 3556.32,
+    "entry_type": "limit",
+    "sl": 3572.54,
+    "tp2": 3523.89,
     "rr2": 2.0
    }
   },
@@ -737,7 +936,7 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 77.87,
+   "price": 77.88,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -815,7 +1014,7 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "OANDA:XAGUSD",
-   "price": 41.209,
+   "price": 41.171,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
@@ -833,12 +1032,12 @@
    "adx": 14.6,
    "atr_pct": 19.0,
    "supports": [
-    40.781,
-    38.23
+    40.764,
+    38.214
    ],
    "resistance": [
-    41.331,
-    41.407
+    41.314,
+    41.39
    ],
    "needs": [
     "Skor eşiği (72) aşıldı",
@@ -873,19 +1072,19 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 41.331,
-    "poc": 42.526,
-    "vah": 42.916,
-    "val": 41.487,
+    "vwap": 41.314,
+    "poc": 42.509,
+    "vah": 42.899,
+    "val": 41.47,
     "rvol": 0.9,
     "sweep_bull": true,
     "sweep_bear": true
    },
    "plan_brief": {
-    "entry": 41.331,
+    "entry": 41.314,
     "entry_type": "limit",
-    "sl": 41.531,
-    "tp2": 40.781,
+    "sl": 41.514,
+    "tp2": 40.764,
     "rr2": 2.76
    }
   },
@@ -893,7 +1092,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.448,
+   "price": 162.465,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -960,18 +1159,18 @@
     "sweep_bear": false
    },
    "plan_brief": {
-    "entry": 162.448,
+    "entry": 162.465,
     "entry_type": "market",
     "sl": 162.249,
-    "tp2": 162.857,
-    "rr2": 2.06
+    "tp2": 162.896,
+    "rr2": 2.0
    }
   },
   {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27107,
+   "price": 1.27113,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1126,7 +1325,7 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7404.0,
+   "price": 7403.6,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -1204,7 +1403,7 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27853.2,
+   "price": 27853.7,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
@@ -1294,7 +1493,7 @@
  "account": 10000,
  "risk_percent": 1.0,
  "portfolio": {
-  "open_risk": 2.0,
+  "open_risk": 3.0,
   "limit": 3.0,
   "risk_percent": 1.0
  },
@@ -1478,7 +1677,7 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27853.2,
+   "price": 27853.7,
    "decimals": 2,
    "score": 77,
    "dir": 1,
@@ -1500,7 +1699,7 @@
    "id": "US500",
    "name": "S&P 500",
    "tv": "OANDA:SPX500USD",
-   "price": 7404.0,
+   "price": 7403.6,
    "decimals": 2,
    "score": 67,
    "dir": 1,
