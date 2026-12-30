@@ -1,6 +1,6 @@
 # Piyasa Radarı — 7/24 A+ Sinyal Motoru
 
-Altın (XAUUSD), Gümüş (XAGUSD), Nasdaq 100 (US100), S&P 500 (US500), Dow 30 (US30),
+Altın (XAUUSD), Gümüş (XAGUSD), Nasdaq 100 (US100), US SPX 500 Index CFD / S&P 500 (US500), Dow 30 (US30),
 Euro/Dolar (EURUSD), Sterlin/Dolar (GBPUSD), Dolar/Yen (USDJPY), Avustralya Doları (AUDUSD) ve
 Ham Petrol (USOIL) için **7 gün 24 saat** çalışan, **gerçek piyasa verisiyle** beslenen, çoklu
 zaman dilimi konfluens
