@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798727360,
+ "started": 1798727420,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -16,33 +16,33 @@
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 49.9,
+   "score": 49.6,
    "grade": "C",
    "dir": 1,
    "warnings": [
-    "tv fiyat farkı: yahoo 42.957 → tv 43.028"
+    "tv fiyat farkı: yahoo 43.143 → tv 42.962"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.3,
-   "grade": "A",
+   "score": 57.0,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.1,
+   "score": 50.4,
    "grade": "C",
-   "dir": -1,
+   "dir": 1,
    "warnings": []
   },
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.7,
+   "score": 53.6,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -50,7 +50,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.6,
+   "score": 65.7,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -58,7 +58,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 61.7,
+   "score": 63.8,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -66,7 +66,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.4,
+   "score": 64.5,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -74,30 +74,69 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.7,
-   "grade": "C",
+   "score": 56.2,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.7,
+   "score": 54.4,
    "grade": "C",
-   "dir": 1,
-   "warnings": []
+   "dir": -1,
+   "warnings": [
+    "tv fiyat farkı: yahoo 80.71 → tv 80.57"
+   ]
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.0,
+   "score": 66.2,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 49.1,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "USDJPY-L-1798727420",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "MISSED",
+   "id": "USDJPY-L-1798725800",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "MISSED",
+   "id": "GBPUSD-S-1798726220",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_MISSED",
+   "id": "P-USDJPY-L-1798725800",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_MISSED",
+   "id": "P-GBPUSD-S-1798726220",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 50.1,
  "selftest": {
   "ok": true,
   "checks": [
@@ -214,7 +253,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798727360), ('TP1', 1798727360), ('TP2', 1798730960), ('TP3', 1798734560)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798727420), ('TP1', 1798727420), ('TP2', 1798731020), ('TP3', 1798734620)]"
    },
    {
     "name": "ince yol TP once",
@@ -234,7 +273,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798727360)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798727420)]"
    },
    {
     "name": "guncel stop takip",
@@ -414,7 +453,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798725560}"
+    "extra": "{('XAGUSD', -1): 1798725620}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -467,18 +506,22 @@
   "dxy": true,
   "vix": true,
   "tnx": true,
-  "news": 9,
+  "news": 6,
   "news_ok": true
  },
+ "fixes": [
+  "USDJPY-L-1798725800 açık sinyal grafikle tazelendi: MISSED",
+  "GBPUSD-S-1798726220 açık sinyal grafikle tazelendi: MISSED"
+ ],
  "skipped": [
   "DXY: sadece analiz — işlem açılmaz",
   "EURUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "US100: aynı gruptan aktif sinyal var (korelasyon)"
+  "GBPUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798727409,
+ "finished": 1798727470,
  "signals": {
-  "active": 3,
-  "created": 0,
-  "events": 0
+  "active": 2,
+  "created": 1,
+  "events": 2
  }
 }
