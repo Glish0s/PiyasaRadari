@@ -253,7 +253,7 @@ def _apply_basis(market, spot_symbol, log):
     except Exception as e:  # noqa: BLE001
         log["warnings"].append("spot baz fiyatı alınamadı: " + str(e)[:100])
         return
-    last = market["price"]
+    last = float(market.get("src_price") or market["price"])
     off = spot["price"] - last
     if 0 < abs(off) < last * 0.03:
         seen = set()
@@ -265,6 +265,8 @@ def _apply_basis(market, spot_symbol, log):
                 for f in ("o", "h", "l", "c"):
                     b[f] += off
         market["price"] = spot["price"]
+        # anlık fiyat referansı da aynı (spot) çerçeveye çekilir (kaynak TV olsa bile tutarlı kalsın)
+        market["tv_price"] = round(float(spot["price"]), 6)
         log["basis_offset"] = round(off, 4)
         log["warnings"].append(f"Spot baz düzeltmesi uygulandı: {off:+.2f} (kaynak → canlı spot)")
     elif abs(off) >= last * 0.03:
@@ -429,6 +431,7 @@ def load_market(inst, now, diag, cfg):
             log["warnings"].append("stooq: " + str(e)[:120])
     if market is None:
         raise SourceError("veri alınamadı: " + "; ".join(log["warnings"]))
+    src_last = float(market.get("price") or 0.0)  # kaynağın kendi son fiyatı (baz düzeltmesi için)
     # TradingView fiyatı: kullanıcının grafikle gördüğü anlık fiyat (Yahoo gecikmesi/farkı yerine)
     try:
         tq = tv_quote(inst.get("tv"))
@@ -478,9 +481,13 @@ def load_market(inst, now, diag, cfg):
     else:
         market["m15"] = None
         market["m30"] = None
-    # 6) Altın/gümüş: canlı spot referansına baz düzeltmesi
+    # 6) Altın/gümüş: canlı spot referansına baz düzeltmesi — YALNIZ yedek (vadeli/proxy) kaynakta.
+    #    TradingView barları ve TV anlık fiyatı aynı beslemedir; gold-api spot farkıyla her
+    #    taramada tüm geçmişi kaydırmak, sabit sinyal seviyelerini (giriş/SL/TP) oynatıyordu
+    #    (31 Ara 2026: XAUUSD'de TP'ye değmeden "TP oldu" hatası). TV kaynağında kaydırma yok.
     spot_sym = inst.get("spot")
-    if spot_sym and market.get("h1"):
+    if spot_sym and market.get("h1") and market.get("source") != "tradingview":
+        market["src_price"] = src_last
         _apply_basis(market, spot_sym, log)
     market["log"] = log
     return market

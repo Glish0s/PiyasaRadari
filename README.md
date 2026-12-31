@@ -51,7 +51,7 @@ GitHub Actions (her 10 dk) ──► engine/main.py
 | **Yahoo Finance chart API** | D1 (2 yıl) + H1 (3 ay) + 15 dk OHLCV, anlık fiyat | **Yedek** (gecikmeli ~10-15 dk; çerezli oturum, query1 + query2, tempolu + 429 yeniden deneme) |
 | **Twelve Data** (isteğe bağlı ücretsiz anahtar) | XAU/USD, XAG/USD, NDX, SPX, DJI, FX, BTC/USD, ETH/USD, WTI, DXY için H1 + D1 + 15 dk | TradingView + Yahoo da olmazsa yedek (`config.json → twelvedata_key`) |
 | **Coinbase Exchange API** | BTC/ETH saatlik + günlük; **PAXG-USD = altın tokeni** (24/7, H1 + günlük) | **Altın yedeği** (+ kripto desteği) |
-| **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **spot baz düzeltmesi** (tüm altın/gümüş seviyeleri spot referansına hizalanır) |
+| **gold-api.com** | Canlı XAU / XAG spot fiyat | Altın & gümüş **yedek kaynak baz düzeltmesi** — yalnız vadeli/proxy kaynakta (Yahoo vb.); TradingView verisi olduğu gibi kullanılır |
 | **Frankfurter (ECB)** | Günlük döviz kurları | FX yedeği (düşük çözünürlük modu) |
 | **Stooq** | Günlük OHLC CSV | Son çare yedek (düşük çözünürlük modu) |
 | **TradingView ekonomik takvimi** → **Forex Factory haftalık JSON** (yedek) → son yanıt önbelleği | Bu haftanın yüksek/orta etkili haberleri | Haber penceresi (TradingView birincil; yedekler devreye girerse tarama hata sayılmaz) |
@@ -91,6 +91,12 @@ veri kalitesi düştüğünde sistem bunu gizlemez, söyler.
   farklı kaynaktan (ör. TradingView spot 15 dk) geldiyse kaydırılmaz (`fine_bars(offset=...)`).
   (Eskiden kaydırma yalnız `source == yahoo` iken yapılıyordu → TV'in spot 15 dk barına vadeli
   farkı ekleniyor, TV kaynaklı taramada ise hiç eklenmiyordu.)
+  **TradingView kaynaklı taramada baz düzeltmesi uygulanmaz** (barlar ve anlık fiyat aynı
+  beslemedir; gold-api spot farkı her taramada oynadığı için geçmişi kaydırmak sabit sinyal
+  seviyelerini kaydırıyordu — 31 Ara 2026 XAUUSD'de TP'ye değmeden "TP oldu" hatası bunu yaptı).
+  Spot baz düzeltmesi artık yalnız yedek/vadeli kaynakta (`source != "tradingview"`) çalışır ve
+  anlık fiyat referansı da aynı çerçeveye çekilir. Altın/gümüş/endekslerde TradingView sembolleri
+  kullanıcının brokerına göre seçili (XAUUSD/XAGUSD/US500 → TICKMILL:...).
   Sinyal, karar anından sonraki ilk 15 dk barından itibaren izlenir (eskiden karar saatindeki H1
   barı tamamen atlanıyordu → sinyal/TP/SL geç görünüyordu); bir H1 mumu hem TP'ye hem SL'ye değse
   bile hangisinin önce vurulduğu 15 dk yolundan belirlenir. Aynı bar içinde hâlâ çakışma varsa
@@ -504,7 +510,7 @@ Her satır bir enstrümandır:
 | `tv` | TradingView sembolü (grafikte açılır) |
 | `yahoo` | Yahoo sembolü (ana veri) — vadeli/endeks/FX kodu |
 | `td` | Twelve Data sembolü (opsiyonel anahtar varsa H1 yedeği) |
-| `spot` | Baz düzeltmesi için spot sembolü (`XAU` / `XAG` → gold-api) |
+| `spot` | Baz düzeltmesi için spot sembolü (`XAU` / `XAG` → gold-api; yalnız TradingView dışı yedek kaynakta uygulanır) |
 | `alt` | Yedek zinciri: `coinbase` (+ `symbol`), `frankfurter` (`base`/`quote`), `stooq` |
 | `point_value` | 1 lotta 1.00 fiyat hareketinin USD karşılığı (broker'ına göre düzelt) |
 | `decimals` | Fiyat ondalığı |
