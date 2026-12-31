@@ -1,22 +1,22 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798709987,
+ "started": 1798710047,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 57.7,
-   "grade": "B",
+   "score": 52.5,
+   "grade": "C",
    "dir": -1,
    "warnings": []
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 45.5,
+   "score": 48.0,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -24,15 +24,15 @@
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.8,
-   "grade": "B",
+   "score": 62.5,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.9,
+   "score": 60.5,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -48,8 +48,8 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.7,
-   "grade": "B",
+   "score": 62.1,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
@@ -80,12 +80,10 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.7,
-   "grade": "B",
-   "dir": 1,
-   "warnings": [
-    "tv fiyat farkı: yahoo 80.37 → tv 80.53"
-   ]
+   "score": 54.2,
+   "grade": "C",
+   "dir": -1,
+   "warnings": []
   },
   "DXY": {
    "ok": true,
@@ -96,8 +94,38 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 31.1,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "AUDUSD-S-1798707767",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "AUDUSD-S-1798710047",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "AUDUSD-S-1798707767",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-AUDUSD-S-1798707767",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 34.7,
  "selftest": {
   "ok": true,
   "checks": [
@@ -214,7 +242,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798709987), ('TP1', 1798709987), ('TP2', 1798713587), ('TP3', 1798717187)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798710047), ('TP1', 1798710047), ('TP2', 1798713647), ('TP3', 1798717247)]"
    },
    {
     "name": "ince yol TP once",
@@ -234,7 +262,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798709987)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798710047)]"
    },
    {
     "name": "guncel stop takip",
@@ -414,7 +442,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798708187}"
+    "extra": "{('XAGUSD', -1): 1798708247}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -470,10 +498,17 @@
   "news": 9,
   "news_ok": true
  },
- "finished": 1798710018,
+ "fixes": [
+  "AUDUSD-S-1798707767 açık sinyal grafikle tazelendi: SL"
+ ],
+ "skipped": [
+  "US100: aynı gruptan aktif sinyal var (korelasyon)",
+  "EURUSD: zayıf kurgu (OB) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1798710082,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
