@@ -1,14 +1,14 @@
 {
- "updated": 1798708067,
+ "updated": 1798708127,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 107.112,
+  "dxy": 107.105,
   "dxy_dir": 1,
   "dxy_ema20": 105.761,
   "dxy_ema50": 104.368,
-  "vix": 17.83,
-  "vix_chg": 6.0,
+  "vix": 17.8,
+  "vix_chg": 5.8,
   "tnx": 5.06,
   "risk": "risk-on (iştah açık)"
  },
@@ -191,7 +191,7 @@
    "seq": "FILLED",
    "last_bar_t": 1798707767,
    "source": "tradingview",
-   "ma_r": -0.248,
+   "ma_r": -0.165,
    "mf_r": 0.0,
    "risk_pct": 1.0,
    "flow": {
@@ -635,7 +635,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64877,
+   "price": 0.64872,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -707,11 +707,11 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.514,
+   "price": 162.509,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
-   "score": 65.8,
+   "score": 67.0,
    "grade": "A",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -735,7 +735,7 @@
    "needs": [
     "Skor eşiği (72) aşıldı",
     "Piyasa yapısı (6/17)",
-    "Seviye konfluensi (2/12)"
+    "Seviye konfluensi (4/12)"
    ],
    "stale": false,
    "blackout": false,
@@ -781,7 +781,7 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.05888,
+   "price": 1.05884,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -854,7 +854,7 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 107.055,
+   "price": 107.058,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -926,13 +926,13 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27435.7,
+   "price": 27444.9,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
    "score": 60.3,
    "grade": "B",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -974,7 +974,7 @@
     "sweep_bear": true
    },
    "breakout": {
-    "score": 35,
+    "score": 20,
     "ready": false,
     "dir": -1,
     "upper": 27651.2,
@@ -983,28 +983,99 @@
     "target_down": 27140.8,
     "triggered": false,
     "why": [
-     "Kritik seviyeye yakın (yuvarlak seviye)",
      "Hacim kurudu (patlama öncesi)",
      "CVD dağıtım gösteriyor"
     ]
    },
    "plan_brief": {
-    "entry": 27435.7,
-    "entry_type": "market",
-    "sl": 27534.44,
-    "tp2": 27238.22,
+    "entry": 27511.9,
+    "entry_type": "limit",
+    "sl": 27566.75,
+    "tp2": 27402.19,
     "rr2": 2.0
+   }
+  },
+  {
+   "id": "XAUUSD",
+   "name": "Altın / Dolar",
+   "tv": "TICKMILL:XAUUSD",
+   "price": 3567.79,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 59.9,
+   "grade": "A",
+   "setup": "Yapı kırılımı (BOS) devamı",
+   "tf": {
+    "D1": -1,
+    "H4": -1,
+    "H1": 0,
+    "M30": 0,
+    "M15": 1
+   },
+   "rsi": 46.4,
+   "adx": 22.4,
+   "atr_pct": 65.0,
+   "supports": [
+    3558.55,
+    3557.12
+   ],
+   "resistance": [
+    3569.31,
+    3578.85
+   ],
+   "needs": [
+    "H4'te ters RSI ayrışması yok",
+    "Skor eşiği (70) aşıldı",
+    "Order flow (hacim/CVD/VWAP) (0/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 70,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 3557.12,
+    "poc": 3591.67,
+    "vah": 3680.92,
+    "val": 3587.21,
+    "rvol": 0.98,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "breakout": {
+    "score": 15,
+    "ready": false,
+    "dir": -1,
+    "upper": 3579.32,
+    "lower": 3509.11,
+    "target_up": 3649.53,
+    "target_down": 3438.9,
+    "triggered": false,
+    "why": [
+     "Kritik seviyeye yakın (önceki gün yüksek)"
+    ]
+   },
+   "plan_brief": {
+    "entry": 3567.79,
+    "entry_type": "market",
+    "sl": 3581.12,
+    "tp2": 3534.03,
+    "rr2": 2.53
    }
   },
   {
    "id": "US500",
    "name": "US SPX 500 Index CFD",
    "tv": "TICKMILL:US500",
-   "price": 7295.45,
+   "price": 7296.44,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
-   "score": 58.5,
+   "score": 59.6,
    "grade": "B",
    "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
@@ -1063,82 +1134,10 @@
     ]
    },
    "plan_brief": {
-    "entry": 7295.45,
+    "entry": 7296.44,
     "entry_type": "market",
     "sl": 7312.94,
-    "tp2": 7260.46,
-    "rr2": 2.0
-   }
-  },
-  {
-   "id": "XAUUSD",
-   "name": "Altın / Dolar",
-   "tv": "TICKMILL:XAUUSD",
-   "price": 3565.14,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 57.4,
-   "grade": "B",
-   "setup": "Yapı kırılımı (BOS) devamı",
-   "tf": {
-    "D1": -1,
-    "H4": -1,
-    "H1": 0,
-    "M30": 0,
-    "M15": 1
-   },
-   "rsi": 46.4,
-   "adx": 22.4,
-   "atr_pct": 65.0,
-   "supports": [
-    3558.55,
-    3557.12
-   ],
-   "resistance": [
-    3569.31,
-    3578.85
-   ],
-   "needs": [
-    "H4'te ters RSI ayrışması yok",
-    "Skor eşiği (70) aşıldı",
-    "Order flow (hacim/CVD/VWAP) (0/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 70,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 3557.12,
-    "poc": 3591.67,
-    "vah": 3680.92,
-    "val": 3587.21,
-    "rvol": 0.98,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "breakout": {
-    "score": 15,
-    "ready": false,
-    "dir": -1,
-    "upper": 3579.32,
-    "lower": 3509.11,
-    "target_up": 3649.53,
-    "target_down": 3438.9,
-    "triggered": false,
-    "why": [
-     "Kritik seviyeye yakın (destek/direnç)"
-    ]
-   },
-   "plan_brief": {
-    "entry": 3565.14,
-    "entry_type": "market",
-    "sl": 3575.04,
-    "tp2": 3545.33,
+    "tp2": 7263.43,
     "rr2": 2.0
    }
   },
@@ -1146,13 +1145,13 @@
    "id": "USOIL",
    "name": "Ham Petrol (WTI)",
    "tv": "TVC:USOIL",
-   "price": 80.62,
+   "price": 80.61,
    "decimals": 2,
    "dir": 1,
    "bias": "AL",
-   "score": 54.5,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
+   "score": 56.0,
+   "grade": "B",
+   "setup": "Dönüş denemesi (karşı trend)",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -1208,11 +1207,11 @@
     ]
    },
    "plan_brief": {
-    "entry": 80.53,
-    "entry_type": "limit",
+    "entry": 80.61,
+    "entry_type": "market",
     "sl": 80.15,
-    "tp2": 81.34,
-    "rr2": 2.08
+    "tp2": 81.88,
+    "rr2": 2.75
    }
   },
   {
@@ -1295,11 +1294,11 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27022,
+   "price": 1.27031,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 53.8,
+   "score": 52.7,
    "grade": "C",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
@@ -1353,7 +1352,7 @@
     "triggered": false,
     "why": [
      "Bant genişliği ortalamanın altında",
-     "Kritik seviyeye yakın (önceki gün düşük)"
+     "Kritik seviyeye yakın (aralık direnci)"
     ]
    },
    "plan_brief": {
@@ -1368,13 +1367,13 @@
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "TICKMILL:XAGUSD",
-   "price": 42.226,
+   "price": 42.275,
    "decimals": 3,
    "dir": -1,
    "bias": "SAT",
-   "score": 48.7,
+   "score": 47.3,
    "grade": "C",
-   "setup": "Dönüş denemesi (karşı trend)",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
     "H4": 0,
@@ -1416,7 +1415,7 @@
     "sweep_bear": true
    },
    "breakout": {
-    "score": 10,
+    "score": 25,
     "ready": false,
     "dir": -1,
     "upper": 42.43,
@@ -1425,15 +1424,16 @@
     "target_down": 37.846,
     "triggered": false,
     "why": [
+     "Kritik seviyeye yakın (aralık direnci)",
      "CVD birikim gösteriyor"
     ]
    },
    "plan_brief": {
-    "entry": 42.226,
-    "entry_type": "market",
-    "sl": 42.488,
-    "tp2": 41.57,
-    "rr2": 2.5
+    "entry": 42.456,
+    "entry_type": "limit",
+    "sl": 42.685,
+    "tp2": 41.999,
+    "rr2": 2.0
    }
   }
  ],
