@@ -1,14 +1,14 @@
 {
- "updated": 1798713347,
+ "updated": 1798713408,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 106.988,
+  "dxy": 106.996,
   "dxy_dir": 1,
   "dxy_ema20": 105.761,
   "dxy_ema50": 104.368,
-  "vix": 17.69,
-  "vix_chg": 5.2,
+  "vix": 17.68,
+  "vix_chg": 5.1,
   "tnx": 5.06,
   "risk": "risk-on (iştah açık)"
  },
@@ -635,7 +635,7 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 106.983,
+   "price": 106.986,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -715,10 +715,10 @@
     ]
    },
    "plan_brief": {
-    "entry": 106.983,
+    "entry": 106.986,
     "entry_type": "market",
     "sl": 106.922,
-    "tp2": 107.106,
+    "tp2": 107.115,
     "rr2": 2.0
    }
   },
@@ -726,7 +726,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.52,
+   "price": 162.521,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -819,13 +819,13 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.05979,
+   "price": 1.05976,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
    "score": 60.3,
    "grade": "B",
-   "setup": "Order block geri testi",
+   "setup": "Yapı kırılımı (BOS) devamı",
    "tf": {
     "D1": -1,
     "H4": -1,
@@ -899,18 +899,18 @@
     ]
    },
    "plan_brief": {
-    "entry": 1.06089,
-    "entry_type": "limit",
-    "sl": 1.06173,
-    "tp2": 1.05882,
-    "rr2": 2.46
+    "entry": 1.05976,
+    "entry_type": "market",
+    "sl": 1.06128,
+    "tp2": 1.05673,
+    "rr2": 2.0
    }
   },
   {
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27465.4,
+   "price": 27463.0,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -1003,7 +1003,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64838,
+   "price": 0.64839,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -1095,7 +1095,7 @@
    "id": "US500",
    "name": "US SPX 500 Index CFD",
    "tv": "TICKMILL:US500",
-   "price": 7302.53,
+   "price": 7301.8,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -1185,10 +1185,101 @@
    }
   },
   {
+   "id": "USOIL",
+   "name": "Ham Petrol (WTI)",
+   "tv": "TVC:USOIL",
+   "price": 80.95,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 57.1,
+   "grade": "B",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": -1,
+    "H4": 0,
+    "H1": 0,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 56.3,
+   "adx": 23.3,
+   "atr_pct": 77.0,
+   "supports": [
+    80.72,
+    80.53
+   ],
+   "resistance": [
+    80.96,
+    81.34
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Order flow (hacim/CVD/VWAP) (1/12)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [
+    {
+     "t": 1798723800,
+     "title": "Initial Jobless Claims",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798723800,
+     "title": "USDA Pork Gross Export Sales",
+     "country": "USD",
+     "impact": "medium"
+    },
+    {
+     "t": 1798723800,
+     "title": "USDA Pork Net Export Sales",
+     "country": "USD",
+     "impact": "medium"
+    }
+   ],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 79.32,
+    "poc": 80.72,
+    "vah": 81.88,
+    "val": 78.2,
+    "rvol": 1.38,
+    "sweep_bull": true,
+    "sweep_bear": true
+   },
+   "breakout": {
+    "score": 15,
+    "ready": false,
+    "dir": -1,
+    "upper": 80.49,
+    "lower": 76.24,
+    "target_up": 84.74,
+    "target_down": 71.99,
+    "triggered": false,
+    "why": [
+     "Kritik seviyeye yakın (destek/direnç)"
+    ]
+   },
+   "plan_brief": {
+    "entry": 80.95,
+    "entry_type": "market",
+    "sl": 81.26,
+    "tp2": 80.12,
+    "rr2": 2.64
+   }
+  },
+  {
    "id": "XAUUSD",
    "name": "Altın / Dolar",
    "tv": "TICKMILL:XAUUSD",
-   "price": 3550.94,
+   "price": 3550.02,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -1268,23 +1359,23 @@
     ]
    },
    "plan_brief": {
-    "entry": 3550.94,
+    "entry": 3550.02,
     "entry_type": "market",
     "sl": 3560.22,
-    "tp2": 3531.84,
-    "rr2": 2.06
+    "tp2": 3527.4,
+    "rr2": 2.22
    }
   },
   {
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.27189,
+   "price": 1.27197,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
-   "score": 54.4,
-   "grade": "C",
+   "score": 55.6,
+   "grade": "B",
    "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": -1,
@@ -1462,101 +1553,10 @@
    }
   },
   {
-   "id": "USOIL",
-   "name": "Ham Petrol (WTI)",
-   "tv": "TVC:USOIL",
-   "price": 81.02,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 52.9,
-   "grade": "C",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 0,
-    "H1": 0,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 56.3,
-   "adx": 23.3,
-   "atr_pct": 77.0,
-   "supports": [
-    80.96,
-    80.72
-   ],
-   "resistance": [
-    81.34,
-    81.88
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Order flow (hacim/CVD/VWAP) (1/12)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [
-    {
-     "t": 1798723800,
-     "title": "Initial Jobless Claims",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798723800,
-     "title": "USDA Pork Gross Export Sales",
-     "country": "USD",
-     "impact": "medium"
-    },
-    {
-     "t": 1798723800,
-     "title": "USDA Pork Net Export Sales",
-     "country": "USD",
-     "impact": "medium"
-    }
-   ],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 79.32,
-    "poc": 80.72,
-    "vah": 81.88,
-    "val": 78.2,
-    "rvol": 1.38,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "breakout": {
-    "score": 15,
-    "ready": false,
-    "dir": -1,
-    "upper": 80.49,
-    "lower": 76.24,
-    "target_up": 84.74,
-    "target_down": 71.99,
-    "triggered": false,
-    "why": [
-     "Kritik seviyeye yakın (yuvarlak seviye)"
-    ]
-   },
-   "plan_brief": {
-    "entry": 81.34,
-    "entry_type": "limit",
-    "sl": 81.97,
-    "tp2": 80.12,
-    "rr2": 1.92
-   }
-  },
-  {
    "id": "XAGUSD",
    "name": "Gümüş / Dolar",
    "tv": "TICKMILL:XAGUSD",
-   "price": 41.939,
+   "price": 41.922,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
