@@ -1,14 +1,14 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798718387,
+ "started": 1798718447,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.3,
+   "score": 56.0,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -16,7 +16,7 @@
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.5,
+   "score": 51.2,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -24,23 +24,23 @@
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.1,
-   "grade": "B",
+   "score": 66.1,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.1,
-   "grade": "B",
+   "score": 63.0,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.2,
+   "score": 54.9,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -48,7 +48,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.2,
+   "score": 63.5,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -56,15 +56,15 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.6,
-   "grade": "C",
+   "score": 56.2,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 56.4,
+   "score": 59.2,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -72,32 +72,39 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.4,
-   "grade": "B",
+   "score": 52.1,
+   "grade": "C",
    "dir": -1,
    "warnings": []
   },
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 52.5,
-   "grade": "C",
-   "dir": 1,
-   "warnings": [
-    "tv fiyat farkı: yahoo 80.76 → tv 80.87"
-   ]
+   "score": 55.1,
+   "grade": "B",
+   "dir": -1,
+   "warnings": []
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 65.0,
+   "score": 65.7,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 35.9,
+ "notifications": [
+  {
+   "kind": "breakout",
+   "id": "US100",
+   "dir": -1,
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 35.6,
  "selftest": {
   "ok": true,
   "checks": [
@@ -164,7 +171,7 @@
    {
     "name": "analiz sonucu",
     "ok": true,
-    "extra": "45.5"
+    "extra": "46.3"
    },
    {
     "name": "SL dogru tarafta",
@@ -214,7 +221,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798718387), ('TP1', 1798718387), ('TP2', 1798721987), ('TP3', 1798725587)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798718447), ('TP1', 1798718447), ('TP2', 1798722047), ('TP3', 1798725647)]"
    },
    {
     "name": "ince yol TP once",
@@ -224,7 +231,7 @@
    {
     "name": "saat basi sinyal ince bar",
     "ok": true,
-    "extra": "[('TP1', 1798715700)] durum=FULL"
+    "extra": "[('TP1', 1798719300)] durum=FULL"
    },
    {
     "name": "dolmus sinyal sureyle kapanmaz",
@@ -234,7 +241,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798718387)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798718447)]"
    },
    {
     "name": "guncel stop takip",
@@ -414,7 +421,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798716587}"
+    "extra": "{('XAGUSD', -1): 1798716647}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -471,10 +478,12 @@
   "news_ok": true
  },
  "skipped": [
+  "US100: zayıf kurgu (REVERSAL) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "DXY: sadece analiz — işlem açılmaz",
-  "EURUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
+  "EURUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
+  "US500: aynı gruptan aktif sinyal var (korelasyon)"
  ],
- "finished": 1798718423,
+ "finished": 1798718483,
  "signals": {
   "active": 3,
   "created": 0,
