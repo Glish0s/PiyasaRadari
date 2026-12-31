@@ -1,36 +1,34 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798678815,
+ "started": 1798678875,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.4,
+   "score": 59.3,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 3515.395 → tv 3519.065",
-    "Spot baz düzeltmesi uygulandı: +2.56 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +5.72 (kaynak → canlı spot)"
    ]
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 63.8,
+   "score": 62.5,
    "grade": "A",
    "dir": -1,
    "warnings": [
-    "tv fiyat farkı: yahoo 40.2315 → tv 40.3885",
-    "Spot baz düzeltmesi uygulandı: +0.03 (kaynak → canlı spot)"
+    "Spot baz düzeltmesi uygulandı: +0.23 (kaynak → canlı spot)"
    ]
   },
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.0,
+   "score": 50.6,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -38,7 +36,7 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 55.5,
+   "score": 56.6,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -54,7 +52,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.1,
+   "score": 53.0,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -62,7 +60,7 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.1,
+   "score": 63.5,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -70,7 +68,7 @@
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 48.4,
+   "score": 48.3,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -78,7 +76,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.0,
+   "score": 58.3,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -86,7 +84,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.3,
+   "score": 53.6,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -94,52 +92,14 @@
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.9,
+   "score": 60.8,
    "grade": "B",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [
-  {
-   "kind": "postmortem_new",
-   "id": "USOIL-S-1798676835",
-   "ok": true,
-   "status": 200,
-   "err": null
-  },
-  {
-   "kind": "new",
-   "id": "GBPUSD-S-1798678815",
-   "grade": "A",
-   "ok": true,
-   "status": 200,
-   "err": null
-  },
-  {
-   "kind": "breakout",
-   "id": "GBPUSD",
-   "dir": -1,
-   "ok": true,
-   "status": 200,
-   "err": null
-  },
-  {
-   "kind": "SL",
-   "id": "USOIL-S-1798676835",
-   "ok": true,
-   "status": 200,
-   "err": null
-  },
-  {
-   "kind": "paper_SL",
-   "id": "P-USOIL-S-1798676835",
-   "ok": true,
-   "status": 200,
-   "err": null
-  }
- ],
- "duration": 27.9,
+ "notifications": [],
+ "duration": 28.6,
  "selftest": {
   "ok": true,
   "checks": [
@@ -256,7 +216,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798678815), ('TP1', 1798678815), ('TP2', 1798682415), ('TP3', 1798686015)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798678875), ('TP1', 1798678875), ('TP2', 1798682475), ('TP3', 1798686075)]"
    },
    {
     "name": "ince yol TP once",
@@ -276,7 +236,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798678815)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798678875)]"
    },
    {
     "name": "guncel stop takip",
@@ -456,7 +416,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798677015}"
+    "extra": "{('XAGUSD', -1): 1798677075}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -512,17 +472,14 @@
   "news": 10,
   "news_ok": true
  },
- "fixes": [
-  "USOIL-S-1798676835 açık sinyal grafikle tazelendi: SL"
- ],
  "skipped": [
-  "XAGUSD: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 40,417 · TP1 40,570)",
+  "XAGUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "XAUUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
  ],
- "finished": 1798678843,
+ "finished": 1798678903,
  "signals": {
   "active": 2,
-  "created": 1,
-  "events": 1
+  "created": 0,
+  "events": 0
  }
 }
