@@ -1,22 +1,22 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798732760,
+ "started": 1798732821,
  "errors": [],
  "warnings": [],
  "instruments": {
   "XAUUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 54.6,
-   "grade": "B",
+   "score": 52.7,
+   "grade": "C",
    "dir": -1,
    "warnings": []
   },
   "XAGUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.3,
+   "score": 52.3,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -24,7 +24,7 @@
   "US100": {
    "ok": true,
    "source": "tradingview",
-   "score": 62.9,
+   "score": 73.3,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -32,15 +32,15 @@
   "US500": {
    "ok": true,
    "source": "tradingview",
-   "score": 50.3,
-   "grade": "C",
+   "score": 59.2,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "US30": {
    "ok": true,
    "source": "tradingview",
-   "score": 59.0,
+   "score": 58.3,
    "grade": "B",
    "dir": -1,
    "warnings": []
@@ -48,7 +48,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 66.4,
+   "score": 62.8,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -56,15 +56,15 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.8,
-   "grade": "B",
+   "score": 63.2,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
   "USDJPY": {
    "ok": true,
    "source": "tradingview",
-   "score": 64.9,
+   "score": 67.1,
    "grade": "A",
    "dir": 1,
    "warnings": []
@@ -72,7 +72,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.5,
+   "score": 48.9,
    "grade": "C",
    "dir": 1,
    "warnings": []
@@ -80,7 +80,7 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 58.6,
+   "score": 57.4,
    "grade": "B",
    "dir": 1,
    "warnings": []
@@ -94,8 +94,31 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 34.4,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "USDJPY-L-1798732821",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "TP1",
+   "id": "USDJPY-L-1798729221",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_TP1",
+   "id": "P-USDJPY-L-1798729221",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 37.8,
  "selftest": {
   "ok": true,
   "checks": [
@@ -162,7 +185,7 @@
    {
     "name": "analiz sonucu",
     "ok": true,
-    "extra": "46.3"
+    "extra": "45.5"
    },
    {
     "name": "SL dogru tarafta",
@@ -212,7 +235,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798732760), ('TP1', 1798732760), ('TP2', 1798736360), ('TP3', 1798739960)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798732821), ('TP1', 1798732821), ('TP2', 1798736421), ('TP3', 1798740021)]"
    },
    {
     "name": "ince yol TP once",
@@ -222,7 +245,7 @@
    {
     "name": "saat basi sinyal ince bar",
     "ok": true,
-    "extra": "[('TP1', 1798730100)] durum=FULL"
+    "extra": "[('TP1', 1798733700)] durum=FULL"
    },
    {
     "name": "dolmus sinyal sureyle kapanmaz",
@@ -232,7 +255,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798732760)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798732821)]"
    },
    {
     "name": "guncel stop takip",
@@ -412,7 +435,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798730960}"
+    "extra": "{('XAGUSD', -1): 1798731021}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -468,15 +491,19 @@
   "news": 6,
   "news_ok": true
  },
- "skipped": [
-  "DXY: sadece analiz — işlem açılmaz",
-  "EURUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır",
-  "US100: aynı gruptan aktif sinyal var (korelasyon)"
+ "fixes": [
+  "USDJPY-L-1798729221 açık sinyal grafikle tazelendi: TP1"
  ],
- "finished": 1798732795,
+ "skipped": [
+  "US100: aynı gruptan aktif sinyal var (korelasyon)",
+  "DXY: sadece analiz — işlem açılmaz",
+  "GBPUSD: aynı yönde son işlem stopla kapandı — 1.1 saat bekleme",
+  "EURUSD: zayıf kurgu (BREAKOUT) — geçmiş testte negatif; yalnızca A+ ile açılır"
+ ],
+ "finished": 1798732858,
  "signals": {
   "active": 2,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
