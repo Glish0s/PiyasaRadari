@@ -4,17 +4,17 @@
 12 işlem kapandı: 10 kârlı, 2 zararlı · 20 yeni sinyal
 
 - **Bugün:** +10,20 $ (12 işlem kapandı)
-- **Kâğıt hesap:** 5.158,74 $ (başlangıçtan +158,74 $)
+- **Kâğıt hesap:** 5.146,68 $ (başlangıçtan +146,68 $)
 - **Bugün kazanan:** 10 / 12 (kârlı / kapanan)
-- **Açık sinyal:** 3 (toplam risk %3,0)
+- **Açık sinyal:** 2 (toplam risk %2,0)
 
 ## Bugün ne oldu?
 - Bugün 12 işlem kapandı: 10 tanesi kârlı, 2 tanesi zararlı.
 - Bugün 20 yeni sinyal açıldı.
 - En iyi işlem: Ham Petrol (WTI) SAT, 11,37 $ kazandırdı.
 - En kötü işlem: Gümüş SAT, 17,45 $ kaybettirdi.
-- Şu an 3 açık sinyal var (toplam risk %3,0).
-- Hesap 5.158,74 $ oldu (başlangıçtan +158,74 $).
+- Şu an 2 açık sinyal var (toplam risk %2,0).
+- Hesap 5.146,68 $ oldu (başlangıçtan +146,68 $).
 
 ## Hatalar ve çözümü
 - Sorun yok — motor, veri ve bildirimlerde her şey yolunda.
