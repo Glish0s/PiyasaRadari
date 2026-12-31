@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798725741,
+ "started": 1798725800,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -48,7 +48,7 @@
   "EURUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 69.3,
+   "score": 69.8,
    "grade": "A",
    "dir": -1,
    "warnings": []
@@ -56,8 +56,8 @@
   "GBPUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 60.7,
-   "grade": "B",
+   "score": 61.3,
+   "grade": "A",
    "dir": -1,
    "warnings": []
   },
@@ -72,7 +72,7 @@
   "AUDUSD": {
    "ok": true,
    "source": "tradingview",
-   "score": 51.7,
+   "score": 52.2,
    "grade": "C",
    "dir": -1,
    "warnings": []
@@ -80,22 +80,52 @@
   "USOIL": {
    "ok": true,
    "source": "tradingview",
-   "score": 53.8,
-   "grade": "C",
+   "score": 56.0,
+   "grade": "B",
    "dir": -1,
    "warnings": []
   },
   "DXY": {
    "ok": true,
    "source": "tradingview",
-   "score": 67.2,
+   "score": 68.4,
    "grade": "A",
    "dir": 1,
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 29.5,
+ "notifications": [
+  {
+   "kind": "postmortem_new",
+   "id": "AUDUSD-S-1798716288",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "new",
+   "id": "USDJPY-L-1798725800",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "SL",
+   "id": "AUDUSD-S-1798716288",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "paper_SL",
+   "id": "P-AUDUSD-S-1798716288",
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 39.3,
  "selftest": {
   "ok": true,
   "checks": [
@@ -212,7 +242,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798725741), ('TP1', 1798725741), ('TP2', 1798729341), ('TP3', 1798732941)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798725800), ('TP1', 1798725800), ('TP2', 1798729400), ('TP3', 1798733000)]"
    },
    {
     "name": "ince yol TP once",
@@ -232,7 +262,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798725741)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798725800)]"
    },
    {
     "name": "guncel stop takip",
@@ -412,7 +442,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798723941}"
+    "extra": "{('XAGUSD', -1): 1798724000}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -468,16 +498,19 @@
   "news": 9,
   "news_ok": true
  },
+ "fixes": [
+  "AUDUSD-S-1798716288 açık sinyal grafikle tazelendi: SL"
+ ],
  "skipped": [
   "EURUSD: zayıf kurgu (PULLBACK) — geçmiş testte negatif; yalnızca A+ ile açılır",
   "DXY: sadece analiz — işlem açılmaz",
-  "USDJPY: portföy risk limiti dolu (%3.0/%3.0) — izleme",
-  "US100: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 27.476,20 · TP1 27.476,49)"
+  "US100: geç kalmış: limit giriş dolmadan TP1 görüldü (fiyat 27.474,00 · TP1 27.476,49)",
+  "GBPUSD: portföy risk limiti dolu (%3.0/%3.0) — izleme"
  ],
- "finished": 1798725770,
+ "finished": 1798725840,
  "signals": {
   "active": 3,
-  "created": 0,
-  "events": 0
+  "created": 1,
+  "events": 1
  }
 }
