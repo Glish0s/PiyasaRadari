@@ -1,14 +1,14 @@
 {
- "updated": 1798749995,
+ "updated": 1798750055,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
-  "dxy": 107.465,
+  "dxy": 107.472,
   "dxy_dir": 1,
   "dxy_ema20": 105.761,
   "dxy_ema50": 104.368,
-  "vix": 17.94,
-  "vix_chg": 6.7,
+  "vix": 17.93,
+  "vix_chg": 6.6,
   "tnx": 5.2,
   "risk": "risk-on (iştah açık)"
  },
@@ -225,13 +225,13 @@
    "id": "DXY",
    "name": "Dolar Endeksi",
    "tv": "TVC:DXY",
-   "price": 107.464,
+   "price": 107.457,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
    "score": 66.7,
    "grade": "A",
-   "setup": "Yapı kırılımı (BOS) devamı",
+   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
    "tf": {
     "D1": 1,
     "H4": 1,
@@ -283,10 +283,10 @@
     ]
    },
    "plan_brief": {
-    "entry": 107.464,
-    "entry_type": "market",
-    "sl": 107.286,
-    "tp2": 107.82,
+    "entry": 107.343,
+    "entry_type": "limit",
+    "sl": 107.093,
+    "tp2": 107.843,
     "rr2": 2.0
    }
   },
@@ -294,7 +294,7 @@
    "id": "US100",
    "name": "Nasdaq 100",
    "tv": "OANDA:NAS100USD",
-   "price": 27238.6,
+   "price": 27240.2,
    "decimals": 2,
    "dir": -1,
    "bias": "SAT",
@@ -367,7 +367,7 @@
    "id": "USDJPY",
    "name": "Dolar / Yen",
    "tv": "OANDA:USDJPY",
-   "price": 162.947,
+   "price": 162.946,
    "decimals": 3,
    "dir": 1,
    "bias": "AL",
@@ -437,7 +437,7 @@
    "id": "EURUSD",
    "name": "Euro / Dolar",
    "tv": "OANDA:EURUSD",
-   "price": 1.05406,
+   "price": 1.05414,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -496,10 +496,10 @@
     ]
    },
    "plan_brief": {
-    "entry": 1.05406,
+    "entry": 1.05414,
     "entry_type": "market",
     "sl": 1.05618,
-    "tp2": 1.04982,
+    "tp2": 1.05006,
     "rr2": 2.0
    }
   },
@@ -507,7 +507,7 @@
    "id": "US30",
    "name": "Dow Jones 30",
    "tv": "TVC:DJI",
-   "price": 49470.9,
+   "price": 49480.0,
    "decimals": 1,
    "dir": -1,
    "bias": "SAT",
@@ -568,11 +568,83 @@
     ]
    },
    "plan_brief": {
-    "entry": 49470.9,
+    "entry": 49480.0,
     "entry_type": "market",
     "sl": 49588.4,
-    "tp2": 49236.0,
+    "tp2": 49263.0,
     "rr2": 2.0
+   }
+  },
+  {
+   "id": "USOIL",
+   "name": "Ham Petrol (WTI)",
+   "tv": "TVC:USOIL",
+   "price": 80.59,
+   "decimals": 2,
+   "dir": -1,
+   "bias": "SAT",
+   "score": 58.4,
+   "grade": "B",
+   "setup": "Dönüş denemesi (karşı trend)",
+   "tf": {
+    "D1": -1,
+    "H4": 0,
+    "H1": 1,
+    "M30": 1,
+    "M15": 1
+   },
+   "rsi": 56.4,
+   "adx": 23.6,
+   "atr_pct": 96.0,
+   "supports": [
+    80.52,
+    80.27
+   ],
+   "resistance": [
+    80.64,
+    80.96
+   ],
+   "needs": [
+    "H4 trendi işlem yönüyle uyumlu",
+    "Skor eşiği (71) aşıldı",
+    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
+   ],
+   "stale": false,
+   "blackout": false,
+   "source": "tradingview",
+   "news_soon": [],
+   "warnings": [],
+   "threshold": 71,
+   "news_wait": null,
+   "flow": {
+    "vol_ok": true,
+    "vwap": 80.27,
+    "poc": 81.04,
+    "vah": 81.98,
+    "val": 78.79,
+    "rvol": 1.47,
+    "sweep_bull": false,
+    "sweep_bear": true
+   },
+   "breakout": {
+    "score": 15,
+    "ready": false,
+    "dir": -1,
+    "upper": 81.64,
+    "lower": 79.66,
+    "target_up": 83.62,
+    "target_down": 77.68,
+    "triggered": false,
+    "why": [
+     "Kritik seviyeye yakın (destek/direnç)"
+    ]
+   },
+   "plan_brief": {
+    "entry": 80.59,
+    "entry_type": "market",
+    "sl": 81.05,
+    "tp2": 79.55,
+    "rr2": 2.26
    }
   },
   {
@@ -651,7 +723,7 @@
    "id": "AUDUSD",
    "name": "Avustralya Doları / Dolar",
    "tv": "OANDA:AUDUSD",
-   "price": 0.64758,
+   "price": 0.64761,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -724,7 +796,7 @@
    "id": "GBPUSD",
    "name": "Sterlin / Dolar",
    "tv": "OANDA:GBPUSD",
-   "price": 1.26719,
+   "price": 1.26723,
    "decimals": 5,
    "dir": -1,
    "bias": "SAT",
@@ -780,83 +852,11 @@
     "why": []
    },
    "plan_brief": {
-    "entry": 1.26719,
+    "entry": 1.26723,
     "entry_type": "market",
     "sl": 1.26901,
-    "tp2": 1.26355,
+    "tp2": 1.26367,
     "rr2": 2.0
-   }
-  },
-  {
-   "id": "USOIL",
-   "name": "Ham Petrol (WTI)",
-   "tv": "TVC:USOIL",
-   "price": 80.61,
-   "decimals": 2,
-   "dir": -1,
-   "bias": "SAT",
-   "score": 55.1,
-   "grade": "B",
-   "setup": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "tf": {
-    "D1": -1,
-    "H4": 0,
-    "H1": 1,
-    "M30": 1,
-    "M15": 1
-   },
-   "rsi": 56.4,
-   "adx": 23.6,
-   "atr_pct": 96.0,
-   "supports": [
-    80.52,
-    80.27
-   ],
-   "resistance": [
-    80.64,
-    80.96
-   ],
-   "needs": [
-    "H4 trendi işlem yönüyle uyumlu",
-    "Skor eşiği (71) aşıldı",
-    "Trend uyumu (D1/H4/H1/M30/M15) (14/27)"
-   ],
-   "stale": false,
-   "blackout": false,
-   "source": "tradingview",
-   "news_soon": [],
-   "warnings": [],
-   "threshold": 71,
-   "news_wait": null,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 80.27,
-    "poc": 81.04,
-    "vah": 81.98,
-    "val": 78.79,
-    "rvol": 1.47,
-    "sweep_bull": false,
-    "sweep_bear": true
-   },
-   "breakout": {
-    "score": 15,
-    "ready": false,
-    "dir": -1,
-    "upper": 81.64,
-    "lower": 79.66,
-    "target_up": 83.62,
-    "target_down": 77.68,
-    "triggered": false,
-    "why": [
-     "Kritik seviyeye yakın (destek/direnç)"
-    ]
-   },
-   "plan_brief": {
-    "entry": 81.04,
-    "entry_type": "limit",
-    "sl": 81.44,
-    "tp2": 80.27,
-    "rr2": 1.95
    }
   },
   {
