@@ -1,5 +1,5 @@
 {
- "updated": 1798729461,
+ "updated": 1798730000,
  "reports": [
   {
    "id": "GBPUSD-S-1798727480",
@@ -496,14 +496,21 @@
    "created": 1798725800,
    "causes": [
     {
+     "code": "momentum_burst",
+     "label": "Ani momentum patlaması",
+     "detail": "3 saatte 1.49R aleyhte · stop barı 1.21 ATR",
+     "weight": 4
+    },
+    {
      "code": "weak_trend",
      "label": "Zayıf trend (ADX < 20)",
      "detail": "ADX(H1) giriş anında 18.9",
      "weight": 2
     }
    ],
-   "primary": "weak_trend",
+   "primary": "momentum_burst",
    "lessons": [
+    "Ters yöne ani momentum vardı (3 saatte 1.49R, stop barı 1.21 ATR): sinyal momentum barının karşısında açılmış.",
     "ADX(H1) 18.9 ile zayıf trendde açılmış; yatay piyasada stop daha kolay avlanır."
    ],
    "metrics": {
@@ -518,13 +525,13 @@
     "mfe_r": 1.28,
     "mae_r": -0.81,
     "bars_n": 554,
-    "after_n": 0,
-    "dxy_chg_pct": 0.14,
+    "after_n": 1,
+    "dxy_chg_pct": 0.12,
     "atr_fill": 0.000765,
     "risk_atr": 1.0,
-    "adv3_r": 0.28,
-    "stopbar_atr": 0.0,
-    "day_chg_pct": 0.2,
+    "adv3_r": 1.49,
+    "stopbar_atr": 1.21,
+    "day_chg_pct": 0.34,
     "rsi_fill": 53.9,
     "adx_fill": 18.9,
     "ema20_dist_atr": 0.22,
@@ -539,19 +546,19 @@
       "sl_r": 1.25,
       "sl": 0.649744,
       "survives": true,
-      "tp1_bar": null
+      "tp1_bar": 1
      },
      {
       "sl_r": 1.5,
       "sl": 0.649934,
       "survives": true,
-      "tp1_bar": null
+      "tp1_bar": 1
      },
      {
       "sl_r": 2.0,
       "sl": 0.650316,
       "survives": true,
-      "tp1_bar": null
+      "tp1_bar": 1
      }
     ],
     "news_cal": [
@@ -670,9 +677,22 @@
     }
    ],
    "complete": false,
-   "enrich_tries": 0,
-   "guards": [],
-   "phase": "new",
+   "enrich_tries": 1,
+   "guards": [
+    {
+     "kind": "score_bump",
+     "instrument": "AUDUSD",
+     "dir": -1,
+     "bump": 4,
+     "hours": 12,
+     "until": 1798773200,
+     "why": "ani momentum kaybı sonrası aynı yöne sinyal: skor eşiği +4 (12 sa)",
+     "id": "AUDUSD-S-1798716288:score_bump:AUDUSD:-1::4",
+     "created": 1798730000,
+     "source": "AUDUSD-S-1798716288"
+    }
+   ],
+   "phase": "update",
    "note": null,
    "trade": {
     "id": "AUDUSD-S-1798716288",
