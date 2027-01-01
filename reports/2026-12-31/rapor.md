@@ -6,14 +6,14 @@
 - **Bugün:** -13,55 $ (17 işlem kapandı)
 - **Kâğıt hesap:** 5.145,19 $ (başlangıçtan +145,19 $)
 - **Bugün kazanan:** 12 / 17 (kârlı / kapanan)
-- **Açık sinyal:** 1 (toplam risk %1,0)
+- **Açık sinyal:** 3 (toplam risk %3,0)
 
 ## Bugün ne oldu?
 - Bugün 17 işlem kapandı: 12 tanesi kârlı, 5 tanesi zararlı.
 - Bugün 19 yeni sinyal açıldı.
 - En iyi işlem: Altın SAT, 5,83 $ kazandırdı.
 - En kötü işlem: Altın SAT, 11,31 $ kaybettirdi.
-- Şu an 1 açık sinyal var (toplam risk %1,0).
+- Şu an 3 açık sinyal var (toplam risk %3,0).
 - Hesap 5.145,19 $ oldu (başlangıçtan +145,19 $).
 
 ## Hatalar ve çözümü
