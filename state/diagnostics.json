@@ -1,7 +1,7 @@
 {
  "ok": true,
  "version": "1.0.0",
- "started": 1798799172,
+ "started": 1798799232,
  "errors": [],
  "warnings": [],
  "instruments": {
@@ -63,19 +63,25 @@
   },
   "USDJPY": {
    "ok": true,
-   "source": "tradingview",
-   "score": 61.6,
-   "grade": "B",
+   "source": "yahoo",
+   "score": 49.2,
+   "grade": "C",
    "dir": 1,
-   "warnings": []
+   "warnings": [
+    "tradingview: veri: The read operation timed out",
+    "tv fiyat farkı: yahoo 162.55 → tv 162.98"
+   ]
   },
   "AUDUSD": {
    "ok": true,
-   "source": "tradingview",
-   "score": 67.4,
+   "source": "yahoo",
+   "score": 65.1,
    "grade": "A",
    "dir": -1,
-   "warnings": []
+   "warnings": [
+    "tradingview: veri: The read operation timed out",
+    "tv fiyat farkı: yahoo 0.6478 → tv 0.64708"
+   ]
   },
   "USOIL": {
    "ok": true,
@@ -94,8 +100,25 @@
    "warnings": []
   }
  },
- "notifications": [],
- "duration": 39.9,
+ "notifications": [
+  {
+   "kind": "new",
+   "id": "AUDUSD-S-1798799232",
+   "grade": "A",
+   "ok": true,
+   "status": 200,
+   "err": null
+  },
+  {
+   "kind": "breakout",
+   "id": "AUDUSD",
+   "dir": -1,
+   "ok": true,
+   "status": 200,
+   "err": null
+  }
+ ],
+ "duration": 69.2,
  "selftest": {
   "ok": true,
   "checks": [
@@ -212,7 +235,7 @@
    {
     "name": "simulasyon TP3",
     "ok": true,
-    "extra": "TP3 r=2.06 ev=[('FILLED', 1798799172), ('TP1', 1798799172), ('TP2', 1798802772), ('TP3', 1798806372)]"
+    "extra": "TP3 r=2.06 ev=[('FILLED', 1798799232), ('TP1', 1798799232), ('TP2', 1798802832), ('TP3', 1798806432)]"
    },
    {
     "name": "ince yol TP once",
@@ -232,7 +255,7 @@
    {
     "name": "dolmamis limit suresi dolar",
     "ok": true,
-    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798799172)]"
+    "extra": "EXPIRED r=None ev=[('EXPIRED', 1798799232)]"
    },
    {
     "name": "guncel stop takip",
@@ -412,7 +435,7 @@
    {
     "name": "stop sonrasi ayni yone bekleme",
     "ok": true,
-    "extra": "{('XAGUSD', -1): 1798797372}"
+    "extra": "{('XAGUSD', -1): 1798797432}"
    },
    {
     "name": "gunluk enstruman kilidi",
@@ -458,9 +481,9 @@
   "errors": []
  },
  "sources": {
-  "tv": 11,
+  "tv": 9,
   "binance": 0,
-  "market_yahoo": 0,
+  "market_yahoo": 2,
   "yahoo": true,
   "dxy": true,
   "vix": true,
@@ -468,10 +491,10 @@
   "news": 6,
   "news_ok": true
  },
- "finished": 1798799212,
+ "finished": 1798799301,
  "signals": {
-  "active": 1,
-  "created": 0,
+  "active": 2,
+  "created": 1,
   "events": 0
  }
 }
