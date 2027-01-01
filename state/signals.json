@@ -1,5 +1,5 @@
 {
- "updated": 1798798501,
+ "updated": 1798798573,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -13,212 +13,6 @@
   "risk": "risk-on (iştah açık)"
  },
  "active_signals": [
-  {
-   "id": "US100-S-1798755334",
-   "instrument": "US100",
-   "name": "Nasdaq 100",
-   "tv": "OANDA:NAS100USD",
-   "dir": -1,
-   "dir_label": "SHORT",
-   "grade": "A",
-   "score": 68.4,
-   "setup": "SWEEP",
-   "setup_label": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "group": "index",
-   "created_at": 1798755334,
-   "expires_at": 1798798534,
-   "entry": 27275.5,
-   "entry_type": "limit",
-   "entry_zone": [
-    27312.13,
-    27275.5
-   ],
-   "market_entry": 27244.2,
-   "sl": 27421.95,
-   "invalid": 27385.34,
-   "risk": 146.447597,
-   "tps": [
-    {
-     "label": "TP1",
-     "price": 27224.6,
-     "r": 0.35,
-     "portion": 0.3
-    },
-    {
-     "label": "TP2",
-     "price": 26982.6,
-     "r": 2.0,
-     "portion": 0.4
-    },
-    {
-     "label": "TP3",
-     "price": 26705.4,
-     "r": 3.89,
-     "portion": 0.3
-    }
-   ],
-   "portions": [
-    0.3,
-    0.4,
-    0.3
-   ],
-   "rr2": 2.0,
-   "rr3": 3.89,
-   "exits_key": "0.500/2.000/3.200/0.300/0.400/0.300",
-   "trail_r": 0.0,
-   "trail_from": 99,
-   "be_at_r": 0.0,
-   "be_lock_r": 0.0,
-   "lots": 0.68,
-   "risk_usd": 100.0,
-   "point_value": 1.0,
-   "pnl_div": null,
-   "decimals": 2,
-   "invalidate_text": "H1 kapanış 27.385,34 üzerinde olursa kurgu iptal",
-   "scenarios": [
-    "Yapı bozulması: H1 kapanış 27.385,34 üzerinde → kurgu iptal, işlem açmayın (SL 27.421,95).",
-    "Trend zayıflaması: H4 kapanış 27.534,43 üzerinde (EMA50) → TP1'de kısmi kâr alın, kalanı başabaşa çekin.",
-    "Risk iştahı bozulursa (VIX > 23 veya günlük +%5) → endeks long'larını kapatın.",
-    "Hacim/CVD tersine dönerse (fiyat yükselirken CVD düşerse = dağıtım) → TP1'de kısmi kâr alın, kalanı başabaşa çekin."
-   ],
-   "advice": [
-    "Limit giriş: fiyat 27.275,50–27.312,13 bölgesine geri çekilmezse kovalamayın; bölgeye değmeden TP1 görülürse sinyal iptal.",
-    "Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin."
-   ],
-   "reasons": [
-    "D1 EMA50/EMA200 işlem yönüyle uyumlu",
-    "D1 fiyat EMA200'ün doğru tarafında",
-    "H4 yapısı: LH/LL (düşüş yapısı)",
-    "M30 EMA20/EMA50 uyumlu",
-    "M15 EMA20/EMA50 uyumlu",
-    "H4 yapısal kırılım (BOS) aşağı: 27.316,40 altında kapandı",
-    "H4 swing yapısı: LH/LL (düşüş yapısı)",
-    "RSI(H4) 35: sağlıklı düşüş bandında",
-    "MACD(H4) histogramı işlem yönüne dönüyor"
-   ],
-   "factors": [
-    {
-     "key": "trend",
-     "label": "Trend uyumu (D1/H4/H1/M30/M15)",
-     "points": 21,
-     "max": 27
-    },
-    {
-     "key": "structure",
-     "label": "Piyasa yapısı",
-     "points": 15,
-     "max": 17
-    },
-    {
-     "key": "momentum",
-     "label": "Momentum",
-     "points": 12,
-     "max": 15
-    },
-    {
-     "key": "volatility",
-     "label": "Oynaklık / ADX",
-     "points": 10,
-     "max": 10
-    },
-    {
-     "key": "level",
-     "label": "Seviye konfluensi",
-     "points": 5,
-     "max": 12
-    },
-    {
-     "key": "candle",
-     "label": "Mum onayı",
-     "points": 3,
-     "max": 15
-    },
-    {
-     "key": "session",
-     "label": "Seans zamanlaması",
-     "points": 1,
-     "max": 4
-    },
-    {
-     "key": "rr",
-     "label": "Risk / ödül",
-     "points": 8,
-     "max": 10
-    },
-    {
-     "key": "regime",
-     "label": "Kross-piyasa rejimi",
-     "points": 2,
-     "max": 4
-    },
-    {
-     "key": "div",
-     "label": "RSI ayrışması",
-     "points": 4,
-     "max": 5
-    },
-    {
-     "key": "flow",
-     "label": "Order flow (hacim/CVD/VWAP)",
-     "points": 6,
-     "max": 12
-    },
-    {
-     "key": "liquidity",
-     "label": "Likidite & dengesizlik",
-     "points": 7,
-     "max": 10
-    }
-   ],
-   "factor_shares": {
-    "trend": 0.2474,
-    "structure": 0.1704,
-    "momentum": 0.1348,
-    "volatility": 0.1149,
-    "level": 0.0411,
-    "candle": 0.0312,
-    "session": 0.0103,
-    "rr": 0.0843,
-    "regime": 0.0185,
-    "div": 0.0416,
-    "flow": 0.0472,
-    "liquidity": 0.0584
-   },
-   "status": "ACTIVE",
-   "stage": 0,
-   "filled": false,
-   "filled_at": null,
-   "seq": null,
-   "last_bar_t": 1798755334,
-   "source": "tradingview",
-   "ma_r": 0.0,
-   "mf_r": 0.0,
-   "risk_pct": 1.0,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 27277.94,
-    "poc": 27815.7,
-    "vah": 27962.7,
-    "val": 27227.7,
-    "rvol": 0.22,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "news_wait": null,
-   "snap": "state/snaps/US100-S-1798755334.png",
-   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/US100-S-1798755334.png",
-   "ai_prob": 0.818,
-   "control_snap": "state/snaps/US100-S-1798755334-kontrol.png",
-   "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/US100-S-1798755334-kontrol.png",
-   "closed_at": null,
-   "exit": null,
-   "r": null,
-   "best_px": null,
-   "be_moved": false,
-   "cur_sl": null,
-   "tp1_exit": null,
-   "fine_on": false
-  },
   {
    "id": "USDJPY-L-1798734920",
    "instrument": "USDJPY",
@@ -527,7 +321,7 @@
    ],
    "resistance": [
     27275.5,
-    27277.93
+    27277.94
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
@@ -545,7 +339,7 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 27277.93,
+    "vwap": 27277.94,
     "poc": 27815.7,
     "vah": 27962.7,
     "val": 27227.7,
@@ -1257,7 +1051,7 @@
  "account": 10000,
  "risk_percent": 1.0,
  "portfolio": {
-  "open_risk": 2.0,
+  "open_risk": 1.0,
   "limit": 3.0,
   "risk_percent": 1.0
  },
