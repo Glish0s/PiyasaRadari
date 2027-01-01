@@ -1,5 +1,5 @@
 {
- "updated": 1798797601,
+ "updated": 1798797661,
  "version": "1.0.0",
  "engine": "ok",
  "market_regime": {
@@ -13,212 +13,6 @@
   "risk": "risk-on (iştah açık)"
  },
  "active_signals": [
-  {
-   "id": "GBPUSD-S-1798754434",
-   "instrument": "GBPUSD",
-   "name": "Sterlin / Dolar",
-   "tv": "OANDA:GBPUSD",
-   "dir": -1,
-   "dir_label": "SHORT",
-   "grade": "A",
-   "score": 70.6,
-   "setup": "SWEEP",
-   "setup_label": "Likidite süpürmesi (stop avı) sonrası geri dönüş",
-   "group": "fx",
-   "created_at": 1798754434,
-   "expires_at": 1798797634,
-   "entry": 1.26692,
-   "entry_type": "limit",
-   "entry_zone": [
-    1.26745,
-    1.26692
-   ],
-   "market_entry": 1.26669,
-   "sl": 1.26899,
-   "invalid": 1.26847,
-   "risk": 0.002067,
-   "tps": [
-    {
-     "label": "TP1",
-     "price": 1.2661,
-     "r": 0.4,
-     "portion": 0.3
-    },
-    {
-     "label": "TP2",
-     "price": 1.26279,
-     "r": 2.0,
-     "portion": 0.4
-    },
-    {
-     "label": "TP3",
-     "price": 1.2603,
-     "r": 3.2,
-     "portion": 0.3
-    }
-   ],
-   "portions": [
-    0.3,
-    0.4,
-    0.3
-   ],
-   "rr2": 2.0,
-   "rr3": 3.2,
-   "exits_key": "0.500/2.000/3.200/0.300/0.400/0.300",
-   "trail_r": 0.0,
-   "trail_from": 99,
-   "be_at_r": 0.0,
-   "be_lock_r": 0.0,
-   "lots": 0.48,
-   "risk_usd": 100.0,
-   "point_value": 100000.0,
-   "pnl_div": null,
-   "decimals": 5,
-   "invalidate_text": "H1 kapanış 1,26847 üzerinde olursa kurgu iptal",
-   "scenarios": [
-    "Yapı bozulması: H1 kapanış 1,26847 üzerinde → kurgu iptal, işlem açmayın (SL 1,26899).",
-    "Trend zayıflaması: H4 kapanış 1,27497 üzerinde (EMA50) → TP1'de kısmi kâr alın, kalanı başabaşa çekin.",
-    "Dolar kırılması: DXY'de H4 kapanış 104,368 üzerine → dolar güçlenir, Sterlin / Dolar üzerinde baskı; sinyalden vazgeçin.",
-    "Hacim/CVD tersine dönerse (fiyat yükselirken CVD düşerse = dağıtım) → TP1'de kısmi kâr alın, kalanı başabaşa çekin."
-   ],
-   "advice": [
-    "Limit giriş: fiyat 1,26692–1,26745 bölgesine geri çekilmezse kovalamayın; bölgeye değmeden TP1 görülürse sinyal iptal.",
-    "Aynı gruptan ikinci sinyal açmayın (korelasyon riski). Toplam açık risk hesabın %3'ünü geçmesin."
-   ],
-   "reasons": [
-    "D1 EMA50/EMA200 işlem yönüyle uyumlu",
-    "D1 fiyat EMA200'ün doğru tarafında",
-    "D1 yapısı: LH/LL (düşüş yapısı)",
-    "H4 EMA20/EMA50 uyumlu",
-    "H4 yapısı: LH/LL (düşüş yapısı)",
-    "M30 EMA20/EMA50 uyumlu",
-    "M15 EMA20/EMA50 uyumlu",
-    "H4 yapısal kırılım (BOS) aşağı: 1,27300 altında kapandı",
-    "H4 swing yapısı: LH/LL (düşüş yapısı)"
-   ],
-   "factors": [
-    {
-     "key": "trend",
-     "label": "Trend uyumu (D1/H4/H1/M30/M15)",
-     "points": 27,
-     "max": 27
-    },
-    {
-     "key": "structure",
-     "label": "Piyasa yapısı",
-     "points": 15,
-     "max": 17
-    },
-    {
-     "key": "momentum",
-     "label": "Momentum",
-     "points": 6,
-     "max": 15
-    },
-    {
-     "key": "volatility",
-     "label": "Oynaklık / ADX",
-     "points": 6,
-     "max": 10
-    },
-    {
-     "key": "level",
-     "label": "Seviye konfluensi",
-     "points": 5,
-     "max": 12
-    },
-    {
-     "key": "candle",
-     "label": "Mum onayı",
-     "points": 12,
-     "max": 15
-    },
-    {
-     "key": "session",
-     "label": "Seans zamanlaması",
-     "points": 1,
-     "max": 4
-    },
-    {
-     "key": "rr",
-     "label": "Risk / ödül",
-     "points": 8,
-     "max": 10
-    },
-    {
-     "key": "regime",
-     "label": "Kross-piyasa rejimi",
-     "points": 4,
-     "max": 4
-    },
-    {
-     "key": "div",
-     "label": "RSI ayrışması",
-     "points": 2,
-     "max": 5
-    },
-    {
-     "key": "flow",
-     "label": "Order flow (hacim/CVD/VWAP)",
-     "points": 4,
-     "max": 12
-    },
-    {
-     "key": "liquidity",
-     "label": "Likidite & dengesizlik",
-     "points": 7,
-     "max": 10
-    }
-   ],
-   "factor_shares": {
-    "trend": 0.3079,
-    "structure": 0.165,
-    "momentum": 0.0652,
-    "volatility": 0.0667,
-    "level": 0.0398,
-    "candle": 0.1209,
-    "session": 0.01,
-    "rr": 0.0816,
-    "regime": 0.0358,
-    "div": 0.0201,
-    "flow": 0.0305,
-    "liquidity": 0.0565
-   },
-   "status": "ACTIVE",
-   "stage": 0,
-   "filled": false,
-   "filled_at": null,
-   "seq": null,
-   "last_bar_t": 1798754434,
-   "source": "tradingview",
-   "ma_r": 0.0,
-   "mf_r": 0.0,
-   "risk_pct": 1.0,
-   "flow": {
-    "vol_ok": true,
-    "vwap": 1.26955,
-    "poc": 1.27744,
-    "vah": 1.28015,
-    "val": 1.27507,
-    "rvol": 0.31,
-    "sweep_bull": true,
-    "sweep_bear": true
-   },
-   "news_wait": null,
-   "snap": "state/snaps/GBPUSD-S-1798754434.png",
-   "snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/GBPUSD-S-1798754434.png",
-   "ai_prob": 0.792,
-   "control_snap": "state/snaps/GBPUSD-S-1798754434-kontrol.png",
-   "control_snap_url": "https://raw.githubusercontent.com/Glish0s/PiyasaRadari/main/state/snaps/GBPUSD-S-1798754434-kontrol.png",
-   "closed_at": null,
-   "exit": null,
-   "r": null,
-   "best_px": null,
-   "be_moved": false,
-   "cur_sl": null,
-   "tp1_exit": null,
-   "fine_on": false
-  },
   {
    "id": "US100-S-1798755334",
    "instrument": "US100",
@@ -733,7 +527,7 @@
    ],
    "resistance": [
     27275.5,
-    27277.94
+    27277.93
    ],
    "needs": [
     "H4 trendi işlem yönüyle uyumlu",
@@ -751,7 +545,7 @@
    "news_wait": null,
    "flow": {
     "vol_ok": true,
-    "vwap": 27277.94,
+    "vwap": 27277.93,
     "poc": 27815.7,
     "vah": 27962.7,
     "val": 27227.7,
@@ -1463,7 +1257,7 @@
  "account": 10000,
  "risk_percent": 1.0,
  "portfolio": {
-  "open_risk": 3.0,
+  "open_risk": 2.0,
   "limit": 3.0,
   "risk_percent": 1.0
  },
