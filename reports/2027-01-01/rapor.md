@@ -6,12 +6,12 @@
 - **Bugün:** 0,00 $ (işlem yok)
 - **Kâğıt hesap:** 5.145,19 $ (başlangıçtan +145,19 $)
 - **Bugün kazanan:** — (kârlı / kapanan)
-- **Açık sinyal:** 2 (toplam risk %2,0)
+- **Açık sinyal:** 1 (toplam risk %1,0)
 
 ## Bugün ne oldu?
 - Bugün kâğıt hesapta işlem kapandı yok.
 - Bugün 3 yeni sinyal açıldı.
-- Şu an 2 açık sinyal var (toplam risk %2,0).
+- Şu an 1 açık sinyal var (toplam risk %1,0).
 - Hesap 5.145,19 $ oldu (başlangıçtan +145,19 $).
 
 ## Hatalar ve çözümü
